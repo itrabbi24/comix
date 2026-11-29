@@ -1,0 +1,28 @@
+# Comix build config — Developed by Rotexit (rotexit.com)
+# Copied into engine/ by scripts/apply.ps1 before building.
+
+ac_add_options --enable-application=browser
+ac_add_options --enable-release
+ac_add_options --enable-optimize
+ac_add_options --disable-debug
+ac_add_options --disable-tests
+ac_add_options --disable-crashreporter
+ac_add_options --disable-updater
+ac_add_options --disable-default-browser-agent
+ac_add_options --without-wasm-sandboxed-libraries
+
+# Branding
+ac_add_options --with-branding=browser/branding/comix
+ac_add_options --with-app-name=comix
+ac_add_options --with-app-basename=Comix
+ac_add_options --with-distribution-id=com.rotexit
+export MOZ_APP_REMOTINGNAME=comix
+
+# No Mozilla telemetry / data reporting
+export MOZ_TELEMETRY_REPORTING=
+export MOZ_DATA_REPORTING=
+export MOZ_REQUIRE_SIGNING=
+export MOZ_SOURCE_REPO=https://rotexit.com/
+
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-comix
+mk_add_options AUTOCLOBBER=1

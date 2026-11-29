@@ -1,0 +1,56 @@
+/* Comix default preferences — Developed by Rotexit (rotexit.com)
+ * Loaded as default prefs from the Comix branding folder. */
+
+// --- Identity / pages ---
+pref("startup.homepage_override_url", "");
+pref("startup.homepage_welcome_url", "chrome://browser/content/comix/welcome.html");
+pref("startup.homepage_welcome_url.additional", "");
+pref("browser.aboutwelcome.enabled", false);
+pref("app.releaseNotesURL", "https://rotexit.com/");
+pref("app.vendorURL", "https://rotexit.com/");
+pref("app.productInfo.baseURL", "https://rotexit.com/");
+pref("app.feedback.baseURL", "https://rotexit.com/");
+pref("browser.shell.checkDefaultBrowser", true);
+
+// --- Updates: no Mozilla update server for Comix (yet) ---
+pref("app.update.interval", 86400);
+pref("app.update.promptWaitTime", 86400);
+pref("app.update.url.manual", "https://rotexit.com/");
+pref("app.update.url.details", "https://rotexit.com/");
+pref("app.update.checkInstallTime.days", 63);
+pref("app.update.badgeWaitTime", 0);
+
+// --- Low RAM: unload idle/background tabs, lazy restore ---
+pref("browser.tabs.unloadOnLowMemory", true);
+pref("browser.low_commit_space_threshold_mb", 2048);
+pref("browser.sessionstore.restore_on_demand", true);
+pref("browser.sessionstore.restore_tabs_lazily", true);
+pref("dom.ipc.processCount", 4);
+pref("browser.cache.memory.capacity", 131072);
+
+// --- Privacy: no telemetry, no studies, no sponsored content ---
+pref("datareporting.healthreport.uploadEnabled", false);
+pref("datareporting.policy.dataSubmissionEnabled", false);
+pref("toolkit.telemetry.enabled", false);
+pref("toolkit.telemetry.unified", false);
+pref("toolkit.telemetry.archive.enabled", false);
+pref("app.shield.optoutstudies.enabled", false);
+pref("app.normandy.enabled", false);
+pref("browser.discovery.enabled", false);
+pref("extensions.pocket.enabled", false);
+pref("browser.newtabpage.activity-stream.showSponsored", false);
+pref("browser.newtabpage.activity-stream.showSponsoredTopSites", false);
+pref("browser.newtabpage.activity-stream.feeds.section.topstories", false);
+pref("browser.newtabpage.activity-stream.feeds.telemetry", false);
+pref("browser.newtabpage.activity-stream.telemetry", false);
+pref("browser.urlbar.suggest.quicksuggest.sponsored", false);
+pref("browser.urlbar.suggest.quicksuggest.nonsponsored", false);
+pref("privacy.trackingprotection.enabled", true);
+pref("privacy.trackingprotection.socialtracking.enabled", true);
+pref("browser.contentblocking.category", "strict");
+
+// --- Look & feel ---
+pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
+pref("browser.compactmode.show", true);
+pref("sidebar.revamp", true);
+pref("browser.tabs.hoverPreview.enabled", true);

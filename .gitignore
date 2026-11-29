@@ -1,0 +1,9 @@
+# Firefox source checkout (fetched by scripts/fetch-engine.ps1, never committed)
+/engine/
+# Build outputs
+/dist/
+/obj-*/
+*.log
+node_modules/
+/tools/preview/
+/.claude/settings.local.json

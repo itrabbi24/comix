@@ -1,0 +1,87 @@
+/* Comix browser UI skin — Developed by Rotexit (rotexit.com)
+ * Loaded into browser.xhtml after Firefox's own styles. Only tweaks Firefox's
+ * public CSS variables and a few selectors, so engine updates rarely break it. */
+
+:root {
+  --comix-violet: #6D5BFF;
+  --comix-magenta: #C447E0;
+  --comix-amber: #FF8A3D;
+  --comix-accent: var(--comix-violet);
+
+  --focus-outline-color: var(--comix-accent) !important;
+  --toolbarbutton-border-radius: 10px !important;
+  --tab-border-radius: 10px !important;
+  --urlbar-icon-border-radius: 8px !important;
+  --arrowpanel-border-radius: 14px !important;
+  --tab-min-height: 34px !important;
+}
+
+/* light default (no theme or system light) */
+:root:not([lwtheme]) {
+  --toolbar-bgcolor: #FBFAFF !important;
+  --toolbox-bgcolor: #EEEBFA !important;
+  --toolbox-bgcolor-inactive: #F3F1FB !important;
+  --tab-selected-bgcolor: #FFFFFF !important;
+  --toolbar-field-background-color: #F1EFFA !important;
+  --toolbar-field-focus-background-color: #FFFFFF !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([lwtheme]) {
+    --toolbar-bgcolor: #1C1830 !important;
+    --toolbox-bgcolor: #120F22 !important;
+    --toolbox-bgcolor-inactive: #17142A !important;
+    --tab-selected-bgcolor: #2A2446 !important;
+    --toolbar-field-background-color: #120F22 !important;
+    --toolbar-field-focus-background-color: #0E0B1A !important;
+    --comix-accent: #8F82FF;
+  }
+}
+
+/* Selected tab: soft shadow + thin gradient accent line */
+.tab-background {
+  transition: background-color 150ms ease, box-shadow 150ms ease !important;
+}
+.tabbrowser-tab[selected] .tab-background {
+  box-shadow: 0 1px 6px rgba(27, 21, 48, 0.14) !important;
+}
+.tabbrowser-tab[selected] .tab-background::after {
+  content: "";
+  position: absolute;
+  left: 12px; right: 12px; bottom: 2px; height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--comix-violet), var(--comix-magenta), var(--comix-amber));
+}
+.tab-background { position: relative; }
+
+/* Tabs open with a gentle fade/slide */
+@media (prefers-reduced-motion: no-preference) {
+  .tabbrowser-tab[fadein]:not([pinned]) .tab-stack {
+    animation: comix-tab-in 220ms cubic-bezier(.2, .8, .2, 1);
+  }
+}
+@keyframes comix-tab-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Floating, rounded address bar with accent focus ring */
+#urlbar-background {
+  border-radius: 12px !important;
+  border: 1px solid transparent !important;
+}
+#urlbar[focused] > #urlbar-background {
+  border-color: var(--comix-accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--comix-accent) 22%, transparent),
+              0 8px 24px rgba(27, 21, 48, 0.18) !important;
+}
+
+/* Rounder menus and panels */
+menupopup, panel {
+  --panel-border-radius: 14px !important;
+}
+
+/* Toolbar buttons: subtle hover */
+toolbarbutton .toolbarbutton-icon,
+toolbarbutton .toolbarbutton-badge-stack {
+  transition: background-color 120ms ease !important;
+}

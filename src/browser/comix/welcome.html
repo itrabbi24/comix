@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!-- Comix first-run welcome screen — Developed by Rotexit (rotexit.com) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src chrome: resource:; style-src chrome: 'unsafe-inline'; img-src chrome: resource: data:">
+<title>Welcome to Comix</title>
+<link rel="icon" href="chrome://branding/content/icon32.png">
+<link rel="stylesheet" href="chrome://browser/content/comix/welcome.css">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  </div>
+
+  <main class="stage">
+    <div class="logo-wrap" aria-hidden="true">
+      <div class="ring r1"></div>
+      <div class="ring r2"></div>
+      <img class="logo" src="chrome://branding/content/about-logo@2x.png" alt="">
+    </div>
+
+    <h1 class="title">
+      <span class="word">Welcome</span> <span class="word">to</span> <span class="word brand">Comix</span>
+    </h1>
+    <p class="tagline">Fast, light and private &mdash; built on a modern engine.</p>
+
+    <ul class="features">
+      <li style="--i:0"><strong>Light on RAM</strong><span>Idle tabs sleep automatically.</span></li>
+      <li style="--i:1"><strong>Private by default</strong><span>Strict tracker blocking, no telemetry.</span></li>
+      <li style="--i:2"><strong>Made beautiful</strong><span>A clean, calm design that stays out of your way.</span></li>
+    </ul>
+
+    <div class="actions">
+      <a class="btn primary" href="about:home">Start browsing</a>
+      <a class="btn" href="about:preferences">Settings</a>
+    </div>
+  </main>
+
+  <footer class="credit">
+    Comix <span id="ver"></span> &middot; Developed by <a href="https://rotexit.com/">Rotexit</a>
+  </footer>
+  <script src="chrome://browser/content/comix/welcome.js"></script>
+</body>
+</html>
