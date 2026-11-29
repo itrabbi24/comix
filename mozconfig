@@ -22,7 +22,9 @@ export MOZ_APP_REMOTINGNAME=comix
 export MOZ_TELEMETRY_REPORTING=
 export MOZ_DATA_REPORTING=
 export MOZ_REQUIRE_SIGNING=
-export MOZ_SOURCE_REPO=https://rotexit.com/
+# Disabled: setting MOZ_SOURCE_REPO without MOZ_SOURCE_CHANGESET breaks the build
+# ("could not resolve changeset"). Re-enable together with a changeset when Comix has a public repo.
+# export MOZ_SOURCE_REPO=https://rotexit.com/
 
 mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-comix
 mk_add_options AUTOCLOBBER=1
