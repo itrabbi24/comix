@@ -27,6 +27,15 @@ pref("browser.sessionstore.restore_on_demand", true);
 pref("browser.sessionstore.restore_tabs_lazily", true);
 pref("dom.ipc.processCount", 4);
 pref("browser.cache.memory.capacity", 131072);
+pref("dom.ipc.processPrelaunch.enabled", false);      // no idle pre-started content process
+pref("browser.newtab.preload", false);                // don't keep a hidden new-tab page in RAM
+pref("browser.sessionhistory.max_total_viewers", 2);  // fewer cached back/forward pages
+pref("media.memory_cache_max_size", 32768);
+pref("browser.sessionstore.max_tabs_undo", 10);
+pref("browser.sessionstore.interval", 60000);         // write session less often
+// Comix Tab Sleep (src/browser/comix/comix-tabsleep.js)
+pref("comix.tabs.sleep.enabled", true);
+pref("comix.tabs.sleep.afterMinutes", 30);
 
 // --- Privacy: no telemetry, no studies, no sponsored content ---
 pref("datareporting.healthreport.uploadEnabled", false);

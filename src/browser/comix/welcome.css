@@ -101,7 +101,15 @@ body {
 .btn.primary { color: #fff; border: 0; background: linear-gradient(100deg, var(--violet), var(--magenta)); }
 
 .credit { position: fixed; bottom: 18px; left: 0; right: 0; text-align: center; color: var(--muted); font-size: 13px; z-index: 1; opacity: 0; animation: rise .6s ease 2.3s forwards; }
-.credit a { color: inherit; font-weight: 600; }
+.credit { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.rotexit { display: inline-flex; transition: transform .15s ease; }
+.rotexit:hover { transform: translateY(-1px); }
+.rotexit img { height: 22px; width: auto; }
+.rx-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  .rx-light { display: none; }
+  .rx-dark { display: inline; }
+}
 
 @media (max-width: 720px) { .features { grid-template-columns: 1fr; } body { overflow: auto; } }
 @media (prefers-reduced-motion: reduce) {
