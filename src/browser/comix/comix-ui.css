@@ -80,6 +80,19 @@ menupopup, panel {
   --panel-border-radius: 14px !important;
 }
 
+/* Sleeping tabs (Comix Tab Sleep) look faded, with a small dot */
+:root[comix-sleep-indicator] .tabbrowser-tab[pending]:not([selected]) .tab-content {
+  opacity: 0.55;
+}
+:root[comix-sleep-indicator] .tabbrowser-tab[pending]:not([selected]) .tab-icon-stack::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: -2px; bottom: -2px;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--comix-magenta);
+}
+.tab-icon-stack { position: relative; }
+
 /* Toolbar buttons: subtle hover */
 toolbarbutton .toolbarbutton-icon,
 toolbarbutton .toolbarbutton-badge-stack {

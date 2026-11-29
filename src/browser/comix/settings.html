@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<!-- about:comix — Comix settings & memory dashboard. Developed by Rotexit (rotexit.com) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src chrome: resource:; style-src chrome: 'unsafe-inline'; img-src chrome: resource: data:">
+<meta name="color-scheme" content="light dark">
+<title>Comix Settings</title>
+<link rel="icon" href="chrome://branding/content/icon32.png">
+<link rel="stylesheet" href="chrome://browser/content/comix/settings.css">
+</head>
+<body>
+<header class="top">
+  <img src="chrome://branding/content/about-logo.svg" alt="" class="logo">
+  <div>
+    <h1>Comix Settings</h1>
+    <p class="sub">Extra features made for Comix. All other settings are in <a href="about:preferences">Settings</a>.</p>
+  </div>
+</header>
+
+<main>
+  <section class="card" id="memory">
+    <h2>Memory</h2>
+    <div class="stats">
+      <div class="stat"><span class="num" id="mem-total">–</span><span class="lbl">RAM used by Comix</span></div>
+      <div class="stat"><span class="num" id="tabs-open">–</span><span class="lbl">Open tabs</span></div>
+      <div class="stat"><span class="num" id="tabs-sleeping">–</span><span class="lbl">Sleeping tabs</span></div>
+      <div class="stat"><span class="num" id="procs">–</span><span class="lbl">Processes</span></div>
+    </div>
+    <div class="row">
+      <button id="sleep-now" class="primary">Sleep all background tabs now</button>
+      <a href="about:processes">See per-tab details</a>
+    </div>
+    <p class="note" id="sleep-result" role="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>Tab Sleep</h2>
+    <label class="switch-row">
+      <span><strong>Put unused tabs to sleep</strong><small>Frees their memory. A sleeping tab reloads when you click it. Pinned tabs and tabs playing sound never sleep.</small></span>
+      <input type="checkbox" id="sleep-enabled" data-pref="comix.tabs.sleep.enabled">
+    </label>
+    <label class="field-row">
+      <span><strong>Sleep after</strong></span>
+      <select id="sleep-minutes" data-pref-int="comix.tabs.sleep.afterMinutes">
+        <option value="5">5 minutes</option>
+        <option value="15">15 minutes</option>
+        <option value="30">30 minutes</option>
+        <option value="60">1 hour</option>
+        <option value="120">2 hours</option>
+      </select>
+    </label>
+  </section>
+
+  <section class="card">
+    <h2>Look &amp; layout</h2>
+    <label class="switch-row">
+      <span><strong>Compact mode</strong><small>Smaller toolbars and tabs, more room for pages.</small></span>
+      <input type="checkbox" id="compact">
+    </label>
+    <label class="switch-row">
+      <span><strong>Vertical tabs</strong><small>Show tabs in a sidebar on the left.</small></span>
+      <input type="checkbox" data-pref="sidebar.verticalTabs">
+    </label>
+    <label class="switch-row">
+      <span><strong>Show a dot on sleeping tabs</strong><small>Sleeping tabs look slightly faded.</small></span>
+      <input type="checkbox" data-pref="comix.tabs.sleep.showIndicator">
+    </label>
+  </section>
+
+  <section class="card">
+    <h2>Privacy</h2>
+    <label class="switch-row">
+      <span><strong>Strict tracker blocking</strong><small>Blocks trackers, cross-site cookies, cryptominers and fingerprinters. A few sites may need it turned off.</small></span>
+      <input type="checkbox" id="strict">
+    </label>
+    <label class="switch-row">
+      <span><strong>Tell websites not to sell or share my data</strong><small>Sends the Global Privacy Control signal.</small></span>
+      <input type="checkbox" data-pref="privacy.globalprivacycontrol.enabled">
+    </label>
+  </section>
+
+  <section class="card about">
+    <h2>About Comix</h2>
+    <dl>
+      <dt>Comix version</dt><dd id="v-comix">–</dd>
+      <dt>Engine</dt><dd id="v-engine">–</dd>
+    </dl>
+    <div class="row">
+      <a href="about:comix-welcome">Show welcome screen</a>
+      <a href="https://rotexit.com/">rotexit.com</a>
+    </div>
+    <p class="credit">Developed by
+      <img class="rx-light" src="chrome://browser/content/comix/rotexit-logo-light.svg" alt="Rotexit">
+      <img class="rx-dark" src="chrome://browser/content/comix/rotexit-logo-dark.svg" alt="Rotexit">
+    </p>
+  </section>
+</main>
+<script src="chrome://browser/content/comix/settings.js"></script>
+</body>
+</html>

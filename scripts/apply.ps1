@@ -10,7 +10,8 @@ $utf8 = New-Object System.Text.UTF8Encoding $false
 function Write-Utf8($path, $text) { [IO.File]::WriteAllText($path, $text, $utf8) }
 
 # 0) Restore Firefox files we patch, so re-running never double-patches.
-$patched = @("browser/base/jar.mn", "browser/base/content/browser.xhtml")
+$patched = @("browser/base/jar.mn", "browser/base/content/browser.xhtml",
+  "browser/components/about/AboutRedirector.cpp", "browser/components/about/components.conf")
 git -C $engine checkout -- $patched
 
 # 1) Branding folder: start from Firefox's "unofficial", then overlay Comix files.
@@ -65,7 +66,25 @@ if (-not $x.Contains($anchor)) { throw "Anchor not found in browser.xhtml" }
 $x = $x.Replace($anchor, $anchor + "`n  <link rel=`"stylesheet`" href=`"chrome://browser/content/comix/comix-ui.css`" />`n  <script src=`"chrome://browser/content/comix/comix-tabsleep.js`"></script>")
 Write-Utf8 $xhtml $x
 
-# 4) Build config
+# 4) Register about:comix (settings) and about:comix-welcome (first-run page)
+$cpp = Join-Path $engine "browser\components\about\AboutRedirector.cpp"
+$c = Get-Content $cpp -Raw
+$anchor = '    {"policies", "chrome://browser/content/policies/aboutPolicies.html",'
+if (-not $c.Contains($anchor)) { throw "Anchor not found in AboutRedirector.cpp" }
+$entry = @'
+    {"comix", "chrome://browser/content/comix/settings.html",
+     nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},
+    {"comix-welcome", "chrome://browser/content/comix/welcome.html",
+     nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},
+
+'@
+Write-Utf8 $cpp ($c.Replace($anchor, $entry.Replace("`r`n", "`n") + $anchor))
+$conf = Join-Path $engine "browser\components\about\components.conf"
+$c = Get-Content $conf -Raw
+if ($c -notmatch "    'policies',") { throw "Anchor not found in components.conf" }
+Write-Utf8 $conf ($c.Replace("    'policies',", "    'comix',`n    'comix-welcome',`n    'policies',"))
+
+# 5) Build config
 Copy-Item -Force (Join-Path $root "mozconfig") (Join-Path $engine "mozconfig")
 
 Write-Host "Comix $version applied to engine."

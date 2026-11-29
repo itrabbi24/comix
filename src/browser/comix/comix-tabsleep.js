@@ -11,7 +11,38 @@ var ComixTabSleep = {
 
   init() {
     this._timer = setInterval(() => this.tick(), 60 * 1000);
-    window.addEventListener("unload", () => clearInterval(this._timer), { once: true });
+    this._syncIndicator = () => {
+      document.documentElement.toggleAttribute(
+        "comix-sleep-indicator",
+        Services.prefs.getBoolPref("comix.tabs.sleep.showIndicator", true)
+      );
+    };
+    this._syncIndicator();
+    Services.prefs.addObserver("comix.tabs.sleep.showIndicator", this._syncIndicator);
+    window.addEventListener("load", () => this.addMenuItem(), { once: true });
+    window.addEventListener(
+      "unload",
+      () => {
+        clearInterval(this._timer);
+        Services.prefs.removeObserver("comix.tabs.sleep.showIndicator", this._syncIndicator);
+      },
+      { once: true }
+    );
+  },
+
+  // "Comix Settings" in the Tools menu (menu bar), opens about:comix
+  addMenuItem() {
+    const popup = document.getElementById("menu_ToolsPopup");
+    if (!popup || document.getElementById("comix-settings-menuitem")) {
+      return;
+    }
+    const item = document.createXULElement("menuitem");
+    item.id = "comix-settings-menuitem";
+    item.setAttribute("label", "Comix Settings");
+    item.addEventListener("command", () => {
+      switchToTabHavingURI("about:comix", true);
+    });
+    popup.prepend(item);
   },
 
   tick() {

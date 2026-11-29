@@ -3,7 +3,9 @@
 
 // --- Identity / pages ---
 pref("startup.homepage_override_url", "");
-pref("startup.homepage_welcome_url", "chrome://browser/content/comix/welcome.html");
+pref("startup.homepage_welcome_url", "about:comix-welcome");
+pref("browser.preferences.moreFromMozilla", false);
+pref("comix.tabs.sleep.showIndicator", true);
 pref("startup.homepage_welcome_url.additional", "");
 pref("browser.aboutwelcome.enabled", false);
 pref("app.releaseNotesURL", "https://rotexit.com/");
