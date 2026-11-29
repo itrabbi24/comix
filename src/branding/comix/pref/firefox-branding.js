@@ -38,6 +38,9 @@ pref("browser.sessionstore.interval", 60000);         // write session less ofte
 // Comix Tab Sleep (src/browser/comix/comix-tabsleep.js)
 pref("comix.tabs.sleep.enabled", true);
 pref("comix.tabs.sleep.afterMinutes", 30);
+// Comix RAM Guard: sleep oldest tabs when Comix uses more than this
+pref("comix.ramguard.enabled", true);
+pref("comix.ramguard.limitMB", 2048);
 
 // --- Privacy: no telemetry, no studies, no sponsored content ---
 pref("datareporting.healthreport.uploadEnabled", false);

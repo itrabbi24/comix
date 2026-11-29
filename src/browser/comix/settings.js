@@ -60,8 +60,8 @@ for (const el of document.querySelectorAll("input[data-pref]")) {
 // Integer prefs: <select data-pref-int="...">
 for (const el of document.querySelectorAll("select[data-pref-int]")) {
   const pref = el.dataset.prefInt;
-  const cur = String(Services.prefs.getIntPref(pref, 30));
-  if (![...el.options].some(o => o.value === cur)) el.add(new Option(`${cur} minutes`, cur));
+  const cur = String(Services.prefs.getIntPref(pref, parseInt(el.options[0].value, 10)));
+  if (![...el.options].some(o => o.value === cur)) el.add(new Option(`${cur} ${el.dataset.unit || "minutes"}`, cur));
   el.value = cur;
   el.addEventListener("change", () => Services.prefs.setIntPref(pref, parseInt(el.value, 10)));
 }

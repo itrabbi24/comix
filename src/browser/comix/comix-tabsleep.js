@@ -10,7 +10,7 @@ var ComixTabSleep = {
   _timer: null,
 
   init() {
-    this._timer = setInterval(() => this.tick(), 60 * 1000);
+    this._timer = setInterval(() => this.tick(), 20 * 1000);
     this._syncIndicator = () => {
       document.documentElement.toggleAttribute(
         "comix-sleep-indicator",
@@ -45,7 +45,52 @@ var ComixTabSleep = {
     popup.prepend(item);
   },
 
+  // Tabs that may be put to sleep, across all windows, least recently used first.
+  sleepCandidates() {
+    const tabs = [];
+    for (const w of Services.wm.getEnumerator("navigator:browser")) {
+      if (w.closed || !w.gBrowser) continue;
+      for (const tab of w.gBrowser.tabs) {
+        if (tab.selected || tab.pinned || tab.soundPlaying || tab.hasAttribute("sharing") ||
+            !tab.linkedPanel || tab.hasAttribute("pending")) continue;
+        tabs.push({ tab, gBrowser: w.gBrowser });
+      }
+    }
+    return tabs.sort((a, b) => (a.tab.lastAccessed || 0) - (b.tab.lastAccessed || 0));
+  },
+
+  async totalMemoryMB() {
+    const info = await ChromeUtils.requestProcInfo();
+    let total = info.memory || 0;
+    for (const c of info.children) total += c.memory || 0;
+    return total / (1024 * 1024);
+  },
+
+  // RAM Guard: keep Comix under comix.ramguard.limitMB by sleeping the oldest tabs.
+  // Runs only in the most recent window so several windows don't all act at once.
+  async ramGuard() {
+    if (!Services.prefs.getBoolPref("comix.ramguard.enabled", true) ||
+        Services.wm.getMostRecentWindow("navigator:browser") !== window || this._guarding) {
+      return;
+    }
+    this._guarding = true;
+    try {
+      const limit = Math.max(512, Services.prefs.getIntPref("comix.ramguard.limitMB", 2048));
+      let slept = 0;
+      for (const { tab, gBrowser: gb } of this.sleepCandidates()) {
+        if ((await this.totalMemoryMB()) <= limit || slept >= 5) break;
+        if (gb.discardBrowser(tab) !== false) slept++;
+        await new Promise(r => setTimeout(r, 1500)); // let the process release memory
+      }
+    } catch (e) {
+      console.error("Comix RAM Guard:", e);
+    } finally {
+      this._guarding = false;
+    }
+  },
+
   tick() {
+    this.ramGuard();
     if (!Services.prefs.getBoolPref("comix.tabs.sleep.enabled", true)) {
       return;
     }

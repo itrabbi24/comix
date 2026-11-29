@@ -53,6 +53,25 @@
   </section>
 
   <section class="card">
+    <h2>RAM Guard</h2>
+    <label class="switch-row">
+      <span><strong>Keep Comix under a memory limit</strong><small>When Comix uses more than the limit, the tabs you haven't used for the longest go to sleep until it is back under.</small></span>
+      <input type="checkbox" data-pref="comix.ramguard.enabled">
+    </label>
+    <label class="field-row">
+      <span><strong>Memory limit</strong></span>
+      <select data-pref-int="comix.ramguard.limitMB" data-unit="MB">
+        <option value="1024">1 GB</option>
+        <option value="1536">1.5 GB</option>
+        <option value="2048">2 GB</option>
+        <option value="3072">3 GB</option>
+        <option value="4096">4 GB</option>
+        <option value="6144">6 GB</option>
+      </select>
+    </label>
+  </section>
+
+  <section class="card">
     <h2>Look &amp; layout</h2>
     <label class="switch-row">
       <span><strong>Compact mode</strong><small>Smaller toolbars and tabs, more room for pages.</small></span>
