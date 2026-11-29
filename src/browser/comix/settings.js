@@ -81,6 +81,33 @@ strict.addEventListener("change", () => {
   Services.prefs.setStringPref("browser.contentblocking.category", strict.checked ? "strict" : "standard");
 });
 
+// Data Saver: a bundle of prefs. Turning it off restores Firefox defaults.
+const DATA_SAVER = {
+  bool: {
+    "network.prefetch-next": false,
+    "network.dns.disablePrefetch": true,
+    "network.predictor.enabled": false,
+    "browser.urlbar.speculativeConnect.enabled": false,
+    "browser.places.speculativeConnect.enabled": false,
+  },
+  int: {
+    "media.autoplay.default": 5, // block audio and video autoplay
+    "network.http.speculative-parallel-limit": 0,
+  },
+  str: {
+    "image.animation_mode": "once",
+  },
+};
+function setDataSaver(on) {
+  Services.prefs.setBoolPref("comix.datasaver.enabled", on);
+  for (const [k, v] of Object.entries(DATA_SAVER.bool)) on ? Services.prefs.setBoolPref(k, v) : Services.prefs.clearUserPref(k);
+  for (const [k, v] of Object.entries(DATA_SAVER.int)) on ? Services.prefs.setIntPref(k, v) : Services.prefs.clearUserPref(k);
+  for (const [k, v] of Object.entries(DATA_SAVER.str)) on ? Services.prefs.setStringPref(k, v) : Services.prefs.clearUserPref(k);
+}
+const ds = $("datasaver");
+ds.checked = Services.prefs.getBoolPref("comix.datasaver.enabled", false);
+ds.addEventListener("change", () => setDataSaver(ds.checked));
+
 $("v-comix").textContent = Services.prefs.getStringPref("comix.version", "dev");
 $("v-engine").textContent = "Gecko " + Services.appinfo.platformVersion;
 
