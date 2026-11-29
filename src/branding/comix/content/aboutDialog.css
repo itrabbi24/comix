@@ -1,0 +1,19 @@
+/* Comix About dialog — Developed by Rotexit (rotexit.com) */
+@media not ((prefers-contrast) and (prefers-color-scheme: light)) {
+  #aboutDialogContainer {
+    background: linear-gradient(135deg, #2A1F6E 0%, #0E0B1A 70%);
+    color: #fff;
+    color-scheme: dark;
+  }
+  #bottomBox {
+    background-color: rgba(14, 11, 26, 0.55);
+  }
+}
+#rightBox {
+  background-size: auto 44px;
+  margin-inline: 30px;
+  padding-top: 64px;
+}
+#bottomBox {
+  padding: 15px 10px;
+}

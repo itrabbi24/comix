@@ -22,6 +22,8 @@ function render(size) {
   fs.writeFileSync(path.join(out, 'about-logo@2x.png'), render(384));
   fs.writeFileSync(path.join(out, 'about-logo-private.png'), render(192));
   fs.writeFileSync(path.join(out, 'about-logo-private@2x.png'), render(384));
+  const rx = fs.readFileSync(path.join(root, 'branding', 'rotexit', 'rotexit-icon.svg'));
+  fs.writeFileSync(path.join(out, 'rotexit-icon-128.png'), new Resvg(rx, { fitTo: { mode: 'width', value: 128 } }).render().asPng());
   const icoSizes = [16, 24, 32, 48, 64, 128, 256].map(render);
   const ico = await pngToIco(icoSizes);
   for (const n of ['firefox.ico', 'document.ico', 'pbmode.ico', 'newwindow.ico', 'newtab.ico', 'firefox64.ico', 'document_pdf.ico', 'comix.ico'])
