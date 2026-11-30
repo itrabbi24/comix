@@ -152,6 +152,69 @@ renderAllow();
 refreshAds();
 setInterval(refreshAds, 3000);
 
+// Theme picker (built-in Comix themes)
+const THEME_ORDER = ["aurora", "midnight", "ocean", "forest", "graphite", "ember", "daylight", "cloud", "mint", "sky", "rose", "sunset"];
+async function renderThemes() {
+  const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
+  await ChromeUtils.importESModule("resource:///modules/BuiltInThemes.sys.mjs").BuiltInThemes.ensureBuiltInThemes();
+  const all = await AddonManager.getAddonsByTypes(["theme"]);
+  const box = $("themes");
+  box.textContent = "";
+  for (const id of THEME_ORDER) {
+    const a = all.find(t => t.id === `comix-${id}@rotexit.com`);
+    if (!a) continue;
+    const b = document.createElement("button");
+    b.className = "theme" + (a.isActive ? " on" : "");
+    b.title = a.description || a.name;
+    const img = document.createElement("img");
+    img.src = `resource://builtin-themes/comix-${id}/preview.svg`;
+    img.alt = "";
+    const label = document.createElement("span");
+    label.textContent = a.name.replace(/^Comix /, "");
+    b.append(img, label);
+    b.addEventListener("click", async () => { await a.enable(); renderThemes(); });
+    box.append(b);
+  }
+}
+renderThemes().catch(console.error);
+
+// Profiles (Gecko's selectable profiles)
+const { SelectableProfileService: Profiles } = ChromeUtils.importESModule("resource:///modules/profiles/SelectableProfileService.sys.mjs");
+async function renderProfiles() {
+  const box = $("profiles");
+  box.textContent = "";
+  let list = [];
+  try { list = await Profiles.getAllProfiles(); } catch (e) { console.error(e); }
+  const current = Profiles.currentProfile;
+  if (!list.length) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = "Only this profile so far.";
+    box.append(li);
+  }
+  for (const p of list) {
+    const li = document.createElement("li");
+    const img = document.createElement("img");
+    img.alt = "";
+    p.getAvatarURL(32).then(u => { img.src = u; }).catch(() => {});
+    const name = document.createElement("span");
+    name.textContent = p.name + (current && p.id === current.id ? "  (this window)" : "");
+    li.append(img, name);
+    if (!current || p.id !== current.id) {
+      const open = document.createElement("button");
+      open.textContent = "Open";
+      open.addEventListener("click", () => Profiles.launchInstance(p));
+      li.append(open);
+    }
+    box.append(li);
+  }
+}
+$("profile-new").addEventListener("click", async () => {
+  await Profiles.createNewProfile();
+  setTimeout(renderProfiles, 1500);
+});
+renderProfiles();
+
 $("v-comix").textContent = Services.prefs.getStringPref("comix.version", "dev");
 $("v-engine").textContent = "Gecko " + Services.appinfo.platformVersion;
 

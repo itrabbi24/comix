@@ -36,14 +36,14 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .primary { border: 0; color: #fff; background: linear-gradient(100deg, var(--accent), var(--accent2)); padding-inline: 20px; }
 .ghost { background: none; font-weight: 500; color: var(--muted); }
 .ghost:hover { color: var(--ink); }
-.note { min-height: 1.4em; margin: 6px 0 0 18px; color: var(--muted); font-size: 13px; }
+.note { min-height: 1.4em; margin: 6px auto 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
 
 .bar { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 10px; }
 .filters { display: flex; gap: 6px; flex-wrap: wrap; }
 .filters button { font-weight: 500; padding: 5px 12px; }
 .filters button.on { background: color-mix(in srgb, var(--accent) 18%, var(--card)); border-color: var(--accent); color: var(--ink); }
 #find { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 14px; min-width: 200px; }
-.actions-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 8px; }
+.actions-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px auto 8px; }
 
 .list { list-style: none; padding: 0; margin: 0 auto 24px; display: flex; flex-direction: column; gap: 8px; }
 .item { display: grid; grid-template-columns: 40px 1fr auto; gap: 14px; align-items: center;

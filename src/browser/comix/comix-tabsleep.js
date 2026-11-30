@@ -161,3 +161,9 @@ try {
 } catch (e) {
   console.error("Comix downloads hook failed:", e);
 }
+
+// Make sure all Comix themes are installed. Firefox only does this from its own welcome
+// screen or about:addons; installing an already-installed version is a no-op.
+ChromeUtils.importESModule("resource:///modules/BuiltInThemes.sys.mjs")
+  .BuiltInThemes.ensureBuiltInThemes()
+  .catch(e => console.error("Comix themes install failed:", e));

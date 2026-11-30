@@ -134,7 +134,7 @@ $xhtml = Join-Path $engine "browser\base\content\browser.xhtml"
 $x = Get-Content $xhtml -Raw
 $anchor = '<script src="chrome://browser/content/browser-main.js"></script>'
 if (-not $x.Contains($anchor)) { throw "Anchor not found in browser.xhtml" }
-$x = $x.Replace($anchor, $anchor + "`n  <link rel=`"stylesheet`" href=`"chrome://browser/content/comix/comix-ui.css`" />`n  <script src=`"chrome://browser/content/comix/comix-tabsleep.js`"></script>")
+$x = $x.Replace($anchor, $anchor + "`n  <link rel=`"stylesheet`" href=`"chrome://browser/content/comix/comix-ui.css`" />`n  <script src=`"chrome://browser/content/comix/comix-tabsleep.js`"></script>`n  <script src=`"chrome://browser/content/comix/comix-commandbar.js`"></script>")
 Write-Utf8 $xhtml $x
 
 # 4) Register about:comix (settings) and about:comix-welcome (first-run page)

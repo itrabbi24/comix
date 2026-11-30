@@ -1,0 +1,73 @@
+{
+  "manifest_version": 2,
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "comix-cloud@rotexit.com"
+    }
+  },
+  "name": "Comix Cloud",
+  "description": "Clean white and soft grey. Simple and bright.",
+  "author": "Rotexit",
+  "version": "1.0.0",
+  "icons": {
+    "32": "icon.svg"
+  },
+  "theme": {
+    "images": {
+      "additional_backgrounds": [
+        {
+          "linear-gradient": "to right, #EEF0F4 0%, #F5F6F9 100%"
+        }
+      ]
+    },
+    "properties": {
+      "additional_backgrounds_alignment": [
+        "left top"
+      ],
+      "additional_backgrounds_tiling": [
+        "no-repeat"
+      ],
+      "additional_backgrounds_size": [
+        "100% 100%"
+      ],
+      "color_scheme": "light",
+      "content_color_scheme": "system"
+    },
+    "colors": {
+      "frame": "#ECEEF2",
+      "frame_inactive": "#F2F3F6",
+      "tab_background_text": "#1D2230",
+      "toolbar": "#FFFFFF",
+      "toolbar_text": "#1D2230",
+      "toolbar_field": "#F1F2F5",
+      "toolbar_field_text": "#1D2230",
+      "toolbar_field_focus": "#FFFFFF",
+      "toolbar_field_text_focus": "#1D2230",
+      "toolbar_field_border": "transparent",
+      "toolbar_field_border_focus": "#4F6BFF",
+      "toolbar_field_highlight": "#4F6BFF66",
+      "tab_selected": "#FFFFFF",
+      "tab_text": "#1D2230",
+      "tab_line": "#7C4DFF",
+      "tab_loading": "#7C4DFF",
+      "icons": "#1D2230",
+      "icons_attention": "#7C4DFF",
+      "popup": "#FFFFFF",
+      "popup_text": "#1D2230",
+      "popup_border": "#DDE0E8",
+      "popup_highlight": "#4F6BFF",
+      "popup_highlight_text": "#FFFFFF",
+      "sidebar": "#FFFFFF",
+      "sidebar_text": "#1D2230",
+      "sidebar_border": "#DDE0E8",
+      "ntp_background": "#F7F8FA",
+      "ntp_text": "#1D2230",
+      "toolbar_top_separator": "transparent",
+      "toolbar_bottom_separator": "transparent",
+      "toolbar_vertical_separator": "#DDE0E8",
+      "button_background_hover": "#00000014",
+      "button_background_active": "#00000024",
+      "bookmark_text": "#1D2230"
+    }
+  }
+}

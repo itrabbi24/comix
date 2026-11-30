@@ -1,0 +1,73 @@
+{
+  "manifest_version": 2,
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "comix-forest@rotexit.com"
+    }
+  },
+  "name": "Comix Forest",
+  "description": "Deep green woods with a mint glow.",
+  "author": "Rotexit",
+  "version": "1.0.0",
+  "icons": {
+    "32": "icon.svg"
+  },
+  "theme": {
+    "images": {
+      "additional_backgrounds": [
+        {
+          "linear-gradient": "to right, #0C2118 0%, #10291F 60%, #143026 100%"
+        }
+      ]
+    },
+    "properties": {
+      "additional_backgrounds_alignment": [
+        "left top"
+      ],
+      "additional_backgrounds_tiling": [
+        "no-repeat"
+      ],
+      "additional_backgrounds_size": [
+        "100% 100%"
+      ],
+      "color_scheme": "dark",
+      "content_color_scheme": "system"
+    },
+    "colors": {
+      "frame": "#0B1D15",
+      "frame_inactive": "#0E2219",
+      "tab_background_text": "#E4F7EC",
+      "toolbar": "#12291F",
+      "toolbar_text": "#E4F7EC",
+      "toolbar_field": "#0B1D15",
+      "toolbar_field_text": "#E4F7EC",
+      "toolbar_field_focus": "#06120D",
+      "toolbar_field_text_focus": "#E4F7EC",
+      "toolbar_field_border": "transparent",
+      "toolbar_field_border_focus": "#3DDC97",
+      "toolbar_field_highlight": "#3DDC9766",
+      "tab_selected": "#1A3A2C",
+      "tab_text": "#E4F7EC",
+      "tab_line": "#9FF0C9",
+      "tab_loading": "#9FF0C9",
+      "icons": "#E4F7EC",
+      "icons_attention": "#9FF0C9",
+      "popup": "#12291F",
+      "popup_text": "#E4F7EC",
+      "popup_border": "#21483A",
+      "popup_highlight": "#3DDC97",
+      "popup_highlight_text": "#0B0B12",
+      "sidebar": "#12291F",
+      "sidebar_text": "#E4F7EC",
+      "sidebar_border": "#21483A",
+      "ntp_background": "#07140E",
+      "ntp_text": "#E4F7EC",
+      "toolbar_top_separator": "transparent",
+      "toolbar_bottom_separator": "transparent",
+      "toolbar_vertical_separator": "#21483A",
+      "button_background_hover": "#FFFFFF14",
+      "button_background_active": "#FFFFFF24",
+      "bookmark_text": "#E4F7EC"
+    }
+  }
+}
