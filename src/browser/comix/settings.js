@@ -2,6 +2,9 @@
  * Developed by Rotexit (rotexit.com) */
 "use strict";
 
+// Diagnostics: only printed when browser.dom.window.dump.enabled is true.
+dump(`[comix] settings.js loaded; Services=${typeof Services}\n`);
+
 const $ = id => document.getElementById(id);
 
 function browserWindows() {
@@ -111,5 +114,10 @@ ds.addEventListener("change", () => setDataSaver(ds.checked));
 $("v-comix").textContent = Services.prefs.getStringPref("comix.version", "dev");
 $("v-engine").textContent = "Gecko " + Services.appinfo.platformVersion;
 
-refreshMemory();
+refreshMemory().then(() => {
+  dump(`[comix] sleep=${Services.prefs.getBoolPref("comix.tabs.sleep.enabled", false)} ` +
+       `guard=${Services.prefs.getBoolPref("comix.ramguard.enabled", false)} ` +
+       `version=${Services.prefs.getStringPref("comix.version", "?")} ` +
+       `ram=${$("mem-total").textContent} tabs=${$("tabs-open").textContent}\n`);
+});
 setInterval(refreshMemory, 3000);
