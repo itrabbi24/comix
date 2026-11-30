@@ -22,12 +22,16 @@ if (-not (Test-Path $setup)) { throw "setup.exe was not built" }
 $dist = Join-Path $root "dist"
 New-Item -ItemType Directory -Force $dist | Out-Null
 $out = Join-Path $dist "Comix-$version-Setup.exe"
+# Stub copy with Comix/Rotexit file properties (the stock one says Firefox/Mozilla)
+& (Join-Path $root "tools\patch-sfx-version.ps1") -In (Join-Path $root "engine\other-licenses\7zstub\firefox\7zSD.Win32.sfx") `
+  -Out (Join-Path $obj "comix-7zSD.Win32.sfx") -Version $version `
+  -Icon (Join-Path $root "branding\generated\firefox.ico")
 & (Join-Path $PSScriptRoot "mach.ps1") repackage installer `
   --tag "browser/installer/windows/app.tag" `
   --setupexe "obj-comix/browser/installer/windows/instgen/setup.exe" `
   --package "obj-comix/dist/$($zip.Name)" `
   --package-name "comix" `
-  --sfx-stub "other-licenses/7zstub/firefox/7zSD.Win32.sfx" `
+  --sfx-stub "obj-comix/comix-7zSD.Win32.sfx" `
   --output "obj-comix/dist/Comix-$version-Setup.exe"
 if ($LASTEXITCODE -ne 0) { throw "mach repackage installer failed" }
 Copy-Item -Force (Join-Path $obj "dist\Comix-$version-Setup.exe") $out

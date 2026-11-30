@@ -111,6 +111,47 @@ const ds = $("datasaver");
 ds.checked = Services.prefs.getBoolPref("comix.datasaver.enabled", false);
 ds.addEventListener("change", () => setDataSaver(ds.checked));
 
+// Ad Blocker
+const { ComixAdBlock } = ChromeUtils.importESModule("chrome://browser/content/comix/ComixAdBlock.sys.mjs");
+ComixAdBlock.init();
+function refreshAds() {
+  $("ads-session").textContent = ComixAdBlock.sessionBlocked.toLocaleString();
+  $("ads-total").textContent = ComixAdBlock.totalBlocked.toLocaleString();
+}
+function renderAllow() {
+  const list = $("allow-list");
+  list.textContent = "";
+  const sites = Services.prefs.getStringPref("comix.adblock.allowlist", "").split(",").filter(Boolean);
+  if (!sites.length) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = "No sites yet.";
+    list.append(li);
+  }
+  for (const site of sites) {
+    const li = document.createElement("li");
+    li.append(site);
+    const rm = document.createElement("button");
+    rm.textContent = "Remove";
+    rm.addEventListener("click", () => ComixAdBlock.setAllowed(site, false));
+    li.append(rm);
+    list.append(li);
+  }
+}
+$("allow-form").addEventListener("submit", e => {
+  e.preventDefault();
+  let v = $("allow-input").value.trim();
+  if (!v) return;
+  try { v = new URL(v.includes("://") ? v : "https://" + v).hostname; } catch { return; }
+  ComixAdBlock.setAllowed(v, true);
+  $("allow-input").value = "";
+});
+Services.prefs.addObserver("comix.adblock.allowlist", renderAllow);
+window.addEventListener("unload", () => Services.prefs.removeObserver("comix.adblock.allowlist", renderAllow));
+renderAllow();
+refreshAds();
+setInterval(refreshAds, 3000);
+
 $("v-comix").textContent = Services.prefs.getStringPref("comix.version", "dev");
 $("v-engine").textContent = "Gecko " + Services.appinfo.platformVersion;
 
@@ -118,6 +159,7 @@ refreshMemory().then(() => {
   dump(`[comix] sleep=${Services.prefs.getBoolPref("comix.tabs.sleep.enabled", false)} ` +
        `guard=${Services.prefs.getBoolPref("comix.ramguard.enabled", false)} ` +
        `version=${Services.prefs.getStringPref("comix.version", "?")} ` +
-       `ram=${$("mem-total").textContent} tabs=${$("tabs-open").textContent}\n`);
+       `ram=${$("mem-total").textContent} tabs=${$("tabs-open").textContent} ` +
+       `adblock=${ComixAdBlock.enabled} adsBlocked=${ComixAdBlock.sessionBlocked}\n`);
 });
 setInterval(refreshMemory, 3000);

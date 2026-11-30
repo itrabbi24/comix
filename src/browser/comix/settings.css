@@ -41,3 +41,13 @@ dd { margin: 0; font-variant-numeric: tabular-nums; }
 .rx-dark { display: none; }
 @media (prefers-color-scheme: dark) { .rx-light { display: none; } .rx-dark { display: inline; } }
 @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+/* Ad Blocker allowlist */
+.allow-list { list-style: none; margin: 4px 0 10px; padding: 0; }
+.allow-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 6px 10px; border-radius: 8px; background: color-mix(in srgb, currentColor 6%, transparent); margin-bottom: 4px; }
+.allow-list li.empty { opacity: .6; background: none; padding-left: 0; }
+#allow-form input { flex: 1; min-width: 0; padding: 7px 10px; border-radius: 8px;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent); background: transparent; color: inherit; font: inherit; }
+.allow small { display: block; }
+.allow { display: block; }

@@ -12,6 +12,7 @@ Rule: every feature can be turned on or off in `about:comix`, and must not raise
 1. **RAM Guard** — user sets a limit (e.g. 1.5 GB). When Comix goes over it, the oldest unused tabs sleep automatically until it is back under. A small badge shows current RAM.
 2. **Data Saver** — for mobile data and hotspots: no video autoplay, lighter images, blocks heavy trackers and ads. Shows "MB saved today / this month".
 3. **Built-in ad blocker** — ships with a trusted open-source blocker turned on, with a per-site on/off switch in the address bar.
+   - ✅ v1.1.0: Comix's own lightweight blocker (curated ad-network list + cosmetic hiding), on by default, allowed-sites list and counters in about:comix. Still to do: the address-bar on/off switch per site.
 
 ## v1.2 — "Productivity"
 4. **Command Bar (Ctrl+K)** — one search box for open tabs, history, bookmarks, settings and actions ("sleep tabs", "clear cookies for this site", "dark mode").

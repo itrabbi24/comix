@@ -35,6 +35,26 @@
   </section>
 
   <section class="card">
+    <h2>Ad Blocker</h2>
+    <div class="stats">
+      <div class="stat"><span class="num" id="ads-session">–</span><span class="lbl">Ads blocked this session</span></div>
+      <div class="stat"><span class="num" id="ads-total">–</span><span class="lbl">Ads blocked in total</span></div>
+    </div>
+    <label class="switch-row">
+      <span><strong>Block ads</strong><small>Stops ads from known ad networks before they load, so pages open faster and use less data and memory.</small></span>
+      <input type="checkbox" data-pref="comix.adblock.enabled">
+    </label>
+    <div class="field-row allow">
+      <span><strong>Allowed sites</strong><small>Ads are not blocked on these sites. Add a site you want to support, or one that doesn't work with ads blocked.</small></span>
+    </div>
+    <ul id="allow-list" class="allow-list"></ul>
+    <form id="allow-form" class="row">
+      <input id="allow-input" type="text" placeholder="example.com" aria-label="Site to allow">
+      <button type="submit">Allow ads on this site</button>
+    </form>
+  </section>
+
+  <section class="card">
     <h2>Tab Sleep</h2>
     <label class="switch-row">
       <span><strong>Put unused tabs to sleep</strong><small>Frees their memory. A sleeping tab reloads when you click it. Pinned tabs and tabs playing sound never sleep.</small></span>

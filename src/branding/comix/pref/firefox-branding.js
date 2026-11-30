@@ -68,3 +68,7 @@ pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
 pref("browser.compactmode.show", true);
 pref("sidebar.revamp", true);
 pref("browser.tabs.hoverPreview.enabled", true);
+
+// Comix Ad Blocker (src/browser/comix/ComixAdBlock.sys.mjs)
+pref("comix.adblock.enabled", true);
+pref("comix.adblock.allowlist", "");

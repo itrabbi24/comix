@@ -11,8 +11,22 @@ function Write-Utf8($path, $text) { [IO.File]::WriteAllText($path, $text, $utf8)
 
 # 0) Restore Firefox files we patch, so re-running never double-patches.
 $patched = @("browser/base/jar.mn", "browser/base/content/browser.xhtml",
-  "browser/components/about/AboutRedirector.cpp", "browser/components/about/components.conf")
+  "browser/components/about/AboutRedirector.cpp", "browser/components/about/components.conf",
+  "browser/moz.configure", "browser/app/module.ver", "browser/app/pbproxy/module.ver")
 git -C $engine checkout -- $patched
+
+# 0b) Vendor = Rotexit in comix.exe file properties and application.ini.
+#     Note: the vendor is part of the profile path (%APPDATA%\Rotexit\Comix).
+$mc = Join-Path $engine "browser\moz.configure"
+Write-Utf8 $mc ((Get-Content $mc -Raw) -replace 'imply_option\("MOZ_APP_VENDOR", "Mozilla"\)', 'imply_option("MOZ_APP_VENDOR", "Rotexit")')
+foreach ($mv in "browser\app\module.ver", "browser\app\pbproxy\module.ver") {
+  $f = Join-Path $engine $mv
+  $t = Get-Content $f -Raw -Encoding Default
+  $t = $t -replace 'WIN32_MODULE_COMPANYNAME=[^\r\n]*', 'WIN32_MODULE_COMPANYNAME=Rotexit'
+  $t = $t -replace 'WIN32_MODULE_COPYRIGHT=[^\r\n]*', 'WIN32_MODULE_COPYRIGHT=Comix by Rotexit. Based on Mozilla Firefox source code, MPL 2.0.'
+  $t = $t -replace 'WIN32_MODULE_TRADEMARKS=[^\r\n]*', 'WIN32_MODULE_TRADEMARKS=Comix is developed by Rotexit.'
+  Write-Utf8 $f $t
+}
 
 # 1) Branding folder: start from Firefox's "unofficial", then overlay Comix files.
 $brand = Join-Path $engine "browser\branding\comix"

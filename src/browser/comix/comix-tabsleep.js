@@ -117,3 +117,10 @@ var ComixTabSleep = {
 };
 
 ComixTabSleep.init();
+
+// Comix Ad Blocker: one app-wide instance (module singleton), started by the first window.
+try {
+  ChromeUtils.importESModule("chrome://browser/content/comix/ComixAdBlock.sys.mjs").ComixAdBlock.init();
+} catch (e) {
+  console.error("Comix ad blocker failed to start:", e);
+}
