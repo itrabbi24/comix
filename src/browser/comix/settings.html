@@ -150,6 +150,68 @@
     </label>
   </section>
 
+  <section class="card">
+    <h2>Privacy Report</h2>
+    <p class="note">What Comix blocked for you in the last 7 days.</p>
+    <div class="stats">
+      <div class="stat"><span class="num" id="pr-trackers">–</span><span class="lbl">Trackers</span></div>
+      <div class="stat"><span class="num" id="pr-cookies">–</span><span class="lbl">Tracking cookies</span></div>
+      <div class="stat"><span class="num" id="pr-finger">–</span><span class="lbl">Fingerprinters &amp; miners</span></div>
+      <div class="stat"><span class="num" id="pr-ads">–</span><span class="lbl">Ads (all time)</span></div>
+    </div>
+    <p class="note" id="pr-saved"></p>
+    <div class="row"><a href="about:protections">Full protection details</a></div>
+  </section>
+
+  <section class="card">
+    <h2>Focus Mode</h2>
+    <p class="note" id="focus-state">Pause distracting sites for a while.</p>
+    <div class="row">
+      <button data-focus="25" class="primary">Focus 25 min</button>
+      <button data-focus="50">Focus 50 min</button>
+      <button id="focus-stop">End focus</button>
+      <a href="about:comix-focus">Choose sites</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Dark pages</h2>
+    <label class="switch-row">
+      <span><strong>Make every website dark</strong><small>Turns light websites dark. Pictures and videos keep their real colours. Sites that are already dark can be skipped below.</small></span>
+      <input type="checkbox" data-pref="comix.dark.enabled">
+    </label>
+    <label class="field-row allow">
+      <span><strong>Leave these sites as they are</strong><small>Separate with commas, for example youtube.com, github.com</small></span>
+    </label>
+    <input id="dark-except" class="wide" type="text" spellcheck="false" aria-label="Sites to leave as they are">
+  </section>
+
+  <section class="card">
+    <h2>For developers</h2>
+    <label class="switch-row">
+      <span><strong>Browser Toolbox and remote debugging</strong><small>Debug Comix itself and connect editors like VS Code. Only turn on if you need it.</small></span>
+      <input type="checkbox" id="dev-chrome">
+    </label>
+    <label class="switch-row">
+      <span><strong>Disable HTTP cache while DevTools is open</strong><small>Always load fresh CSS and JS while you build a site.</small></span>
+      <input type="checkbox" data-pref="devtools.cache.disabled">
+    </label>
+    <label class="switch-row">
+      <span><strong>Show DevTools in dark style</strong></span>
+      <input type="checkbox" id="dev-dark">
+    </label>
+    <p class="note">In any tab press <b>Ctrl+K</b> and type "dev" for tools: hard reload, responsive view, clear one site's data, JavaScript on/off, copy link as Markdown and more.</p>
+  </section>
+
+  <section class="card">
+    <h2>Updates</h2>
+    <label class="switch-row">
+      <span><strong>Check rotexit.com for new Comix versions</strong><small>Once a day. Comix asks before downloading anything.</small></span>
+      <input type="checkbox" data-pref="comix.update.enabled">
+    </label>
+    <div class="row"><button id="update-check">Check now</button><span class="note" id="update-result"></span></div>
+  </section>
+
   <section class="card about">
     <h2>About Comix</h2>
     <dl>

@@ -215,6 +215,73 @@ $("profile-new").addEventListener("click", async () => {
 });
 renderProfiles();
 
+// Privacy Report: last 7 days from the tracking database
+const comixMod = n => ChromeUtils.importESModule(`chrome://browser/content/comix/${n}.sys.mjs`)[n];
+async function renderPrivacy() {
+  try {
+    const db = Cc["@mozilla.org/tracking-db-service;1"].getService(Ci.nsITrackingDBService);
+    const to = Date.now(), from = to - 7 * 24 * 3600 * 1000;
+    const rows = await db.getEventsByDateRange(from, to);
+    const sum = { tracker: 0, cookie: 0, finger: 0 };
+    for (const r of rows) {
+      const type = r.getResultByName("type"), count = r.getResultByName("count");
+      if (type === Ci.nsITrackingDBService.TRACKERS_ID || type === Ci.nsITrackingDBService.SOCIAL_ID) sum.tracker += count;
+      else if (type === Ci.nsITrackingDBService.TRACKING_COOKIES_ID) sum.cookie += count;
+      else sum.finger += count; // fingerprinters, cryptominers, suspicious fingerprinters
+    }
+    $("pr-trackers").textContent = sum.tracker.toLocaleString();
+    $("pr-cookies").textContent = sum.cookie.toLocaleString();
+    $("pr-finger").textContent = sum.finger.toLocaleString();
+  } catch (e) { console.error("Comix privacy report:", e); }
+  const ads = ComixAdBlock.totalBlocked;
+  $("pr-ads").textContent = ads.toLocaleString();
+  // rough estimate: an ad request is ~40 KB on average
+  const mb = (ads * 40) / 1024;
+  $("pr-saved").textContent = ads ? `Blocking ads saved you about ${mb >= 1024 ? (mb / 1024).toFixed(1) + " GB" : Math.round(mb) + " MB"} of data (estimate).` : "";
+}
+renderPrivacy();
+
+// Focus Mode
+const ComixFocus = comixMod("ComixFocus");
+ComixFocus.init();
+function paintFocus() {
+  $("focus-state").textContent = ComixFocus.active
+    ? `Focus Mode is on: ${ComixFocus.minutesLeft} min left. Blocked: ${ComixFocus.sites.join(", ")}`
+    : "Pause distracting sites for a while.";
+  $("focus-stop").hidden = !ComixFocus.active;
+}
+for (const b of document.querySelectorAll("[data-focus]")) b.addEventListener("click", () => { ComixFocus.start(parseInt(b.dataset.focus, 10)); paintFocus(); });
+$("focus-stop").addEventListener("click", () => { ComixFocus.stop(); paintFocus(); });
+paintFocus();
+setInterval(paintFocus, 10000);
+
+// Dark pages exceptions
+const darkEx = $("dark-except");
+darkEx.value = Services.prefs.getStringPref("comix.dark.exceptions", "").split(",").join(", ");
+darkEx.addEventListener("change", () => {
+  const list = darkEx.value.split(/[\s,]+/).map(s => s.toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "")).filter(Boolean);
+  Services.prefs.setStringPref("comix.dark.exceptions", [...new Set(list)].join(","));
+});
+
+// Developer switches
+const devChrome = $("dev-chrome");
+devChrome.checked = Services.prefs.getBoolPref("devtools.chrome.enabled", false) && Services.prefs.getBoolPref("devtools.debugger.remote-enabled", false);
+devChrome.addEventListener("change", () => {
+  Services.prefs.setBoolPref("devtools.chrome.enabled", devChrome.checked);
+  Services.prefs.setBoolPref("devtools.debugger.remote-enabled", devChrome.checked);
+});
+const devDark = $("dev-dark");
+devDark.checked = Services.prefs.getStringPref("devtools.theme", "auto") === "dark";
+devDark.addEventListener("change", () => Services.prefs.setStringPref("devtools.theme", devDark.checked ? "dark" : "auto"));
+
+// Updates
+$("update-check").addEventListener("click", async () => {
+  $("update-result").textContent = "Checking…";
+  const r = await comixMod("ComixUpdate").check();
+  $("update-result").textContent = r.available ? `Comix ${r.version} is available — see the bar at the top.`
+    : r.error ? "Couldn't reach rotexit.com right now." : "You have the latest Comix.";
+});
+
 $("v-comix").textContent = Services.prefs.getStringPref("comix.version", "dev");
 $("v-engine").textContent = "Gecko " + Services.appinfo.platformVersion;
 

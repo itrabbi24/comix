@@ -66,3 +66,6 @@ dd { margin: 0; font-variant-numeric: tabular-nums; }
 .profiles li span { flex: 1; font-weight: 600; }
 .profiles li img { width: 28px; height: 28px; border-radius: 50%; }
 .profiles li.empty { background: none; opacity: .6; padding-left: 0; }
+
+input.wide { width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 10px;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent); background: transparent; color: inherit; font: inherit; }
