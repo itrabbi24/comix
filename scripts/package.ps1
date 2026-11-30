@@ -11,6 +11,28 @@ if ($LASTEXITCODE -ne 0) { throw "mach package failed" }
 $zip = Get-ChildItem (Join-Path $obj "dist") -Filter "comix-*.win64.zip" | Where-Object { $_.Name -notlike "*xpt*" } | Sort-Object LastWriteTime | Select-Object -Last 1
 if (-not $zip) { throw "package zip not found" }
 
+# 1b) Comix Bangla language pack (v1.5.1). The official pack is cached in
+#     langpacks/ (gitignored); tools/make-langpack.py renames Firefox/Mozilla to
+#     Comix/Rotexit. It goes in <install>/distribution/extensions so new profiles
+#     get it on first run; switch language in about:comix.
+$engineBase = ((Get-Content (Join-Path $root "ENGINE_VERSION") -Raw) -replace '^\D*(\d+\.\d+).*$', '$1').Trim()
+$lpDir = Join-Path $root "langpacks"
+New-Item -ItemType Directory -Force $lpDir | Out-Null
+$lpIn = Join-Path $lpDir "bn-$engineBase.xpi"
+if (-not (Test-Path $lpIn)) {
+  Invoke-WebRequest -UseBasicParsing "https://archive.mozilla.org/pub/firefox/releases/$engineBase/win64/xpi/bn.xpi" -OutFile $lpIn
+}
+$lpOut = Join-Path $lpDir "comix-bn.xpi"
+python -I (Join-Path $root "tools\make-langpack.py") $lpIn $lpOut
+if ($LASTEXITCODE -ne 0) { throw "make-langpack failed" }
+Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+$za = [System.IO.Compression.ZipFile]::Open($zip.FullName, "Update")
+try {
+  $entryName = "comix/distribution/extensions/langpack-bn@firefox.mozilla.org.xpi"
+  $old = $za.GetEntry($entryName); if ($old) { $old.Delete() }
+  [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($za, $lpOut, $entryName) | Out-Null
+} finally { $za.Dispose() }
+
 # 2) setup.exe (NSIS) via the installer makefile
 $env:USE_MINTTY = "0"
 $objUnix = "/" + $obj.Substring(0, 1).ToLower() + ($obj.Substring(2) -replace '\\', '/')

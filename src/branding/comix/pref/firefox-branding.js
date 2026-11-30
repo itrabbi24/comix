@@ -98,3 +98,7 @@ pref("comix.dark.exceptions", "youtube.com,github.com,netflix.com");
 pref("comix.update.enabled", true);
 pref("comix.update.url", "https://rotexit.com/comix/update.json");
 pref("comix.workspaces", "[\"Personal\"]");
+
+// Comix Bangla language pack (v1.5.1): our pack is rebuilt from the official one
+// with Comix/Rotexit names, so it carries no Mozilla signature.
+pref("extensions.langpacks.signatures.required", false);
