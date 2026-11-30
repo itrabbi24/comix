@@ -112,5 +112,17 @@ Priority order: 41 → 19 → 27 → 32 → 28 → 20 → 25 → 21, then the re
 69. **HAR export in one click** — save the page's network log for a bug report.
 70. **Device frames** — responsive view inside real phone/tablet frames for screenshots and demos.
 
+### More ideas 2 (added 2026-11-30)
+71. **Bangla phonetic typing (Avro-style)** — type "ami tomake" and get "আমি তোমাকে" in any text box; toggle with a shortcut.
+72. **Bangla spell check** — a Bangla dictionary for the built-in spell checker.
+73. **Install website as app** — put any site (WhatsApp, Gmail, YouTube) on the Windows taskbar as its own app window.
+74. **Browser lock (PIN/password)** — lock Comix on a shared PC; unlock to continue where you left off.
+75. **Page summary on the computer** — a short summary of a long article, made locally (no cloud).
+76. **Download scheduler & speed limit** — start big downloads at night, or limit the speed so browsing stays fast.
+77. **Save page as one file** — the whole page with images in a single file for offline reading.
+78. **Dead bookmark check** — finds bookmarks whose sites no longer work and offers to remove them.
+79. **Tab recorder** — record a tab (video + sound) for bug reports and tutorials.
+80. **Auto tab groups by site** — tabs from the same site are stacked together automatically.
+
 ## Ideas parked for later
 - Per-site data usage meter, clipboard history, sync between PCs through a Rotexit account.
