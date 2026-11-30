@@ -94,5 +94,23 @@ Priority order: 41 → 19 → 27 → 32 → 28 → 20 → 25 → 21, then the re
 53. **Auto dark by time** — dark theme after sunset, light in the morning.
 54. **Proxy switcher (developers)** — quick switch between no proxy, a local debugging proxy (e.g. :8080) and a SOCKS proxy.
 
+### Developers — more (added 2026-11-30)
+55. **Web Vitals HUD** — a small live overlay: LCP, CLS, INP, FPS, JS heap and request count for the current page.
+56. **JS error badge** — the toolbar shows how many JavaScript errors the current page has; click to open the console at the first one.
+57. **Tech stack detector** — shows what the site is built with (React, Vue, Next.js, Laravel, WordPress, Tailwind, CDN, analytics…).
+58. **SEO & social preview** — title/description length, headings outline, Open Graph and X/Twitter card preview, robots and canonical checks.
+59. **Accessibility checker** — overlay for low colour contrast, missing alt text, missing labels, heading order, with a list of fixes.
+60. **Request rules (Requestly-style)** — block, redirect, mock a response or add/modify headers (e.g. Authorization) per URL pattern; on/off per rule.
+61. **User styles & user scripts** — your own CSS or JS for any site (like Stylus / Tampermonkey), built in, with an editor.
+62. **JS playground** — a scratch page with editor + live console to try JavaScript, TypeScript or a quick HTML/CSS snippet; snippets are saved.
+63. **Fake data & form filler** — fill any form with test data (names, emails, phone numbers, addresses, Bangla and English lorem ipsum) in one click.
+64. **Folder → localhost** — drag a folder onto Comix to serve it on a local port (static site preview, no Node/Python needed).
+65. **Markdown preview** — open local .md files rendered GitHub-style, with live reload.
+66. **Copy element as image / code** — right-click any element: copy as PNG, copy its HTML, or copy its computed CSS.
+67. **Dev converters** — hash (MD5/SHA-1/SHA-256), number bases, colour formats (hex/rgb/hsl/oklch), Unix ↔ date with time zones, cron explainer.
+68. **Quick docs search in Ctrl+K** — "mdn flex", "npm react", "gh repo", "so error text", "caniuse dialog" jump straight to the docs.
+69. **HAR export in one click** — save the page's network log for a bug report.
+70. **Device frames** — responsive view inside real phone/tablet frames for screenshots and demos.
+
 ## Ideas parked for later
 - Per-site data usage meter, clipboard history, sync between PCs through a Rotexit account.
