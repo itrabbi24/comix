@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!-- about:comix-play — Comix JS playground (roadmap 62). Developed by Rotexit (rotexit.com)
+     A plain, unprivileged content page: code runs in the web content process with no access
+     to Comix or to other sites, and an endless loop only triggers the slow-script warning. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src chrome: resource:; script-src chrome: 'unsafe-eval'; style-src chrome: 'unsafe-inline'; img-src chrome: data:; connect-src https: http:">
+<meta name="color-scheme" content="light dark">
+<title>JS Playground</title>
+<link rel="icon" href="chrome://branding/content/icon32.png">
+<link rel="stylesheet" href="chrome://browser/content/comix/tools.css">
+</head>
+<body>
+<header class="top">
+  <h1>JS Playground</h1>
+  <span class="status">Runs in a safe sandbox page, separate from Comix and your sites.</span>
+</header>
+<main>
+  <div class="bar">
+    <button id="p-run" class="primary">Run <kbd>Ctrl</kbd>+<kbd>Enter</kbd></button>
+    <button id="p-clear">Clear output</button>
+    <button id="p-copy">Copy code</button>
+    <span class="status" id="p-time" role="status"></span>
+  </div>
+  <textarea id="p-code" spellcheck="false">// Try some JavaScript. With await, use return to show a value.
+const nums = [3, 1, 4, 1, 5, 9, 2, 6];
+console.log("sorted:", [...nums].sort((a, b) => a - b));
+console.table(nums.map(n => ({ n, square: n * n })));
+nums.reduce((a, b) => a + b, 0);</textarea>
+  <h3>Output</h3>
+  <pre id="p-out" class="mono out console"></pre>
+</main>
+<script src="chrome://browser/content/comix/play.js"></script>
+</body>
+</html>

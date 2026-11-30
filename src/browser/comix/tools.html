@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<!-- about:comix-tools — Comix developer tools page. Developed by Rotexit (rotexit.com)
+     Page report (tech stack, SEO, accessibility), JSON, Regex, JS playground,
+     fake data, localhost dashboard and text diff. Roadmap 33, 38, 57-59, 62, 63. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src chrome: resource:; style-src chrome: 'unsafe-inline'; img-src chrome: resource: data: https: http:; connect-src http://localhost:* http://127.0.0.1:*">
+<meta name="color-scheme" content="light dark">
+<title>Comix Dev Tools</title>
+<link rel="icon" href="chrome://branding/content/icon32.png">
+<link rel="stylesheet" href="chrome://browser/content/comix/tools.css">
+</head>
+<body>
+<header class="top">
+  <h1>Dev Tools</h1>
+  <nav class="tabs" role="tablist" aria-label="Tools">
+    <a href="#report" role="tab">Page report</a>
+    <a href="#json" role="tab">JSON</a>
+    <a href="#regex" role="tab">Regex</a>
+    <a href="about:comix-play">JS playground</a>
+    <a href="#fake" role="tab">Fake data</a>
+    <a href="#localhost" role="tab">Localhost</a>
+    <a href="#diff" role="tab">Diff</a>
+    <a href="#annotate" role="tab">Screenshot</a>
+    <a href="#styles" role="tab">Site CSS</a>
+    <a href="#cookies" role="tab">Cookies</a>
+  </nav>
+</header>
+
+<main>
+  <!-- Page report -->
+  <section id="report" class="panel" role="tabpanel">
+    <div id="report-empty" class="empty">
+      <img src="chrome://browser/content/comix/comix-empty.svg" alt="">
+      <p>Open a website, press <kbd>Ctrl</kbd> <kbd>K</kbd> and choose <b>Page report</b>.</p>
+    </div>
+    <div id="report-body" hidden>
+      <p class="sub">Report for <a id="r-url" href="#"></a> <span id="r-when"></span></p>
+      <div class="stats" id="r-stats"></div>
+      <div class="grid2">
+        <div class="card"><h2>Built with</h2><ul class="chips" id="r-tech"></ul></div>
+        <div class="card"><h2>Search preview</h2>
+          <div class="serp"><span class="serp-url" id="r-serp-url"></span><span class="serp-title" id="r-serp-title"></span><span class="serp-desc" id="r-serp-desc"></span></div>
+          <div class="share" id="r-share"><img id="r-og-img" alt=""><div><span class="share-site" id="r-og-site"></span><b id="r-og-title"></b><span id="r-og-desc"></span></div></div>
+        </div>
+      </div>
+      <div class="card"><h2>SEO checks</h2><ul class="checks" id="r-seo"></ul></div>
+      <div class="card"><h2>Accessibility</h2><ul class="checks" id="r-a11y"></ul></div>
+    </div>
+  </section>
+
+  <!-- JSON -->
+  <section id="json" class="panel" role="tabpanel" hidden>
+    <div class="bar">
+      <button id="j-format" class="primary">Format</button>
+      <button id="j-min">Minify</button>
+      <button id="j-sort">Sort keys</button>
+      <button id="j-copy">Copy</button>
+      <span class="status" id="j-status" role="status"></span>
+    </div>
+    <textarea id="j-in" spellcheck="false" placeholder='Paste JSON here, e.g. {"name":"Comix","fast":true}'></textarea>
+  </section>
+
+  <!-- Regex -->
+  <section id="regex" class="panel" role="tabpanel" hidden>
+    <div class="bar">
+      <span class="re-wrap">/<input id="r-re" spellcheck="false" placeholder="pattern, e.g. \b\w+@\w+\.\w+\b">/<input id="r-flags" value="g" size="4" aria-label="Flags"></span>
+      <span class="status" id="r-status" role="status"></span>
+    </div>
+    <textarea id="r-text" spellcheck="false" placeholder="Test text">Write to hello@rotexit.com or team@comix.dev any time.</textarea>
+    <h3>Matches</h3>
+    <div id="r-out" class="mono out"></div>
+    <div class="bar"><input id="r-rep" placeholder="Replace with… ($1, $<name>)" class="grow"><button id="r-do">Replace</button></div>
+  </section>
+
+  <!-- JS playground: moved to its own page, about:comix-play, which runs in the content
+       process so an endless loop can't freeze the browser. Kept here for reference:
+   JS playground 
+  <section id="play" class="panel" role="tabpanel" hidden>
+    <div class="bar">
+      <button id="p-run" class="primary">Run <kbd>Ctrl</kbd>+<kbd>Enter</kbd></button>
+      <button id="p-clear">Clear output</button>
+      <span class="status">Runs in a sandbox with no access to Comix or your sites.</span>
+    </div>
+    <textarea id="p-code" spellcheck="false">// Try some JavaScript
+const nums = [3, 1, 4, 1, 5, 9, 2, 6];
+console.log("sorted:", [...nums].sort((a, b) => a - b));
+console.table(nums.map(n => ({ n, square: n * n })));
+nums.reduce((a, b) => a + b, 0);</textarea>
+    <pre id="p-out" class="mono out console"></pre>
+  </section>
+
+  -->
+  <!-- Fake data -->
+  <section id="fake" class="panel" role="tabpanel" hidden>
+    <div class="bar">
+      <label>Rows <input id="f-n" type="number" min="1" max="500" value="10"></label>
+      <label>Format <select id="f-fmt"><option value="json">JSON</option><option value="csv">CSV</option><option value="sql">SQL insert</option></select></label>
+      <label>Names <select id="f-loc"><option value="bd">Bangladeshi</option><option value="en">English</option></select></label>
+      <button id="f-gen" class="primary">Generate</button>
+      <button id="f-copy">Copy</button>
+    </div>
+    <div class="fields" id="f-fields"></div>
+    <textarea id="f-out" spellcheck="false" readonly></textarea>
+  </section>
+
+  <!-- Localhost -->
+  <section id="localhost" class="panel" role="tabpanel" hidden>
+    <div class="bar">
+      <button id="l-scan" class="primary">Scan again</button>
+      <label>Extra ports <input id="l-extra" placeholder="e.g. 7000, 9229" class="grow"></label>
+      <span class="status" id="l-status" role="status"></span>
+    </div>
+    <ul class="servers" id="l-list"></ul>
+  </section>
+
+  <!-- Diff -->
+  <section id="diff" class="panel" role="tabpanel" hidden>
+    <div class="grid2">
+      <textarea id="d-a" spellcheck="false" placeholder="Original text"></textarea>
+      <textarea id="d-b" spellcheck="false" placeholder="Changed text"></textarea>
+    </div>
+    <div class="bar"><button id="d-run" class="primary">Compare</button><span class="status" id="d-status" role="status"></span></div>
+    <pre id="d-out" class="mono out diff"></pre>
+  </section>
+  <!-- Screenshot & draw (roadmap 24) -->
+  <section id="annotate" class="panel" role="tabpanel" hidden>
+    <div id="a-empty" class="empty">
+      <img src="chrome://browser/content/comix/comix-empty.svg" alt="">
+      <p>Open any page, press <kbd>Ctrl</kbd> <kbd>K</kbd> and choose <b>Screenshot and draw</b>.</p>
+    </div>
+    <div id="a-body" hidden>
+      <div class="bar annot-tools" role="toolbar" aria-label="Drawing tools">
+        <button data-tool="pen" class="on" title="Pen">✎ Pen</button>
+        <button data-tool="mark" title="Highlighter">▬ Highlight</button>
+        <button data-tool="arrow" title="Arrow">➜ Arrow</button>
+        <button data-tool="rect" title="Box">▢ Box</button>
+        <button data-tool="text" title="Text">T Text</button>
+        <button data-tool="blur" title="Hide private parts">▦ Blur</button>
+        <span class="swatches" id="a-colors"></span>
+        <button id="a-undo" title="Undo (Ctrl+Z)">↶ Undo</button>
+        <button id="a-copy" class="primary">Copy</button>
+        <button id="a-save">Save PNG</button>
+        <span class="status" id="a-status" role="status"></span>
+      </div>
+      <div class="annot-wrap"><canvas id="a-canvas"></canvas></div>
+    </div>
+  </section>
+
+  <!-- Site CSS (roadmap 61): your own CSS for a site, applied on every page of it -->
+  <section id="styles" class="panel" role="tabpanel" hidden>
+    <div class="bar">
+      <input id="s-host" placeholder="Site, e.g. github.com" class="grow" list="s-hosts">
+      <datalist id="s-hosts"></datalist>
+      <button id="s-save" class="primary">Save</button>
+      <button id="s-del">Remove</button>
+      <span class="status" id="s-status" role="status"></span>
+    </div>
+    <textarea id="s-css" spellcheck="false" placeholder="/* Your CSS for this site, e.g. */&#10;body { font-size: 18px !important; }&#10;.ads, .sidebar { display: none !important; }"></textarea>
+    <p class="status">Applies to the site and its subdomains from the next page load. Use <code>!important</code> to win over the site's own styles.</p>
+  </section>
+
+  <!-- Cookies (roadmap 37) -->
+  <section id="cookies" class="panel" role="tabpanel" hidden>
+    <div class="bar">
+      <input id="c-host" placeholder="Site, e.g. example.com" class="grow">
+      <button id="c-load" class="primary">Show cookies</button>
+      <button id="c-clear">Delete all for this site</button>
+      <span class="status" id="c-status" role="status"></span>
+    </div>
+    <div class="table-wrap"><table class="ctable"><thead><tr><th>Name</th><th>Value</th><th>Domain</th><th>Path</th><th>Expires</th><th>Flags</th><th></th></tr></thead><tbody id="c-list"></tbody></table></div>
+  </section>
+</main>
+<script src="chrome://browser/content/comix/comix-i18n.js"></script>
+<script src="chrome://browser/content/comix/tools.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!-- about:comix-devices — preview a site inside phone / tablet / laptop frames (roadmap 70).
+     Developed by Rotexit (rotexit.com). This page has NO browser privileges (it is a normal
+     content page); Comix only lets the previewed site be framed while it is shown here. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<title>Device preview</title>
+<link rel="stylesheet" href="chrome://browser/content/comix/devices.css">
+</head>
+<body>
+<header class="bar">
+  <form id="go"><input id="url" type="url" placeholder="http://localhost:3000" spellcheck="false" aria-label="Address to preview"><button>Preview</button></form>
+  <div class="devices" id="devices" role="group" aria-label="Devices"></div>
+  <button id="rotate" title="Rotate">⟲ Rotate</button>
+  <label class="scale">Size <input id="scale" type="range" min="40" max="100" value="80"></label>
+  <button id="reload" title="Reload all">↻</button>
+</header>
+<main id="stage"></main>
+<script src="chrome://browser/content/comix/devices.js"></script>
+</body>
+</html>

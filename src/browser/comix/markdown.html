@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!-- about:comix-md — Markdown preview for local .md files (roadmap 65). Developed by Rotexit (rotexit.com) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src chrome: resource:; style-src chrome: 'unsafe-inline'; img-src chrome: resource: data: file: https: http:">
+<meta name="color-scheme" content="light dark">
+<title>Markdown preview</title>
+<link rel="icon" href="chrome://branding/content/icon32.png">
+<link rel="stylesheet" href="chrome://browser/content/comix/markdown.css">
+</head>
+<body>
+<header class="bar">
+  <span class="file" id="file">Markdown preview</span>
+  <span class="live" id="live" title="Refreshes automatically when the file changes">● live</span>
+  <button id="open">Open .md file…</button>
+  <button id="raw">Show source</button>
+</header>
+<main id="doc" class="markdown-body">
+  <p class="empty">Open a Markdown file with the button above, or open any <b>.md</b> file in Comix — it is shown here automatically.</p>
+</main>
+<pre id="src" class="src" hidden></pre>
+<script src="chrome://browser/content/comix/comix-i18n.js"></script>
+<script src="chrome://browser/content/comix/markdown.js"></script>
+</body>
+</html>
