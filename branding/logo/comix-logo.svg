@@ -1,29 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!-- Comix logo — Developed by Rotexit (rotexit.com) -->
+  <!-- Comix logo v3 "Orbit": comet C on a dark tile. Developed by Rotexit (rotexit.com) -->
   <defs>
-    <linearGradient id="bg" x1="64" y1="40" x2="448" y2="472" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#6D5BFF"/>
-      <stop offset="0.55" stop-color="#C447E0"/>
-      <stop offset="1" stop-color="#FF8A3D"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#211A42"/><stop offset="1" stop-color="#0E0B1A"/>
     </linearGradient>
-    <radialGradient id="shine" cx="190" cy="150" r="260" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.35"/>
-      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="arc" x1="120" y1="120" x2="380" y2="400" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#FFE9F6"/>
+    <linearGradient id="ring" x1="0.9" y1="0.1" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#C447E0"/><stop offset="0.55" stop-color="#8A55FF"/><stop offset="1" stop-color="#6D5BFF"/>
     </linearGradient>
-    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="10" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
   </defs>
-  <circle cx="256" cy="256" r="240" fill="url(#bg)"/>
-  <circle cx="256" cy="256" r="240" fill="url(#shine)"/>
-  <!-- the "C" orbit: arc from 50deg to 310deg, radius 130 -->
-  <path d="M 339.6 156.4 A 130 130 0 1 0 339.6 355.6" fill="none" stroke="url(#arc)" stroke-width="62" stroke-linecap="round"/>
-  <!-- comet head at the open end -->
-  <circle cx="372" cy="256" r="34" fill="#FFFFFF" filter="url(#glow)"/>
-  <circle cx="372" cy="256" r="16" fill="#FFB36B"/>
+  <rect width="512" height="512" rx="128" fill="url(#bg)"/>
+  <path d="M 342.6 169.9 A 134 134 0 1 0 342.6 342.1" stroke="url(#ring)" stroke-width="70" stroke-linecap="round" fill="none"/>
+  <circle cx="452" cy="256" r="12" fill="#FF8A3D" opacity="0.45"/>
+  <circle cx="400" cy="256" r="38" fill="#FF8A3D"/>
 </svg>

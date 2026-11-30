@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Comix logo v2 (2026-11-30): same family as the Rotexit mark - rounded square,
+       one bold rounded letter stroke, one accent dot. Previous round logo: comix-logo-v1.svg.
+       Developed by Rotexit (rotexit.com) -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6D5BFF"/>
+      <stop offset="1" stop-color="#9B4DF0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="128" fill="url(#bg)"/>
+  <!-- the C: arc centred at (238,262), radius 122, open on the right -->
+  <path d="M 316.4 168.5 A 122 122 0 1 0 316.4 355.5" fill="none" stroke="#FFFFFF" stroke-width="66" stroke-linecap="round"/>
+  <!-- accent dot (like Rotexit's mint dot), the comet of Comix -->
+  <circle cx="378" cy="146" r="40" fill="#FFB36B"/>
+</svg>
