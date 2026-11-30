@@ -14,7 +14,7 @@ const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(
 const copy = s => Cc["@mozilla.org/widget/clipboardhelper;1"].getService(Ci.nsIClipboardHelper).copyString(s);
 
 let state = { btype: "none", savedAt: null }; // savedAt = { c: collection index, r: request index }
-let lastText = null;
+let lastText = null, lastBuf = null, lastType = "", outHTML = "", lang = "curl";
 
 /* ---------- key/value tables ---------- */
 const kv = {}; // id -> rows [{on,k,v}]
@@ -32,7 +32,7 @@ function kvPaint(id) {
     const v = Object.assign(document.createElement("input"), { type: "text", value: r.v, placeholder: "value", spellcheck: false });
     const del = Object.assign(document.createElement("button"), { type: "button", className: "icon", textContent: "×", title: "Remove" });
     const last = i === kv[id].length - 1;
-    if (last) { on.hidden = true; del.hidden = true; }
+    if (last) { on.style.visibility = "hidden"; del.style.visibility = "hidden"; }
     on.addEventListener("change", () => { r.on = on.checked; kvChanged(id); });
     for (const [el, f] of [[k, "k"], [v, "v"]]) el.addEventListener("input", () => {
       r[f] = el.value; kvChanged(id);
@@ -158,13 +158,22 @@ async function send(e) {
   $("resp-empty").hidden = true; $("resp-full").hidden = false;
   $("code").textContent = "Sending…"; $("code").className = "pill";
   $("time").textContent = "–"; $("size").textContent = "–"; $("meaning").textContent = "";
-  $("out").textContent = ""; $("raw").textContent = ""; $("rheaders").textContent = "";
+  $("out").textContent = ""; $("raw").textContent = ""; $("rheaders").textContent = ""; $("rsearch").value = "";
+  $("preview-tab").hidden = true; $("preview").textContent = "";
+  if (!$("preview").hidden) document.querySelector("[data-rtab=pretty]").click();
   const t0 = performance.now();
   try {
     const h = new Headers();
     for (const [k, v] of r.headers) { try { h.append(k, v); } catch {} }
-    const res = await fetch(r.url, { method: r.method, headers: h, body: r.body, credentials: "omit", redirect: "follow", cache: "no-store" });
+    const secs = Math.max(1, parseFloat($("timeout").value) || 30);
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(new Error(`No answer after ${secs} seconds (timeout). You can change it in Settings.`)), secs * 1000);
+    const res = await fetch(r.url, { method: r.method, headers: h, body: r.body, signal: ctl.signal,
+      credentials: $("cookies").checked ? "include" : "omit", redirect: $("redirects").checked ? "follow" : "manual", cache: "no-store" });
     const buf = r.method === "HEAD" ? new ArrayBuffer(0) : await res.arrayBuffer();
+    clearTimeout(timer);
+    lastBuf = buf; lastType = res.headers.get("content-type") || "";
+    preview();
     const text = new TextDecoder().decode(buf);
     const ms = Math.round(performance.now() - t0);
     const info = ComixStatus.explain(res.status);
@@ -176,6 +185,7 @@ async function send(e) {
     $("size").textContent = fmtSize(buf.byteLength);
     const pj = pretty(text);
     if (pj) $("out").innerHTML = pj; else $("out").textContent = text || "(empty body)";
+    outHTML = $("out").innerHTML;
     $("raw").textContent = text || "(empty body)";
     const hs = [...res.headers];
     $("n-rh").textContent = hs.length || "";
@@ -233,6 +243,137 @@ function importCurl(cmd) {
   else if (user) { const j = user.indexOf(":"); auth = { type: "basic", a1: j < 0 ? user : user.slice(0, j), a2: j < 0 ? "" : user.slice(j + 1) }; }
   restore({ name: "", method: method || (body != null ? "POST" : "GET"), url, headers, btype, body: btype === "form" ? "" : body || "", form, auth });
   toast("cURL command imported");
+}
+
+/* ---------- v1.7.5: preview, search, save, code snippets, new request ---------- */
+function preview() {
+  const box = $("preview");
+  box.textContent = "";
+  const t = lastType.toLowerCase();
+  if (t.startsWith("image/")) {
+    let bin = "";
+    const u8 = new Uint8Array(lastBuf);
+    for (let i = 0; i < u8.length; i += 32768) bin += String.fromCharCode(...u8.subarray(i, i + 32768));
+    const img = document.createElement("img");
+    img.src = `data:${t.split(";")[0]};base64,${btoa(bin)}`;
+    img.alt = "Response image";
+    box.append(img);
+  } else if (t.includes("text/html")) {
+    const f = document.createElement("iframe");
+    f.setAttribute("sandbox", ""); // no scripts, no cookies: only a look at the page
+    f.src = URL.createObjectURL(new Blob([lastBuf], { type: "text/html" }));
+    box.append(f);
+  } else return;
+  $("preview-tab").hidden = false;
+}
+function searchResponse() {
+  const out = $("out"), q = $("rsearch").value.trim();
+  out.innerHTML = outHTML;
+  if (!q) return;
+  const needle = q.toLowerCase();
+  // highlight inside text nodes only, so the JSON colour spans stay intact
+  const walker = document.createTreeWalker(out, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  let first = null, count = 0;
+  for (const n of nodes) {
+    const low = n.data.toLowerCase();
+    if (!low.includes(needle)) continue;
+    const frag = document.createDocumentFragment();
+    let at = 0, i;
+    while ((i = low.indexOf(needle, at)) >= 0) {
+      frag.append(n.data.slice(at, i));
+      const mk = document.createElement("mark");
+      mk.textContent = n.data.slice(i, i + needle.length);
+      frag.append(mk);
+      first ??= mk; count++;
+      at = i + needle.length;
+    }
+    frag.append(n.data.slice(at));
+    n.replaceWith(frag);
+  }
+  first?.scrollIntoView({ block: "center" });
+  if (!count) toast("Not found in the response");
+}
+async function saveFile() {
+  if (!lastBuf) return;
+  const fp = Cc["@mozilla.org/filepicker;1"].createInstance(Ci.nsIFilePicker);
+  fp.init(window.browsingContext, "Save response", Ci.nsIFilePicker.modeSave);
+  const t = lastType.toLowerCase();
+  const ext = t.includes("json") ? "json" : t.includes("html") ? "html" : t.includes("xml") ? "xml" : t.startsWith("image/") ? t.split(/[/;+]/)[1] : "txt";
+  fp.defaultString = "response." + ext;
+  const rv = await new Promise(res => fp.open(res));
+  if (rv === Ci.nsIFilePicker.returnCancel) return;
+  await IOUtils.write(fp.file.path, new Uint8Array(lastBuf));
+  toast("Saved " + fp.file.leafName);
+}
+function codeSnippet() {
+  const r = build();
+  const hs = Object.fromEntries(r.headers);
+  const J = v => JSON.stringify(v, null, 2);
+  const ind = (s, pad) => s.split("\n").join("\n" + pad);
+  const isJson = /json/i.test(hs["Content-Type"] || "");
+  let jsonBody = null;
+  if (r.body && isJson) { try { jsonBody = JSON.parse(r.body); } catch {} }
+  switch (lang) {
+    case "fetch":
+      return [
+        `const res = await fetch(${J(r.url)}, {`,
+        `  method: ${J(r.method)},`,
+        `  headers: ${ind(J(hs), "  ")},`,
+        ...(r.body ? [jsonBody != null ? `  body: JSON.stringify(${ind(J(jsonBody), "  ")}),` : `  body: ${J(r.body)},`] : []),
+        `});`,
+        `const data = await res.${isJson || lastType.includes("json") ? "json" : "text"}();`,
+        `console.log(res.status, data);`].join("\n");
+    case "axios":
+      return [
+        `import axios from "axios";`, ``,
+        `const res = await axios({`,
+        `  method: ${J(r.method.toLowerCase())},`,
+        `  url: ${J(r.url)},`,
+        `  headers: ${ind(J(hs), "  ")},`,
+        ...(r.body ? [`  data: ${jsonBody != null ? ind(J(jsonBody), "  ") : J(r.body)},`] : []),
+        `  timeout: ${(parseFloat($("timeout").value) || 30) * 1000},`,
+        `});`,
+        `console.log(res.status, res.data);`].join("\n");
+    case "python": {
+      const py = v => J(v).replace(/\btrue\b/g, "True").replace(/\bfalse\b/g, "False").replace(/\bnull\b/g, "None");
+      return [
+        `import requests`, ``,
+        `res = requests.request(`,
+        `    ${J(r.method)},`,
+        `    ${J(r.url)},`,
+        `    headers=${ind(py(hs), "    ")},`,
+        ...(r.body ? [jsonBody != null ? `    json=${ind(py(jsonBody), "    ")},` : `    data=${J(r.body)},`] : []),
+        `    timeout=${parseFloat($("timeout").value) || 30},`,
+        `)`,
+        `print(res.status_code, res.text)`].join("\n");
+    }
+    case "php": {
+      const q = s => "'" + String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
+      return [
+        `<?php`,
+        `$ch = curl_init(${q(r.url)});`,
+        `curl_setopt_array($ch, [`,
+        `    CURLOPT_CUSTOMREQUEST => ${q(r.method)},`,
+        `    CURLOPT_RETURNTRANSFER => true,`,
+        `    CURLOPT_HTTPHEADER => [`,
+        ...r.headers.map(([k, v]) => `        ${q(k + ": " + v)},`),
+        `    ],`,
+        ...(r.body ? [`    CURLOPT_POSTFIELDS => ${q(r.body)},`] : []),
+        `]);`,
+        `$body = curl_exec($ch);`,
+        `echo curl_getinfo($ch, CURLINFO_HTTP_CODE), PHP_EOL, $body;`].join("\n");
+    }
+    default: return toCurl();
+  }
+}
+function paintCode() { $("code-out").textContent = codeSnippet(); }
+function newRequest() {
+  restore({ name: "", method: "GET", url: "", headers: [], btype: "none", body: "", form: [], auth: { type: "none" } });
+  $("resp-full").hidden = true; $("resp-empty").hidden = false;
+  lastText = lastBuf = null;
+  $("url").focus();
 }
 
 /* ---------- history ---------- */
@@ -375,13 +516,24 @@ function toast(msg) {
 
 for (const b of document.querySelectorAll("[data-tab]")) b.addEventListener("click", () => {
   for (const x of document.querySelectorAll("[data-tab]")) x.classList.toggle("on", x === b);
-  for (const t of ["params", "headers", "body", "auth"]) $("tab-" + t).hidden = t !== b.dataset.tab;
+  for (const t of ["params", "headers", "body", "auth", "code", "settings"]) $("tab-" + t).hidden = t !== b.dataset.tab;
+  if (b.dataset.tab === "code") paintCode();
 });
+for (const b of document.querySelectorAll("#lang [data-l]")) b.addEventListener("click", () => {
+  lang = b.dataset.l;
+  for (const x of document.querySelectorAll("#lang [data-l]")) x.classList.toggle("on", x === b);
+  paintCode();
+});
+$("code-copy").addEventListener("click", () => { copy(codeSnippet()); toast("Code copied"); });
+$("new-req").addEventListener("click", newRequest);
+$("savefile").addEventListener("click", saveFile);
+$("rsearch").addEventListener("input", searchResponse);
 for (const b of document.querySelectorAll("[data-rtab]")) b.addEventListener("click", () => {
   for (const x of document.querySelectorAll("[data-rtab]")) x.classList.toggle("on", x === b);
   $("out").hidden = b.dataset.rtab !== "pretty";
   $("raw").hidden = b.dataset.rtab !== "raw";
   $("rheaders").hidden = b.dataset.rtab !== "rheaders";
+  $("preview").hidden = b.dataset.rtab !== "preview";
 });
 for (const b of document.querySelectorAll("[data-side]")) b.addEventListener("click", () => {
   for (const x of document.querySelectorAll("[data-side]")) x.classList.toggle("on", x === b);
@@ -432,4 +584,5 @@ paintEnvs(); paintColls(); paintHistory();
 setBtype("none"); authUI();
 const pre = new URLSearchParams(location.search).get("url");
 if (pre) { $("url").value = pre; urlToParams(); }
+if (new URLSearchParams(location.search).get("send") === "1") send(); // used for screenshots
 $("url").focus();

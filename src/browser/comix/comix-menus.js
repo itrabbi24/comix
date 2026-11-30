@@ -128,14 +128,21 @@ var ComixMenus = {
       tile("◐", "Themes", () => this.open("about:comix#themes")),
       tile("☄", "Comi Run", () => openTrustedLinkIn("about:comix-game", "tab")),
     ];
+    // v1.7.5: Developer tools were hard to find (no API Studio at all, hidden in General mode).
+    // Developer mode: full grid. General mode: one row that opens the Dev tools hub.
     const dev = this.devMode() ? [
       H("div", { class: "cm-title", text: "Developer" }),
       H("div", { class: "cm-grid" },
+        tile("⇄", "API Studio", () => openTrustedLinkIn("about:comix-api", "tab")),
         tile("{ }", "Dev tools", () => this.open("about:comix-tools")),
-        tile("✓", "Page report", () => window.ComixDevUI && ComixDevUI.inspect()),
         tile("▷", "Playground", () => openTrustedLinkIn("about:comix-play", "tab")),
+        tile("✓", "Page report", () => window.ComixDevUI && ComixDevUI.inspect()),
+        tile("▭", "Devices", () => this.open("about:comix-devices")),
         tile(">_", "Console", () => window.ComixDevUI ? ComixDevUI.openConsole() : null)),
-    ] : [];
+    ] : [
+      H("div", { class: "cm-list" },
+        row("Developer tools (API Studio, Playground…)", () => this.open("about:comix-tools"))),
+    ];
 
     const zoom = Math.round((ZoomManager.getZoomForBrowser?.(gBrowser.selectedBrowser) ?? 1) * 100);
     panel.replaceChildren(H("div", { class: "cm-wrap" },

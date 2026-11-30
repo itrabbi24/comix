@@ -4,7 +4,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src chrome: resource:; style-src chrome: 'unsafe-inline'; img-src chrome: resource: data:; connect-src *">
+<meta http-equiv="Content-Security-Policy" content="default-src chrome: resource:; style-src chrome: 'unsafe-inline'; img-src chrome: resource: data: blob:; frame-src blob:; connect-src *">
 <meta name="color-scheme" content="light dark">
 <title>API Studio</title>
 <link rel="icon" href="chrome://branding/content/icon32.png">
@@ -39,7 +39,9 @@
   <div class="reqname">
     <input id="name" data-bare placeholder="Untitled request" spellcheck="false" aria-label="Request name">
     <span id="saved-in" class="muted"></span>
+    <button id="new-req" type="button" class="small-btn" title="Start a new request">+ New request</button>
   </div>
+  <div class="card">
   <form id="req" class="bar">
     <select id="method" aria-label="Method">
       <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option><option>HEAD</option><option>OPTIONS</option>
@@ -54,6 +56,8 @@
     <button data-tab="headers">Headers <i id="n-headers"></i></button>
     <button data-tab="body">Body <i id="n-body"></i></button>
     <button data-tab="auth">Auth <i id="n-auth"></i></button>
+    <button data-tab="code">Code</button>
+    <button data-tab="settings">Settings</button>
   </nav>
   <section id="tab-params" class="pane"><div class="kv" id="kv-params"></div></section>
   <section id="tab-headers" class="pane" hidden><div class="kv" id="kv-headers"></div></section>
@@ -76,7 +80,25 @@
     <p class="muted small">Tip: put secrets in an environment variable, e.g. <code>{{token}}</code>. Auth values are never saved in history.</p>
   </section>
 
-  <section class="resp" id="resp">
+  <section id="tab-code" class="pane" hidden>
+    <div class="seg" id="lang">
+      <button data-l="curl" class="on">cURL</button><button data-l="fetch">JavaScript fetch</button><button data-l="axios">Axios</button><button data-l="python">Python</button><button data-l="php">PHP</button>
+      <span class="grow"></span>
+      <button id="code-copy" type="button" class="linkish">Copy code</button>
+    </div>
+    <pre id="code-out" class="out code-snip"></pre>
+  </section>
+  <section id="tab-settings" class="pane" hidden>
+    <div class="auth-grid">
+      <label>Timeout (seconds) <input id="timeout" type="text" inputmode="numeric" value="30"></label>
+      <label class="check"><input id="redirects" type="checkbox" checked> Follow redirects</label>
+      <label class="check"><input id="cookies" type="checkbox"> Send this browser's cookies</label>
+    </div>
+  </section>
+
+</div>
+
+  <section class="resp card" id="resp">
     <div class="resp-empty" id="resp-empty">
       <img src="chrome://browser/content/comix/comix-empty.svg" alt="">
       <p>Send a request to see the response here.</p>
@@ -88,18 +110,22 @@
         <span class="metric"><b id="time"></b> time</span>
         <span class="metric"><b id="size"></b> size</span>
         <span class="grow"></span>
+        <input id="rsearch" type="text" placeholder="Search response" spellcheck="false" aria-label="Search response">
         <button id="copy" class="small-btn">Copy</button>
+        <button id="savefile" class="small-btn">Save</button>
         <button id="curl" class="small-btn">Copy as cURL</button>
       </div>
       <div class="meaning" id="meaning"></div>
       <nav class="tabs" role="tablist">
         <button data-rtab="pretty" class="on">Body</button>
         <button data-rtab="raw">Raw</button>
+        <button data-rtab="preview" id="preview-tab" hidden>Preview</button>
         <button data-rtab="rheaders">Headers <i id="n-rh"></i></button>
       </nav>
       <pre id="out" class="out"></pre>
       <pre id="raw" class="out" hidden></pre>
       <table id="rheaders" class="htable" hidden></table>
+      <div id="preview" class="preview" hidden></div>
     </div>
   </section>
 </main>

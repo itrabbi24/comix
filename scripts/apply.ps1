@@ -82,7 +82,12 @@ $swap = @{
   "browser/extensions/newtab/data/content/assets/lists-empty-state-light.svg" = "src\browser\comix\comix-empty.svg";
   "browser/extensions/newtab/data/content/assets/lists-empty-state-dark.svg" = "src\browser\comix\comix-empty.svg";
   "browser/themes/shared/addons/extensions-panel-empty-onboarding.svg" = "src\browser\comix\comix-empty.svg";
-  "browser/themes/shared/illustrations/tab-groups.svg" = "src\browser\comix\comix-empty.svg"
+  "browser/themes/shared/illustrations/tab-groups.svg" = "src\browser\comix\comix-empty.svg";
+  # v1.7.5: the "address doesn't look right" page still showed a fox, plus other Firefox scene art
+  "toolkit/themes/shared/illustrations/error-malformed-url.svg" = "src\browser\comix\comix-offline.svg";
+  "toolkit/themes/shared/illustrations/security-error.svg" = "branding\logo\comix-mascot.svg";
+  "browser/themes/shared/fxa/sync-illustration.svg" = "branding\logo\comix-mascot.svg";
+  "browser/themes/shared/fxa/sync-illustration-issue.svg" = "branding\logo\comix-mascot.svg"
 }
 git -C $engine checkout -- @($swap.Keys)
 foreach ($k in $swap.Keys) { Copy-Item -Force (Join-Path $root $swap[$k]) (Join-Path $engine $k) }
