@@ -311,3 +311,13 @@ try {
 } catch (e) {
   console.error("Comix browser lock failed:", e);
 }
+
+/* v1.7 Comix layout: "oneline" (default) puts tabs, address bar and buttons in one
+ * row; "classic" keeps the old two-row look. CSS reads :root[comix-layout]. */
+(function comixLayout() {
+  const sync = () => document.documentElement.setAttribute(
+    "comix-layout", Services.prefs.getStringPref("comix.layout", "oneline"));
+  sync();
+  Services.prefs.addObserver("comix.layout", sync);
+  window.addEventListener("unload", () => Services.prefs.removeObserver("comix.layout", sync), { once: true });
+})();

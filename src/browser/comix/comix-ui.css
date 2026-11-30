@@ -384,3 +384,199 @@ menupopup, panel { --panel-item-hover-bgcolor: color-mix(in srgb, var(--comix-ac
 #comix-lock input:focus-visible { outline: 2px solid #8F82FF; }
 #comix-lock button { width: 100%; padding: 10px; border-radius: 999px; border: 0; background: #8F82FF; color: #0E0B1A; font-weight: 700; font-size: 15px; cursor: pointer; }
 #comix-lock p { margin: 0; min-height: 1.4em; color: #FF9FAA; font-size: 13.5px; }
+
+/* ===== v1.7 Comix own layout (user: "it feels exactly like Firefox") =====
+ * Side tabs + one calm canvas + the page as a rounded card. Overrides the
+ * 1.2 island / pill-tab rules above (kept for reference, not deleted).
+ * Only applies while the engine's vertical tabs are on. */
+:root:has(#tabbrowser-tabs[orient="vertical"]) {
+  --comix-canvas: #ECEAF4;
+  --comix-card: #FFFFFF;
+  --comix-line: rgba(27, 21, 48, 0.10);
+  --comix-hover: rgba(27, 21, 48, 0.06);
+  --comix-ink: #1B1530;
+  --comix-tab-sel: #FFFFFF;
+}
+@media (prefers-color-scheme: dark) {
+  :root:has(#tabbrowser-tabs[orient="vertical"]) {
+    --comix-canvas: #0E0B1A;
+    --comix-card: #17142A;
+    --comix-line: rgba(255, 255, 255, 0.09);
+    --comix-hover: rgba(255, 255, 255, 0.06);
+    --comix-ink: #F3F0FF;
+    --comix-tab-sel: #262040;
+  }
+}
+/* with a Comix theme on, follow its colours (frame = canvas, toolbar = card) */
+:root[lwtheme]:has(#tabbrowser-tabs[orient="vertical"]) {
+  --comix-canvas: var(--lwt-accent-color, var(--toolbox-bgcolor));
+  --comix-card: var(--toolbar-bgcolor);
+  --comix-tab-sel: color-mix(in srgb, var(--toolbar-bgcolor) 80%, var(--comix-accent) 20%);
+  --comix-ink: var(--toolbar-color, currentColor);
+}
+
+/* one flat canvas behind everything */
+:root:has(#tabbrowser-tabs[orient="vertical"]) #navigator-toolbox,
+:root:has(#tabbrowser-tabs[orient="vertical"]) #browser,
+:root:has(#tabbrowser-tabs[orient="vertical"]) #sidebar-main,
+:root:has(#tabbrowser-tabs[orient="vertical"]) #nav-bar {
+  background: var(--comix-canvas) !important;
+  background-image: none !important;
+}
+
+/* top bar: no island card, just a slim row on the canvas */
+:root:has(#tabbrowser-tabs[orient="vertical"]) #navigator-toolbox > #nav-bar {
+  margin: 0 !important;
+  padding: 6px 8px 6px 4px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+:root:has(#tabbrowser-tabs[orient="vertical"]) #navigator-toolbox { border-bottom: 0 !important; }
+
+/* address bar: a white field in the middle of the bar */
+:root:has(#tabbrowser-tabs[orient="vertical"]) #urlbar-container { max-width: 760px !important; margin-inline: auto !important; }
+:root:has(#tabbrowser-tabs[orient="vertical"]) #urlbar:not([focused]) > #urlbar-background {
+  background-color: var(--comix-card) !important;
+  border: 1px solid var(--comix-line) !important;
+  box-shadow: none !important;
+}
+:root:has(#tabbrowser-tabs[orient="vertical"]) #urlbar-background { border-radius: 10px !important; }
+
+/* the page: a rounded card with a hairline border */
+:root:has(#tabbrowser-tabs[orient="vertical"]) #tabbrowser-tabbox {
+  margin: 0 8px 8px 0 !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--comix-line);
+  overflow: clip;
+  box-shadow: none !important;
+}
+
+/* side tabs: quiet rows, the open tab is a raised card */
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab { padding-inline: 0 !important; }
+#tabbrowser-tabs[orient="vertical"] .tab-background {
+  border-radius: 10px !important;
+  margin-block: 1px !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:hover:not([selected]) .tab-background {
+  background: var(--comix-hover) !important;
+}
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[selected] .tab-background {
+  background: var(--comix-tab-sel) !important;
+  box-shadow: 0 0 0 1px var(--comix-line), 0 1px 3px rgba(10, 6, 30, 0.08) !important;
+}
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[selected] .tab-label { font-weight: 600; opacity: 1; }
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([selected]) .tab-label { opacity: .75; }
+#tabbrowser-tabs[orient="vertical"] .tab-content { padding-inline: 10px !important; }
+#tabbrowser-tabs[orient="vertical"] .tab-background::after { display: none !important; }
+#sidebar-main { border: 0 !important; }
+:root:has(#tabbrowser-tabs[orient="vertical"]) #sidebar-main,
+:root:has(#tabbrowser-tabs[orient="vertical"]) #nav-bar { color: var(--comix-ink); }
+
+/* ===== v1.7 one-line layout (user picked design B) =====
+ * Tabs on the left, address bar + buttons on the right, all in ONE row; the
+ * window buttons stay at the far right; the page is a rounded card on a flat
+ * canvas. Only while :root[comix-layout="oneline"] (pref comix.layout). */
+:root[comix-layout="oneline"] {
+  --comix-canvas: #E9E7F2;
+  --comix-card: #FFFFFF;
+  --comix-line: rgba(27, 21, 48, 0.11);
+  --comix-hover: rgba(27, 21, 48, 0.06);
+  --comix-tab-sel: #FFFFFF;
+  --comix-ink: #1B1530;
+  --comix-caption-w: 138px;
+}
+@media (prefers-color-scheme: dark) {
+  :root[comix-layout="oneline"] {
+    --comix-canvas: #0E0B1A;
+    --comix-card: #1A1630;
+    --comix-line: rgba(255, 255, 255, 0.09);
+    --comix-hover: rgba(255, 255, 255, 0.06);
+    --comix-tab-sel: #2A2446;
+    --comix-ink: #F3F0FF;
+  }
+}
+:root[comix-layout="oneline"][lwtheme] {
+  --comix-canvas: var(--lwt-accent-color, var(--toolbox-bgcolor));
+  --comix-card: var(--toolbar-field-background-color, var(--toolbar-bgcolor));
+  --comix-tab-sel: var(--tab-selected-bgcolor, var(--toolbar-bgcolor));
+  --comix-ink: var(--toolbar-color, currentColor);
+}
+:root[comix-layout="oneline"][sizemode="fullscreen"] { --comix-caption-w: 0px; }
+
+/* the row: tabs | nav bar; bookmarks bar and others wrap underneath */
+:root[comix-layout="oneline"] #navigator-toolbox {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  position: relative;
+  background: var(--comix-canvas) !important;
+  background-image: none !important;
+  border-bottom: 0 !important;
+  color: var(--comix-ink);
+}
+:root[comix-layout="oneline"] #titlebar {
+  order: 1;
+  flex: 1 1 0 !important;
+  min-width: 160px;
+  background: transparent !important;
+}
+:root[comix-layout="oneline"] #navigator-toolbox > #nav-bar {
+  order: 2;
+  flex: 0 1 min(56vw, 860px) !important;
+  min-width: 360px;
+  margin: 0 !important;
+  padding: 0 calc(var(--comix-caption-w) + 4px) 0 6px !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+:root[comix-layout="oneline"] #navigator-toolbox > :not(#titlebar, #nav-bar) {
+  order: 3;
+  flex: 1 0 100% !important;
+}
+/* window buttons (minimise/maximise/close) pinned to the right of the row */
+:root[comix-layout="oneline"] #TabsToolbar .titlebar-buttonbox-container {
+  position: absolute;
+  top: 0; inset-inline-end: 0;
+  height: var(--tab-min-height, 34px);
+}
+:root[comix-layout="oneline"] #TabsToolbar { padding-inline: 6px 0 !important; }
+:root[comix-layout="oneline"] .titlebar-spacer[type="post-tabs"] { display: none !important; }
+
+/* address bar: a clean white field */
+:root[comix-layout="oneline"] #urlbar-container { max-width: none !important; margin-inline: 4px !important; }
+:root[comix-layout="oneline"] #urlbar { --urlbar-min-height: 32px !important; }
+:root[comix-layout="oneline"] #urlbar-background { border-radius: 10px !important; }
+:root[comix-layout="oneline"] #urlbar:not([focused]) > #urlbar-background {
+  background-color: var(--comix-card) !important;
+  border: 1px solid var(--comix-line) !important;
+  box-shadow: none !important;
+}
+
+/* tabs: simple rounded cards, no pills, no glow */
+:root[comix-layout="oneline"] .tab-background {
+  border-radius: 9px !important;
+  margin-block: 5px !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+:root[comix-layout="oneline"] .tabbrowser-tab:hover:not([selected]) .tab-background { background: var(--comix-hover) !important; }
+:root[comix-layout="oneline"] .tabbrowser-tab[selected] .tab-background {
+  background: var(--comix-tab-sel) !important;
+  box-shadow: 0 0 0 1px var(--comix-line), 0 1px 2px rgba(10, 6, 30, 0.08) !important;
+}
+:root[comix-layout="oneline"] .tab-content { padding-inline: 10px !important; }
+:root[comix-layout="oneline"] .tabbrowser-tab[selected] .tab-label { font-weight: 600; }
+
+/* the page: rounded card on the canvas */
+:root[comix-layout="oneline"] #browser { background: var(--comix-canvas) !important; }
+:root[comix-layout="oneline"] #tabbrowser-tabbox {
+  margin: 0 8px 8px !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--comix-line);
+  overflow: clip;
+}
+:root[comix-layout="oneline"][sizemode="fullscreen"] #tabbrowser-tabbox { margin: 0 !important; border-radius: 0 !important; border: 0; }

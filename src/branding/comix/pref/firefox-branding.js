@@ -135,3 +135,15 @@ pref("comix.clipboard.history", true);
 
 // v1.6 filter lists for the ad blocker (roadmap 51): off until turned on in about:comix
 pref("comix.adblock.lists", false);
+
+// v1.7 Comix own layout (user: "it still feels exactly like Firefox").
+// Side tabs were tried first, then the user picked the one-line layout (B):
+// tabs, address bar and buttons share one row, the page is a rounded card.
+// Side-tab prefs kept here, commented out, in case we offer it as an option.
+// pref("sidebar.verticalTabs", true);
+// pref("sidebar.visibility", "always-show");
+// pref("sidebar.main.tools", "bookmarks,history");
+// pref("sidebar.new-sidebar.has-used", true);
+// pref("sidebar.verticalTabs.dragToPinPromo.dismissed", true);
+// pref("comix.layout", "side");
+pref("comix.layout", "oneline");
