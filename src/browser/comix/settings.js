@@ -282,6 +282,27 @@ $("update-check").addEventListener("click", async () => {
     : r.error ? "Couldn't reach rotexit.com right now." : "You have the latest Comix.";
 });
 
+// Language (v1.5.1): English or Bangla. The Bangla pack ships in
+// <install>/distribution/extensions and is installed on first run.
+function paintLang() {
+  const cur = Services.locale.requestedLocales[0] || "en-US";
+  const have = Services.locale.availableLocales;
+  for (const b of document.querySelectorAll("[data-lang]")) {
+    const on = cur.startsWith(b.dataset.lang.slice(0, 2));
+    b.classList.toggle("primary", on);
+    b.disabled = !have.some(l => l.startsWith(b.dataset.lang.slice(0, 2)));
+  }
+  if (!have.some(l => l.startsWith("bn"))) $("lang-state").textContent = "The Bangla language pack is not installed in this profile.";
+}
+for (const b of document.querySelectorAll("[data-lang]")) b.addEventListener("click", () => {
+  Services.locale.requestedLocales = [b.dataset.lang];
+  $("lang-state").textContent = b.dataset.lang === "bn" ? "Comix আবার চালু করলে বাংলা দেখাবে।" : "English will show after Comix restarts.";
+  $("lang-restart").hidden = false;
+  paintLang();
+});
+$("lang-restart").addEventListener("click", () => Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit | Ci.nsIAppStartup.eRestart));
+paintLang();
+
 $("v-comix").textContent = Services.prefs.getStringPref("comix.version", "dev");
 $("v-engine").textContent = "Gecko " + Services.appinfo.platformVersion;
 

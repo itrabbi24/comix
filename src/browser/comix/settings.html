@@ -139,6 +139,16 @@
   </section>
 
   <section class="card">
+    <h2>Language / ভাষা</h2>
+    <p class="note" id="lang-state">Choose the language for menus and settings.</p>
+    <div class="row">
+      <button data-lang="en-US">English</button>
+      <button data-lang="bn">বাংলা</button>
+      <button id="lang-restart" class="primary" hidden>Restart Comix now</button>
+    </div>
+  </section>
+
+  <section class="card">
     <h2>Privacy</h2>
     <label class="switch-row">
       <span><strong>Strict tracker blocking</strong><small>Blocks trackers, cross-site cookies, cryptominers and fingerprinters. A few sites may need it turned off.</small></span>
@@ -228,6 +238,7 @@
     </p>
   </section>
 </main>
+<script src="chrome://browser/content/comix/comix-i18n.js"></script>
 <script src="chrome://browser/content/comix/settings.js"></script>
 </body>
 </html>
