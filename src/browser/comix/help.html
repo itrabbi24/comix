@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<!-- about:comix-help — Comix Help and What's New. Developed by Rotexit (rotexit.com) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src chrome: resource:; style-src chrome: 'unsafe-inline'; img-src chrome: resource: data:">
+<meta name="color-scheme" content="light dark">
+<title>Comix Help</title>
+<link rel="icon" href="chrome://branding/content/icon32.png">
+<link rel="stylesheet" href="chrome://browser/content/comix/help.css">
+</head>
+<body>
+<header class="top">
+  <img src="chrome://browser/content/comix/comix-mascot.svg" alt="" class="mascot">
+  <div>
+    <h1>Comix Help</h1>
+    <p class="sub">What's new, shortcuts and tips. You are using Comix <span id="ver"></span>.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Help sections">
+  <a href="#new">What's new</a>
+  <a href="#keys">Shortcuts</a>
+  <a href="#tips">Tips</a>
+  <a href="#contact">Contact</a>
+</nav>
+
+<main>
+  <section class="card" id="new">
+    <h2>What's new in Comix 1.6</h2>
+    <ul class="news">
+      <li><b>General or Developer mode.</b> Pick how you use Comix on the Welcome screen or in Comix Settings. General keeps things simple; Developer shows the dev tools.</li>
+      <li><b>Calmer colours.</b> No more gradients — one soft colour everywhere, easier on the eyes.</li>
+      <li><b>Comi Run.</b> No internet? Play our little space game while you wait. Ctrl+K → “game”.</li>
+      <li><b>Clearer address bar.</b> It now looks like a search box, so it's easy to find.</li>
+      <li><b>Profiles button.</b> Switch between people, open a guest window, or add a profile from the round button next to the address bar.</li>
+      <li><b>Light profiles.</b> Keep work and home logins apart in one window, using very little memory.</li>
+      <li><b>Data use.</b> See how much data you used this month, per site, and set a monthly limit.</li>
+      <li><b>Cookie popups closed for you.</b> Comix clicks “Reject all” on common cookie banners.</li>
+      <li><b>Secure DNS</b>, <b>Backup &amp; restore</b>, <b>auto day/night theme</b>, <b>Sessions</b> and <b>video speed</b>.</li>
+      <li><b>Bangla.</b> The whole browser can be in Bangla — Comix Settings → Language.</li>
+      <li><b>Bangla typing.</b> Type “ami” and get “আমি” in any box. Turn it on with Ctrl+Alt+B.</li>
+      <li><b>Browser lock.</b> Lock Comix with a PIN when you step away — Comix Settings → Browser lock.</li>
+      <li><b>Screenshot &amp; draw.</b> Ctrl+K → “screenshot”: draw arrows, boxes, highlight, and blur private parts.</li>
+      <li><b>QR code.</b> Open the current page on your phone in one scan. Ctrl+K → “QR”.</li>
+      <li><b>Battery Saver</b>, <b>mouse gestures</b>, <b>clipboard history</b>, <b>your own shortcuts</b>, <b>site permissions</b> and <b>bookmark check</b>.</li>
+      <li class="dev"><b>For developers:</b> page report (tech, SEO, accessibility), Dev Tools page (JSON, regex, fake data, localhost, diff, cookies, site CSS), JS playground, developer profile.</li>
+      <li class="dev"><b>Also for developers:</b> JS error badge, Web Vitals HUD, copy element as image/HTML/CSS, HAR recording, API tester, device preview, Markdown preview, request rules, proxy switcher, auto-reload on file change, hashes, converters and docs search in Ctrl+K.</li>
+    </ul>
+    <details>
+      <summary>Earlier versions</summary>
+      <ul class="news old">
+        <li><b>1.5</b> — Workspaces, Focus Mode, Dark pages, update check, Privacy Report.</li>
+        <li><b>1.4</b> — Ctrl+K Command Bar, Read Later, Site Notes, 12 themes, Profiles.</li>
+        <li><b>1.3</b> — Comix Downloads, more themes.</li>
+        <li><b>1.2</b> — Comi the mascot, Comix New Tab, floating island look.</li>
+        <li><b>1.1</b> — Built-in ad blocker.</li>
+        <li><b>1.0</b> — First release: Tab Sleep, RAM Guard, privacy by default.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="card" id="keys">
+    <h2>Keyboard shortcuts</h2>
+    <table class="keys">
+      <tr><td><kbd>Ctrl</kbd> <kbd>K</kbd></td><td>Command Bar — tabs, history, commands, themes, tools</td></tr>
+      <tr><td><kbd>Ctrl</kbd> <kbd>T</kbd></td><td>New tab</td></tr>
+      <tr><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>T</kbd></td><td>Reopen the last closed tab</td></tr>
+      <tr><td><kbd>Ctrl</kbd> <kbd>L</kbd></td><td>Go to the address bar</td></tr>
+      <tr><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>P</kbd></td><td>New private window</td></tr>
+      <tr><td><kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>R</kbd></td><td>Save this page for later</td></tr>
+      <tr><td><kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>N</kbd></td><td>Note for this site</td></tr>
+      <tr><td><kbd>Ctrl</kbd> <kbd>J</kbd></td><td>Comix Downloads</td></tr>
+      <tr><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Delete</kbd></td><td>Clear recent history</td></tr>
+      <tr><td><kbd>F11</kbd></td><td>Full screen</td></tr>
+      <tr class="dev"><td><kbd>F12</kbd></td><td>Developer tools</td></tr>
+      <tr class="dev"><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>M</kbd></td><td>Responsive design mode</td></tr>
+      <tr class="dev"><td><kbd>Ctrl</kbd> <kbd>U</kbd></td><td>View page source</td></tr>
+    </table>
+  </section>
+
+  <section class="card" id="tips">
+    <h2>Tips</h2>
+    <div class="tips">
+      <div><b>Find anything with Ctrl+K</b><span>Type a tab name, a site you visited, or a command like “dark”, “focus”, “theme” or “sleep”.</span></div>
+      <div><b>Save memory</b><span>Tabs you haven't used for 30 minutes go to sleep. They wake up when you click them.</span></div>
+      <div><b>Workspaces</b><span>Keep separate sets of tabs, for example Work and Study. Click the pill next to the tabs.</span></div>
+      <div><b>Focus Mode</b><span>Ctrl+K → “Focus for 25 minutes” blocks distracting sites until the timer ends.</span></div>
+      <div><b>Ad blocker per site</b><span>Click the shield in the address bar to allow ads on a site you want to support.</span></div>
+      <div class="dev"><b>Docs search</b><span>In Ctrl+K type <code>mdn grid</code>, <code>npm react</code> or <code>caniuse dialog</code>.</span></div>
+    </div>
+  </section>
+
+  <section class="card" id="contact">
+    <h2>Contact &amp; support</h2>
+    <p>Comix is made by Rotexit. For help, ideas or bug reports visit <a href="https://rotexit.com/">rotexit.com</a>.</p>
+    <div class="row">
+      <a class="btn" href="about:comix">Comix Settings</a>
+      <a class="btn" href="about:support">Troubleshooting information</a>
+      <a class="btn" href="about:comix-welcome">Welcome screen</a>
+    </div>
+  </section>
+</main>
+<script src="chrome://browser/content/comix/comix-i18n.js"></script>
+<script src="chrome://browser/content/comix/help.js"></script>
+</body>
+</html>
