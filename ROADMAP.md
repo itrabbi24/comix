@@ -39,7 +39,43 @@ Rule: every feature can be turned on or off in `about:comix`, and must not raise
 
 ## Status
 - ✅ Done: 1–9, 11, 13–18 (Workspaces, Focus Mode, Dark pages, Privacy Report in v1.4–1.5).
-- ⏳ 10 Bangla UI (needs language pack), 12 Updates (check is built; needs `rotexit.com/comix/update.json` and a signed installer).
+- ✅ 10 Bangla UI (v1.5.1): Comix Bangla language pack (tools/make-langpack.py, no Firefox/Mozilla text) + Bangla for Comix's own pages (comix-i18n.js); switch in about:comix → Language.
+- ⏳ 12 Updates (check is built; needs `rotexit.com/comix/update.json` and a signed installer).
+
+## v1.6+ — Next features (planned 2026-11-30)
+Priority order: 19 → 28 → 20 → 25 → 21, then the rest.
+
+### Everyday
+19. **Cookie banner auto-reject** — "Accept cookies" popups are declined automatically (Gecko cookie-banner service, reject mode).
+20. **Split View** — two tabs side by side in one window (read + take notes).
+21. **Clipboard History** — last 20 copied items, paste again from Ctrl+K.
+22. **Tab Search & Tab Groups button** — find tabs fast when many are open.
+23. **Auto Picture-in-Picture** — a playing video pops out when you switch tabs.
+24. **Quick Screenshot & Annotate** — capture a page and draw/write on it.
+
+### Light on RAM & data
+25. **Battery Saver** — on laptop battery: fewer animations, background tabs sleep sooner.
+26. **Per-site RAM / data meter** — which site uses the most memory and data.
+27. **Light Profiles (Containers)** — Work / Personal / Shopping identities in the *same* window, each with its own cookies and logins. Much less RAM than a full second profile (no second browser process set). Full profiles stay available for completely separate setups.
+
+### Bangla
+28. **Bangla ⇄ English page translation** — runs on the computer, nothing sent to the cloud (Gecko local translation engine).
+29. **Better Bangla fonts** — a clear Bangla font set as default for Bangla text on every site.
+
+### Privacy
+30. **Per-site permissions panel** — camera, mic, location, notifications for all sites in one place.
+
+### Developers (extra)
+31. **Color picker & ruler** — pick a colour from any page (hex/rgb/hsl copied) and measure elements.
+32. **API tester (about:comix-api)** — send GET/POST/PUT/DELETE with headers and JSON body, see status, time, headers and pretty JSON; history of requests.
+33. **Localhost dashboard** — finds running dev servers (3000, 5173, 8000, 8080, 4200, 5000…) and lists them on the New Tab; one click to open.
+34. **Auto-reload on file change** — watch a local folder and reload the tab when files change (for plain HTML/CSS work without a dev server).
+35. **Dev Profile** — one click creates a clean "Developer" profile: DevTools dark, cache off, Browser Toolbox on, no extensions — keeps your normal profile untouched.
+36. **Network throttling presets in Ctrl+K** — "Slow 3G", "Fast 4G", "Offline" for testing on poor connections.
+37. **Cookie & storage editor** — view/edit/delete cookies, localStorage and IndexedDB for the current site in one panel.
+38. **Regex & JSON tools page** — test a regex live, JSON → TypeScript types, JSON diff.
+39. **Responsive screenshots** — one click captures the page at phone, tablet and desktop sizes.
+40. **QR code for this page** — open the current (or localhost-over-LAN) URL on your phone for mobile testing.
 
 ## Ideas parked for later
 - Per-site data usage meter, clipboard history, sync between PCs through a Rotexit account.
