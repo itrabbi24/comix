@@ -509,19 +509,23 @@ menupopup, panel { --panel-item-hover-bgcolor: color-mix(in srgb, var(--comix-ac
 /* the row: tabs | nav bar; bookmarks bar and others wrap underneath */
 :root[comix-layout="oneline"] #navigator-toolbox {
   display: flex !important;
+  flex-direction: row !important;
   flex-wrap: wrap !important;
+  align-items: center !important;
   position: relative;
   background: var(--comix-canvas) !important;
   background-image: none !important;
   border-bottom: 0 !important;
   color: var(--comix-ink);
 }
-:root[comix-layout="oneline"] #titlebar {
+:root[comix-layout="oneline"] #TabsToolbar {
   order: 1;
   flex: 1 1 0 !important;
-  min-width: 160px;
+  min-width: 200px;
   background: transparent !important;
 }
+/* the old menu bar (Alt) gets its own full row on top */
+:root[comix-layout="oneline"] #toolbar-menubar { order: 0; flex: 1 0 100% !important; }
 :root[comix-layout="oneline"] #navigator-toolbox > #nav-bar {
   order: 2;
   flex: 0 1 min(56vw, 860px) !important;
@@ -533,7 +537,7 @@ menupopup, panel { --panel-item-hover-bgcolor: color-mix(in srgb, var(--comix-ac
   border-radius: 0 !important;
   box-shadow: none !important;
 }
-:root[comix-layout="oneline"] #navigator-toolbox > :not(#titlebar, #nav-bar) {
+:root[comix-layout="oneline"] #navigator-toolbox > :not(#TabsToolbar, #nav-bar, #toolbar-menubar) {
   order: 3;
   flex: 1 0 100% !important;
 }
@@ -580,3 +584,114 @@ menupopup, panel { --panel-item-hover-bgcolor: color-mix(in srgb, var(--comix-ac
   overflow: clip;
 }
 :root[comix-layout="oneline"][sizemode="fullscreen"] #tabbrowser-tabbox { margin: 0 !important; border-radius: 0 !important; border: 0; }
+
+/* v1.7.1 clarity (user: "can't tell where the address bar or the tabs are"):
+ * the address bar is a real field with its own fill + visible border, the tab
+ * area and the toolbar are split by a divider, tabs have a visible outline. */
+:root[comix-layout="oneline"] {
+  --comix-field: #FFFFFF;
+  --comix-field-border: rgba(27, 21, 48, 0.22);
+  --comix-tab-idle: rgba(27, 21, 48, 0.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root[comix-layout="oneline"] {
+    --comix-field: #221D3B;
+    --comix-field-border: rgba(255, 255, 255, 0.20);
+    --comix-tab-idle: rgba(255, 255, 255, 0.05);
+  }
+}
+:root[comix-layout="oneline"][lwtheme] {
+  --comix-field: var(--toolbar-field-background-color, #221D3B);
+  --comix-field-border: color-mix(in srgb, var(--toolbar-field-color, currentColor) 24%, transparent);
+}
+:root[comix-layout="oneline"] #navigator-toolbox > #nav-bar {
+  border-inline-start: 1px solid var(--comix-line) !important;
+  min-height: 44px;
+}
+:root[comix-layout="oneline"] #urlbar { --urlbar-min-height: 34px !important; }
+:root[comix-layout="oneline"] #urlbar:not([focused]) > #urlbar-background {
+  background-color: var(--comix-field) !important;
+  border: 1px solid var(--comix-field-border) !important;
+}
+:root[comix-layout="oneline"] #urlbar:not([focused]):hover > #urlbar-background {
+  border-color: color-mix(in srgb, var(--comix-accent) 55%, var(--comix-field-border)) !important;
+}
+:root[comix-layout="oneline"] #urlbar-container { min-width: 280px !important; }
+/* tabs read as tabs: every tab has a faint card, the open one a solid card */
+:root[comix-layout="oneline"] .tabbrowser-tab:not([selected]) .tab-background { background: var(--comix-tab-idle) !important; }
+:root[comix-layout="oneline"] .tabbrowser-tab:hover:not([selected]) .tab-background { background: var(--comix-hover) !important; box-shadow: 0 0 0 1px var(--comix-line) !important; }
+:root[comix-layout="oneline"] .tabbrowser-tab[selected] .tab-background {
+  background: var(--comix-field) !important;
+  box-shadow: 0 0 0 1px var(--comix-field-border) !important;
+}
+:root[comix-layout="oneline"] .tabbrowser-tab { padding-inline: 2px !important; }
+
+/* v1.7.2 address bar that LOOKS like an input box (user: "can't tell it's an input").
+ * Fx161 renamed #urlbar-background to the class .urlbar-background, so the
+ * older #urlbar-background rules above no longer match; these replace them. */
+:root[comix-layout="oneline"] #urlbar .urlbar-background {
+  border-radius: 10px !important;
+  background-color: var(--comix-field) !important;
+  border: 1.5px solid var(--comix-field-border) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12) !important;
+}
+:root[comix-layout="oneline"] #urlbar:not([focused]):hover .urlbar-background {
+  border-color: color-mix(in srgb, var(--comix-accent) 60%, var(--comix-field-border)) !important;
+}
+:root[comix-layout="oneline"] #urlbar[focused] .urlbar-background {
+  border-color: var(--comix-accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--comix-accent) 25%, transparent) !important;
+}
+:root[comix-layout="oneline"] #urlbar[breakout-extend] .urlbar-background { border-radius: 14px !important; }
+:root:not([comix-layout="oneline"]) #urlbar .urlbar-background {
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent) !important;
+  border-radius: 10px !important;
+}
+:root[comix-layout="oneline"] #urlbar-input::placeholder { opacity: .7 !important; }
+/* v1.7.2: the address bar takes the free space; Firefox's flexible spaces go */
+:root[comix-layout="oneline"] #nav-bar toolbarspring { display: none !important; }
+:root[comix-layout="oneline"] #urlbar-container { flex: 1 1 auto !important; width: auto !important; }
+:root[comix-layout="oneline"][lwtheme] { --comix-field: color-mix(in srgb, var(--toolbar-field-background-color, #221D3B) 88%, white 12%); }
+
+/* ===== v1.7 Comix menu (replaces ≡) ===== */
+#PanelUI-button { width: 0 !important; min-width: 0 !important; padding: 0 !important; margin: 0 !important; overflow: hidden !important; opacity: 0 !important; }
+#comix-menu-button { list-style-image: url("chrome://browser/content/comix/comix-menu-icon.svg"); }
+#comix-menu-panel { --panel-padding: 0; --panel-border-radius: 16px; }
+#comix-menu-panel .cm-wrap { width: 360px; padding: 12px; font: menu; font-size: 13.5px; color: var(--arrowpanel-color); display: flex; flex-direction: column; gap: 10px; }
+#comix-menu-panel button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; border-radius: 10px; }
+#comix-menu-panel .cm-head { display: flex; align-items: center; gap: 8px; padding: 2px 4px; }
+#comix-menu-panel .cm-head img { width: 22px; height: 22px; }
+#comix-menu-panel .cm-head b { font-size: 15px; }
+#comix-menu-panel .cm-badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--comix-accent) 20%, transparent); }
+#comix-menu-panel .cm-head .cm-icon { margin-inline-start: auto; }
+#comix-menu-panel .cm-title { font-size: 11.5px; font-weight: 600; opacity: .6; padding: 0 4px; text-transform: uppercase; letter-spacing: .04em; }
+#comix-menu-panel .cm-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#comix-menu-panel .cm-tile { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 4px 8px;
+  background: color-mix(in srgb, currentColor 6%, transparent); border: 1px solid color-mix(in srgb, currentColor 8%, transparent); }
+#comix-menu-panel .cm-tile:hover { background: color-mix(in srgb, var(--comix-accent) 18%, transparent); border-color: color-mix(in srgb, var(--comix-accent) 45%, transparent); }
+#comix-menu-panel .cm-tile.on { background: color-mix(in srgb, var(--comix-accent) 26%, transparent); border-color: var(--comix-accent); }
+#comix-menu-panel .cm-glyph { font-size: 18px; line-height: 22px; height: 22px; font-weight: 600; color: var(--comix-accent); }
+#comix-menu-panel .cm-label { font-size: 11.5px; text-align: center; line-height: 1.2; }
+#comix-menu-panel .cm-list { display: flex; flex-direction: column; border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent); padding-top: 6px; }
+#comix-menu-panel .cm-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; text-align: start; }
+#comix-menu-panel .cm-row:hover, #comix-menu-panel .cm-icon:hover, #comix-menu-panel .cm-zoomval:hover { background: color-mix(in srgb, var(--comix-accent) 16%, transparent); }
+#comix-menu-panel .cm-row kbd { font: inherit; font-size: 11.5px; opacity: .5; }
+#comix-menu-panel .cm-zoom { display: flex; align-items: center; gap: 4px; padding: 0 0 0 10px; }
+#comix-menu-panel .cm-zoom > span { flex: 1; }
+#comix-menu-panel .cm-icon { width: 32px; height: 30px; font-size: 16px; }
+#comix-menu-panel .cm-zoomval { min-width: 56px; height: 30px; font-weight: 600; }
+#comix-menu-panel .cm-foot { font-size: 11px; opacity: .5; text-align: center; padding-top: 2px; }
+
+/* ===== v1.7 right-click menu in Comix style ===== */
+#contentAreaContextMenu { --panel-border-radius: 14px !important; --panel-padding: 6px !important; --arrowpanel-menuitem-padding-block: 7px; }
+#contentAreaContextMenu menuitem:not(.menuitem-iconic-noaccel), #contentAreaContextMenu menu { border-radius: 8px !important; min-height: 30px; padding-inline: 10px !important; }
+#contentAreaContextMenu menuitem:where([_moz-menuactive]:not([disabled])), #contentAreaContextMenu menu:where([_moz-menuactive]:not([disabled])) {
+  background-color: color-mix(in srgb, var(--comix-accent) 20%, transparent) !important; }
+#contentAreaContextMenu menuseparator { margin: 5px 8px !important; opacity: .6; }
+#contentAreaContextMenu .comix-ctx .menu-text::before, #contentAreaContextMenu .comix-ctx > label::before {
+  content: "●"; color: var(--comix-accent); font-size: 8px; margin-inline-end: 8px; vertical-align: 2px; }
+/* Firefox's own screenshot item: replaced by Comix Screenshot and draw */
+#context-take-screenshot { display: none !important; }
+/* AI chatbot + mini window (also off by pref) */
+#context-ask-chat, #context-use-mini-window { display: none !important; }
+#comix-menu-button { -moz-context-properties: fill; fill: currentColor; }

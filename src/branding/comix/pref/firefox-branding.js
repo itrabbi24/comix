@@ -147,3 +147,15 @@ pref("comix.adblock.lists", false);
 // pref("sidebar.verticalTabs.dragToPinPromo.dismissed", true);
 // pref("comix.layout", "side");
 pref("comix.layout", "oneline");
+
+// v1.7: right-click menu cleanup (user: no AI chatbot, no "Move to Mini Window")
+pref("browser.ml.chat.enabled", false);
+pref("browser.ml.chat.menu", false);
+pref("browser.mini-window.enabled", false);
+
+// v1.7: smooth, Chrome/Edge-like scrolling (user: "smooth scrolling is missing")
+pref("general.smoothScroll", true);
+pref("general.smoothScroll.msdPhysics.enabled", true);
+pref("general.smoothScroll.mouseWheel.durationMinMS", 120);
+pref("general.smoothScroll.mouseWheel.durationMaxMS", 280);
+pref("apz.overscroll.enabled", true);

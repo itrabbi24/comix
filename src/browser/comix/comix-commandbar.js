@@ -201,28 +201,8 @@ var ComixCommandBar = {
     // v1.6: QR code for this page (roadmap 40) — the engine's QR dialog (with the Comix logo).
     // For localhost pages the computer's network address is used, so a phone on the same Wi-Fi can open it.
     if (/^https?:/.test(gBrowser.selectedBrowser.currentURI?.spec || "")) {
-      cmds.push(C("QR code for this page (open it on your phone)", async () => {
-        const browser = gBrowser.selectedBrowser;
-        const uri = browser.currentURI;
-        let url = uri.spec;
-        if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(uri.host)) {
-          try {
-            const dns = Cc["@mozilla.org/network/dns-service;1"].getService(Ci.nsIDNSService);
-            const rec = await new Promise((res, rej) => dns.asyncResolve(dns.myHostName, Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
-              Ci.nsIDNSService.RESOLVE_DISABLE_IPV6, null, { onLookupComplete: (r, record, status) => (Components.isSuccessCode(status) ? res(record) : rej(status)) },
-              Services.tm.mainThread, {}));
-            rec.QueryInterface(Ci.nsIDNSAddrRecord);
-            let ip = "";
-            while (rec.hasMore()) { const a = rec.getNextAddrAsString(); if (!a.startsWith("127.") && !a.startsWith("169.254.")) { ip = a; break; } }
-            if (ip) {
-              url = uri.mutate().setHost(ip).finalize().spec;
-              this._toast("Using your computer's address " + ip + " — start the dev server with --host so phones can reach it");
-            }
-          } catch (e) { console.error("Comix QR LAN address:", e); }
-        }
-        const SharingUtils = window.SharingUtils ?? ChromeUtils.importESModule("moz-src:///browser/components/sharing/SharingUtils.sys.mjs").SharingUtils;
-        SharingUtils.showQRCodePanel(window, browser, url);
-      }, "Share"));
+      // v1.7: moved into showQR() so the right-click menu and the Comix menu can use it too
+      cmds.push(C("QR code for this page (open it on your phone)", () => this.showQR(), "Share"));
     }
     // v1.6: Screenshot & draw (roadmap 24) — for everyone, not only developers
     if (window.ComixDevUI) cmds.push(C("Screenshot and draw on it (arrows, boxes, text, blur)", () => ComixDevUI.screenshot(), "Share"));
@@ -678,6 +658,29 @@ var ComixCommandBar = {
   },
 
   /* ---------- Read Later ---------- */
+  /* v1.7: QR code for the current page (localhost → LAN address) */
+  async showQR() {
+    const browser = gBrowser.selectedBrowser;
+    const uri = browser.currentURI;
+    let url = uri.spec;
+    if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(uri.host)) {
+      try {
+        const dns = Cc["@mozilla.org/network/dns-service;1"].getService(Ci.nsIDNSService);
+        const rec = await new Promise((res, rej) => dns.asyncResolve(dns.myHostName, Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+          Ci.nsIDNSService.RESOLVE_DISABLE_IPV6, null, { onLookupComplete: (r, record, status) => (Components.isSuccessCode(status) ? res(record) : rej(status)) },
+          Services.tm.mainThread, {}));
+        rec.QueryInterface(Ci.nsIDNSAddrRecord);
+        let ip = "";
+        while (rec.hasMore()) { const a = rec.getNextAddrAsString(); if (!a.startsWith("127.") && !a.startsWith("169.254.")) { ip = a; break; } }
+        if (ip) {
+          url = uri.mutate().setHost(ip).finalize().spec;
+          this._toast("Using your computer's address " + ip + " — start the dev server with --host so phones can reach it");
+        }
+      } catch (e) { console.error("Comix QR LAN address:", e); }
+    }
+    const SharingUtils = window.SharingUtils ?? ChromeUtils.importESModule("moz-src:///browser/components/sharing/SharingUtils.sys.mjs").SharingUtils;
+    SharingUtils.showQRCodePanel(window, browser, url);
+  },
   saveForLater() {
     const b = gBrowser.selectedBrowser;
     const url = b.currentURI.spec;

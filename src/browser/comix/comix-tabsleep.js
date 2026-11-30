@@ -321,3 +321,7 @@ try {
   Services.prefs.addObserver("comix.layout", sync);
   window.addEventListener("unload", () => Services.prefs.removeObserver("comix.layout", sync), { once: true });
 })();
+
+/* v1.7: Comix menu + right-click Comix group (comix-menus.js) */
+try { Services.scriptloader.loadSubScript("chrome://browser/content/comix/comix-menus.js", window); }
+catch (e) { console.error("Comix menus failed to load:", e); }
