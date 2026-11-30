@@ -159,3 +159,11 @@ pref("general.smoothScroll.msdPhysics.enabled", true);
 pref("general.smoothScroll.mouseWheel.durationMinMS", 120);
 pref("general.smoothScroll.mouseWheel.durationMaxMS", 280);
 pref("apz.overscroll.enabled", true);
+
+// v1.7.5: no Mozilla VPN / Focus / Relay promos (with their pictures) on the private window page
+pref("browser.promo.focus.enabled", false);
+pref("browser.promo.pin.enabled", false);
+pref("browser.promo.cookiebanners.enabled", false);
+pref("browser.privatebrowsing.vpnpromourl", "");
+pref("browser.contentblocking.report.show_mobile_app", false);
+pref("browser.vpn_promo.enabled", false);

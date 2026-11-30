@@ -6,6 +6,11 @@
  * camera/mic/screen, or tabs that refuse to unload (e.g. unsaved form data). */
 "use strict";
 
+// v1.7.5: about:comix-* pages the binary doesn't know yet (about:comix-api etc.) are registered from JS.
+try {
+  ChromeUtils.importESModule("chrome://browser/content/comix/ComixAbout.sys.mjs").registerEverywhere();
+} catch (e) { console.error("Comix about pages:", e); }
+
 var ComixTabSleep = {
   _timer: null,
 

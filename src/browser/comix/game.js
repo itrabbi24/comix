@@ -7,6 +7,13 @@
 
 const cv = document.getElementById("game");
 const ctx = cv.getContext("2d");
+// v1.7.5: the game fills the window (user: "bigger, full screen"). The world is 420 units tall;
+// its width follows the window shape, so a wide screen shows more sky ahead.
+(() => {
+  const availW = Math.max(320, innerWidth - 48), availH = Math.max(240, innerHeight - 150);
+  const h = 420, w = Math.round(Math.min(2.6, Math.max(1.4, availW / availH)) * h);
+  cv.width = w; cv.height = h;
+})();
 const W = cv.width, H = cv.height;
 const $ = id => document.getElementById(id);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;

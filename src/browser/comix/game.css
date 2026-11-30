@@ -29,3 +29,9 @@ canvas { display: block; width: 100%; height: auto; cursor: pointer; touch-actio
 .online[hidden] { display: none; }
 .scores { display: flex; gap: 24px; justify-content: flex-end; margin-top: 10px; color: var(--muted); }
 .scores b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* v1.7.5: full-window game */
+main { width: calc(100% - 48px); max-width: none; padding: 16px 0; }
+.stage { max-height: calc(100vh - 150px); display: grid; place-items: center; background: #2B2257; }
+canvas { width: 100%; height: auto; max-height: calc(100vh - 150px); object-fit: contain; }
+h1::selection, h1 *::selection { background: none; }
