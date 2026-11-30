@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 180" width="260" height="180">
+  <!-- Comix illustration: no internet. Comi looks at a broken signal. Flat colours. Developed by Rotexit. -->
+  <circle cx="192" cy="104" r="56" fill="#8F82FF" opacity=".10"/>
+  <circle cx="40" cy="30" r="3" fill="#8F82FF" opacity=".5"/>
+  <circle cx="226" cy="22" r="2.5" fill="#FFB45C"/>
+  <circle cx="16" cy="120" r="2" fill="#8F82FF" opacity=".5"/>
+  <!-- broken signal -->
+  <g fill="none" stroke="#B9AEFF" stroke-width="9" stroke-linecap="round">
+    <path d="M168 70 a34 34 0 0 1 48 0"/>
+    <path d="M154 54 a56 56 0 0 1 76 0" opacity=".55"/>
+  </g>
+  <circle cx="192" cy="92" r="7" fill="#B9AEFF"/>
+  <path d="M150 104 L232 40" stroke="#FF7A8A" stroke-width="8" stroke-linecap="round"/>
+  <!-- Comi -->
+  <path d="M74 112 C52 118 30 136 10 166 C36 150 58 144 80 138 Z" fill="#B9AEFF" opacity=".55"/>
+  <circle cx="98" cy="110" r="40" fill="#7C6CFF"/>
+  <circle cx="86" cy="96" r="18" fill="#FFFFFF" opacity=".12"/>
+  <ellipse cx="88" cy="104" rx="5.5" ry="7.5" fill="#1B1230"/>
+  <ellipse cx="112" cy="104" rx="5.5" ry="7.5" fill="#1B1230"/>
+  <circle cx="90" cy="101" r="2" fill="#fff"/>
+  <circle cx="114" cy="101" r="2" fill="#fff"/>
+  <path d="M92 126 q8 -6 16 0" fill="none" stroke="#1B1230" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="78" cy="117" rx="5" ry="3.5" fill="#FFB45C" opacity=".6"/>
+  <ellipse cx="122" cy="117" rx="5" ry="3.5" fill="#FFB45C" opacity=".6"/>
+</svg>

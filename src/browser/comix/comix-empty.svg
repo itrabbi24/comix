@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 180" width="260" height="180">
+  <!-- Comix illustration: nothing here yet. Comi naps on the moon. Flat colours. Developed by Rotexit. -->
+  <circle cx="40" cy="36" r="3" fill="#8F82FF" opacity=".5"/>
+  <circle cx="220" cy="30" r="2.5" fill="#FFB45C"/>
+  <circle cx="236" cy="96" r="2" fill="#8F82FF" opacity=".5"/>
+  <path d="M196 40 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#FFB45C"/>
+  <!-- moon -->
+  <path d="M40 150 a90 34 0 0 0 180 0 Z" fill="#B9AEFF" opacity=".35"/>
+  <circle cx="92" cy="160" r="6" fill="#8F82FF" opacity=".25"/>
+  <circle cx="168" cy="156" r="4" fill="#8F82FF" opacity=".25"/>
+  <!-- Comi, asleep -->
+  <path d="M106 116 C84 112 60 116 36 130 C62 128 84 130 106 134 Z" fill="#B9AEFF" opacity=".5"/>
+  <circle cx="130" cy="112" r="38" fill="#7C6CFF"/>
+  <circle cx="118" cy="98" r="17" fill="#FFFFFF" opacity=".12"/>
+  <g fill="none" stroke="#1B1230" stroke-width="4" stroke-linecap="round">
+    <path d="M112 108 q6 5 12 0"/>
+    <path d="M136 108 q6 5 12 0"/>
+    <path d="M124 124 q6 4 12 0"/>
+  </g>
+  <ellipse cx="110" cy="120" rx="5" ry="3.5" fill="#FFB45C" opacity=".6"/>
+  <ellipse cx="150" cy="120" rx="5" ry="3.5" fill="#FFB45C" opacity=".6"/>
+  <!-- z z -->
+  <g fill="#8F82FF" font-family="Segoe UI, system-ui, sans-serif" font-weight="700">
+    <text x="172" y="78" font-size="20">z</text>
+    <text x="190" y="60" font-size="15" opacity=".7">z</text>
+  </g>
+</svg>

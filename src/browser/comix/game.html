@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!-- about:comix-game — "Comi Run", the Comix offline game. Developed by Rotexit (rotexit.com)
+     Comi the comet flies through space looking for the lost signal: hold Space / ↑ / click
+     to rise, let go to drift down, dodge rocks and old satellites, collect stars. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src chrome: resource:; style-src chrome: 'unsafe-inline'; img-src chrome: resource: data:">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comi Run</title>
+<link rel="icon" href="chrome://branding/content/icon32.png">
+<link rel="stylesheet" href="chrome://browser/content/comix/game.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Comi Run</h1>
+    <p class="hint">Hold <kbd>Space</kbd>, <kbd>↑</kbd> or click to fly up. Dodge rocks, collect stars.</p>
+  </header>
+  <div class="stage">
+    <canvas id="game" width="960" height="360" aria-label="Comi Run game. Press Space to start."></canvas>
+    <div class="overlay" id="overlay">
+      <p class="big" id="ov-title">Ready?</p>
+      <p id="ov-text">Press Space or click to start</p>
+    </div>
+    <div class="online" id="online" hidden>
+      The internet is back. <a href="#" id="go-back">Go back to the page</a>
+    </div>
+  </div>
+  <div class="scores">
+    <span>Score <b id="score">0</b></span>
+    <span>Best <b id="best">0</b></span>
+  </div>
+</main>
+<script src="chrome://browser/content/comix/comix-i18n.js"></script>
+<script src="chrome://browser/content/comix/game.js"></script>
+</body>
+</html>
