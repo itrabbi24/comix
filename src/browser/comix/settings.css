@@ -138,3 +138,6 @@ button.primary:hover { background: color-mix(in srgb, var(--accent) 88%, black);
   background: color-mix(in srgb, currentColor 14%, transparent); }
 #backup-last { margin: 4px 0 8px; }
 .backup-result:empty { display: none; }
+.profile-add input { font: inherit; padding: 10px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  background: color-mix(in srgb, currentColor 3%, transparent); color: inherit; }
+.profile-add input:focus-visible { outline: 2px solid var(--accent, #6D5BFF); outline-offset: 1px; }

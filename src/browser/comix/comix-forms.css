@@ -1,0 +1,158 @@
+/* Comix form controls (v1.7.4) — Developed by rotexit (rotexit.com)
+ *
+ * One look for every input, text box, dropdown, checkbox and button on the
+ * Comix pages, so none of them falls back to the plain system style.
+ * Loaded after each page's own stylesheet. Rules use :where() (no extra
+ * specificity), so a page's own classes (.primary, .chip, …) still win. */
+
+:root {
+  --cf-bg: #FFFFFF;
+  --cf-bg-hover: #FBFAFF;
+  --cf-ink: #1B1230;
+  --cf-muted: #8A82A6;
+  --cf-line: #D9D3F0;
+  --cf-line-hover: #B9AFEA;
+  --cf-accent: #6D5BFF;
+  --cf-accent-hover: #5A47F0;
+  --cf-ring: color-mix(in srgb, #6D5BFF 22%, transparent);
+  --cf-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%236A6188' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  accent-color: var(--cf-accent);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cf-bg: #1A1530;
+    --cf-bg-hover: #221B3D;
+    --cf-ink: #F3F0FF;
+    --cf-muted: #8F87B3;
+    --cf-line: #342C5C;
+    --cf-line-hover: #4E4390;
+    --cf-accent: #8F82FF;
+    --cf-accent-hover: #A69BFF;
+    --cf-ring: color-mix(in srgb, #8F82FF 30%, transparent);
+    --cf-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23A79FC8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+}
+
+/* ---------- text fields ---------- */
+:where(input:not([type]), input[type="text"], input[type="search"], input[type="url"],
+       input[type="email"], input[type="password"], input[type="number"], input[type="tel"],
+       input[type="date"], input[type="time"], input[type="datetime-local"], textarea) {
+  font: inherit;
+  color: var(--cf-ink);
+  background-color: var(--cf-bg);
+  border: 1.5px solid var(--cf-line);
+  border-radius: 10px;
+  padding: 8px 12px;
+  min-height: 38px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s, background-color .15s;
+}
+:where(textarea) { line-height: 1.5; resize: vertical; }
+:where(input, textarea)::placeholder { color: var(--cf-muted); opacity: 1; }
+:where(input:not([type]), input[type="text"], input[type="search"], input[type="url"],
+       input[type="email"], input[type="password"], input[type="number"], input[type="tel"],
+       input[type="date"], input[type="time"], input[type="datetime-local"], textarea):hover {
+  border-color: var(--cf-line-hover);
+}
+:where(input, textarea, select):focus-visible,
+:where(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select):focus {
+  border-color: var(--cf-accent);
+  box-shadow: 0 0 0 4px var(--cf-ring);
+  outline: none;
+}
+:where(input, textarea, select, button):disabled { opacity: .55; cursor: not-allowed; }
+
+/* ---------- dropdowns ---------- */
+:where(select) {
+  appearance: none;
+  -moz-appearance: none;
+  font: inherit;
+  color: var(--cf-ink);
+  background: var(--cf-bg) var(--cf-arrow) no-repeat right 10px center / 12px 12px;
+  border: 1.5px solid var(--cf-line);
+  border-radius: 10px;
+  padding: 7px 32px 7px 12px;
+  min-height: 36px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s, background-color .15s;
+}
+:where(select):hover { border-color: var(--cf-line-hover); background-color: var(--cf-bg-hover); }
+:where(select[multiple], select[size]:not([size="1"])) { background-image: none; padding-right: 12px; }
+/* the open list takes its colours from the select; these keep it calm */
+:where(select) option { background: var(--cf-bg); color: var(--cf-ink); }
+:where(select) option:checked { background: var(--cf-accent); color: #fff; }
+
+/* ---------- checkboxes, radios, sliders ---------- */
+:where(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--cf-accent);
+  width: 16px; height: 16px;
+  margin: 0 6px 0 0;
+  vertical-align: -3px;
+  cursor: pointer;
+}
+:where(input[type="range"]) { accent-color: var(--cf-accent); cursor: pointer; }
+:where(input[type="color"]) {
+  width: 38px; height: 32px; padding: 2px;
+  border: 1.5px solid var(--cf-line); border-radius: 8px; background: var(--cf-bg); cursor: pointer;
+}
+:where(label:has(> input[type="checkbox"], > input[type="radio"])) { cursor: pointer; }
+
+/* ---------- buttons ---------- */
+:where(button, input[type="button"], input[type="submit"], input[type="reset"]) {
+  font: inherit;
+  font-weight: 600;
+  color: var(--cf-ink);
+  background: var(--cf-bg);
+  border: 1.5px solid var(--cf-line);
+  border-radius: 999px;
+  padding: 7px 16px;
+  min-height: 36px;
+  cursor: pointer;
+  transition: border-color .15s, background-color .15s, color .15s, box-shadow .15s, transform .05s;
+}
+:where(button, input[type="button"], input[type="submit"], input[type="reset"]):hover {
+  border-color: var(--cf-accent);
+  background-color: var(--cf-bg-hover);
+}
+:where(button, input[type="button"], input[type="submit"], input[type="reset"]):active { transform: translateY(1px); }
+:where(button, input[type="button"], input[type="submit"], input[type="reset"]):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--cf-ring);
+  border-color: var(--cf-accent);
+}
+:where(input[type="submit"], button[type="submit"]:not([class])) {
+  color: #fff; background: var(--cf-accent); border-color: var(--cf-accent);
+}
+:where(input[type="submit"], button[type="submit"]:not([class])):hover {
+  background: var(--cf-accent-hover); border-color: var(--cf-accent-hover);
+}
+
+/* file picker button */
+:where(input[type="file"]) { font: inherit; color: var(--cf-muted); }
+:where(input[type="file"])::file-selector-button {
+  font: inherit; font-weight: 600; color: var(--cf-ink);
+  background: var(--cf-bg); border: 1.5px solid var(--cf-line); border-radius: 999px;
+  padding: 6px 14px; margin-right: 10px; cursor: pointer;
+}
+:where(input[type="file"])::file-selector-button:hover { border-color: var(--cf-accent); }
+
+/* thin, calm scrollbars inside boxes */
+:where(textarea, pre, .scroll) { scrollbar-width: thin; scrollbar-color: var(--cf-line-hover) transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  :where(input, textarea, select, button) { transition: none; }
+}
+
+/* Every single-line dropdown gets the Comix arrow, even where a page styles
+   select itself (those rules don't remove the system look). */
+select:not([multiple]):not([size]), select[size="1"] {
+  appearance: none !important;
+  -moz-appearance: none !important;
+  background-image: var(--cf-arrow) !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+  background-size: 12px 12px !important;
+  padding-inline-end: 32px !important;
+  cursor: pointer;
+}

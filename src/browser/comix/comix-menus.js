@@ -38,6 +38,21 @@ var ComixMenus = {
       after = m;
       made.push(m);
     }
+    // v1.7: links → Comix Turbo (multi-part download)
+    const turbo = document.createXULElement("menuitem");
+    turbo.id = "comix-ctx-turbo";
+    turbo.className = "comix-ctx";
+    turbo.setAttribute("label", "Download with Comix Turbo");
+    turbo.addEventListener("command", async () => {
+      const url = window.gContextMenu?.linkURL;
+      if (!url) return;
+      try {
+        const { ComixTurbo } = ChromeUtils.importESModule("chrome://browser/content/comix/ComixTurbo.sys.mjs");
+        await ComixTurbo.add(url);
+        switchToTabHavingURI("about:comix-downloads", true);
+      } catch (e) { console.error("Comix Turbo:", e); }
+    });
+    document.getElementById("context-savelink")?.before(turbo);
     const sep = document.createXULElement("menuseparator");
     sep.id = "comix-ctx-sep";
     after.after(sep);
@@ -48,6 +63,7 @@ var ComixMenus = {
       const plain = !!c && !c.onLink && !c.onImage && !c.onTextInput && !c.isTextSelected && !c.onVideo && !c.onAudio && !c.onCanvas;
       const show = plain && this.isWeb();
       for (const m of made) m.hidden = !show;
+      turbo.hidden = !(c?.onLink && /^https?:/.test(c.linkURL || ""));
       sep.hidden = !show;
     });
   },

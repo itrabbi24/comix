@@ -225,6 +225,15 @@ $("add").addEventListener("submit", async e => {
   let url;
   try { url = new URL(raw); } catch { $("add-msg").textContent = "That doesn't look like a link."; return; }
   if (!/^(https?|ftp):$/.test(url.protocol)) { $("add-msg").textContent = "Only http, https and ftp links can be downloaded."; return; }
+  // v1.7: Turbo (multi-part) for http/https
+  if ($("add-turbo").checked && /^https?:$/.test(url.protocol)) {
+    try {
+      const job = await Turbo.add(url.href);
+      $("add-url").value = "";
+      $("add-msg").textContent = "Turbo download started.";
+    } catch (err) { $("add-msg").textContent = err.message; }
+    return;
+  }
   try {
     const dir = await Downloads.getPreferredDownloadsDirectory();
     let name = decodeURIComponent(url.pathname.split("/").pop() || "") || url.hostname;
@@ -245,3 +254,59 @@ $("add").addEventListener("submit", async e => {
 });
 
 setInterval(refreshSummary, 2000);
+
+/* ---------- v1.7 Comix Turbo list ---------- */
+const { ComixTurbo: Turbo } = ChromeUtils.importESModule("chrome://browser/content/comix/ComixTurbo.sys.mjs");
+Turbo.load();
+const tRows = new Map();
+const STATE = { queued: "Starting…", running: "", paused: "Paused", joining: "Joining parts…", done: "Done", failed: "Failed", canceled: "Canceled" };
+function turboRow(job) {
+  let li = tRows.get(job);
+  if (!li) {
+    li = document.createElement("li");
+    li.className = "item turbo-item";
+    li.innerHTML = `<div class="t-main"><div class="t-name"></div><div class="t-meta"></div>
+      <div class="segs" aria-hidden="true"></div></div><div class="t-actions"></div>`;
+    tRows.set(job, li);
+    $("turbo-list").prepend(li);
+  }
+  li.querySelector(".t-name").textContent = job.name || job.url;
+  const st = STATE[job.state] ?? job.state;
+  const meta = job.state === "running"
+    ? `${fmtBytes(job.received)} of ${job.size ? fmtBytes(job.size) : "?"} · ${job.progress}% · ${fmtBytes(job.speed)}/s · ${job.parts.length} parts` +
+      (job.speed && job.size ? " · " + fmtTime((job.size - job.received) / job.speed) : "")
+    : job.state === "failed" ? `Failed: ${job.error}` : job.state === "done" ? `${fmtBytes(job.size)} · ${job.target}` : `${st} · ${job.progress}%`;
+  li.querySelector(".t-meta").textContent = meta;
+  li.dataset.state = job.state;
+  const segs = li.querySelector(".segs");
+  if (segs.children.length !== job.parts.length) segs.replaceChildren(...job.parts.map(() => { const s = document.createElement("span"); s.append(document.createElement("i")); return s; }));
+  job.parts.forEach((p, i) => {
+    const len = p.to >= 0 ? p.to - p.from + 1 : (job.size || 1);
+    segs.children[i].firstChild.style.width = Math.min(100, (p.got / len) * 100) + "%";
+  });
+  const acts = li.querySelector(".t-actions");
+  const btn = (label, fn) => { const b = document.createElement("button"); b.className = "ghost"; b.textContent = label; b.onclick = fn; return b; };
+  const list = [];
+  if (job.state === "running") list.push(btn("Pause", () => Turbo.pause(job)));
+  if (["paused", "failed"].includes(job.state)) list.push(btn("Resume", () => Turbo.resume(job)));
+  if (job.state === "done") list.push(btn("Open", () => Turbo.open(job)), btn("Show in folder", () => Turbo.reveal(job)), btn("Remove", () => Turbo.remove(job)));
+  else list.push(btn("Cancel", () => Turbo.cancel(job)));
+  acts.replaceChildren(...list);
+}
+function paintTurbo() {
+  for (const [job, li] of tRows) if (!Turbo.jobs.includes(job)) { li.remove(); tRows.delete(job); }
+  for (const job of Turbo.jobs) turboRow(job);
+  $("turbo").hidden = !Turbo.jobs.length;
+}
+const offTurbo = Turbo.on(job => (job ? turboRow(job) : paintTurbo(), $("turbo").hidden = !Turbo.jobs.length));
+addEventListener("unload", offTurbo);
+paintTurbo();
+$("t-parts").value = String(Services.prefs.getIntPref("comix.turbo.parts", 8));
+$("t-limit").value = String(Services.prefs.getIntPref("comix.turbo.limitKBps", 0));
+$("t-folders").checked = Services.prefs.getBoolPref("comix.turbo.folders", true);
+$("t-parts").onchange = e => Services.prefs.setIntPref("comix.turbo.parts", +e.target.value);
+$("t-limit").onchange = e => Services.prefs.setIntPref("comix.turbo.limitKBps", +e.target.value);
+$("t-folders").onchange = e => Services.prefs.setBoolPref("comix.turbo.folders", e.target.checked);
+$("add-turbo").checked = Services.prefs.getBoolPref("comix.turbo.default", true);
+$("add-turbo").onchange = e => Services.prefs.setBoolPref("comix.turbo.default", e.target.checked);
+if (location.hash.startsWith("#turbo=")) { $("add-url").value = decodeURIComponent(location.hash.slice(7)); $("add").requestSubmit(); }

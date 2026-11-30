@@ -8,6 +8,7 @@
 <title>Comix Downloads</title>
 <link rel="icon" href="chrome://branding/content/icon32.png">
 <link rel="stylesheet" href="chrome://browser/content/comix/downloads.css">
+<link rel="stylesheet" href="chrome://browser/content/comix/comix-forms.css">
 </head>
 <body>
 <header class="top">
@@ -21,9 +22,23 @@
 
 <form id="add" class="add">
   <input id="add-url" type="url" placeholder="Paste a link to download…" aria-label="Link to download" autocomplete="off" spellcheck="false">
+  <label class="turbo-switch" title="Download in several parts at once — usually much faster"><input type="checkbox" id="add-turbo" checked> Turbo</label>
   <button type="submit" class="primary">Download</button>
 </form>
 <p class="note" id="add-msg" role="status"></p>
+
+<!-- v1.7 Comix Turbo (IDM-style multi-part downloads) -->
+<section id="turbo" class="turbo" hidden>
+  <div class="turbo-head">
+    <h2>Turbo downloads</h2>
+    <div class="turbo-opts">
+      <label>Parts <select id="t-parts"><option>4</option><option>8</option><option>12</option><option>16</option></select></label>
+      <label>Speed limit <select id="t-limit"><option value="0">No limit</option><option value="256">256 KB/s</option><option value="512">512 KB/s</option><option value="1024">1 MB/s</option><option value="2048">2 MB/s</option><option value="5120">5 MB/s</option></select></label>
+      <label><input type="checkbox" id="t-folders"> Sort into folders</label>
+    </div>
+  </div>
+  <ul id="turbo-list" class="list"></ul>
+</section>
 
 <nav class="bar">
   <div class="filters" role="tablist">

@@ -699,3 +699,33 @@ menupopup, panel { --panel-item-hover-bgcolor: color-mix(in srgb, var(--comix-ac
 /* v1.7.3: Fx161 already shows its own search-mode button at the start of the
  * address bar, so our extra magnifier (v1.6) made two search icons. */
 #urlbar .urlbar-input-container::before { display: none !important; }
+
+/* v1.7.4 dropdown lists (the list that opens from any dropdown on a page,
+ * and menus in Settings): rounded, roomy rows, Comix accent on hover/selection. */
+#ContentSelectDropdown > menupopup {
+  --panel-border-radius: 12px !important;
+  --panel-padding: 4px !important;
+  appearance: none !important;
+}
+#ContentSelectDropdown > menupopup::part(content) {
+  border-radius: 12px !important;
+  padding: 4px !important;
+  box-shadow: 0 10px 28px rgba(27, 21, 48, 0.22) !important;
+}
+#ContentSelectDropdown > menupopup > menuitem,
+#ContentSelectDropdown > menupopup > menucaption {
+  border-radius: 8px !important;
+  padding: 6px 10px !important;
+  min-height: 30px;
+}
+#ContentSelectDropdown > menupopup > menuitem[_moz-menuactive] {
+  background-color: color-mix(in srgb, var(--comix-accent, #6D5BFF) 16%, transparent) !important;
+  color: inherit !important;
+}
+#ContentSelectDropdown > menupopup > menuitem[selected] {
+  font-weight: 600;
+}
+menulist > menupopup > menuitem,
+menupopup > menuitem, menupopup > menu {
+  border-radius: 8px;
+}

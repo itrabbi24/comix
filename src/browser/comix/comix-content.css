@@ -101,3 +101,44 @@
   @media (prefers-color-scheme: dark) { #comix-offline-game .comix-play { background: #8F82FF; color: #0E0B1A !important; } }
   @media (max-width: 560px) { #comix-offline-game { left: 16px; right: 16px; bottom: 16px; } #comix-offline-game img { width: 64px; } }
 }
+
+/* v1.7.4 form controls on built-in pages (user: inputs, buttons and dropdowns
+ * looked unstyled). Same look as the Comix pages (comix-forms.css). */
+@-moz-document url-prefix("about:preferences"), url-prefix("about:settings"), url-prefix("about:addons"),
+  url-prefix("about:logins"), url-prefix("about:protections"), url-prefix("about:profiles"),
+  url-prefix("about:support"), url-prefix("about:downloads"), url-prefix("about:certerror"),
+  url-prefix("about:neterror"), url-prefix("about:sessionrestore"), url-prefix("about:privatebrowsing") {
+  :root {
+    --border-radius-small: 8px !important;
+    --border-radius-medium: 10px !important;
+    --focus-outline-color: #6D5BFF !important;
+    --input-border-color: #D9D3F0 !important;
+    --in-content-box-border-color: #D9D3F0 !important;
+    --button-border-radius: 999px !important;
+    accent-color: #6D5BFF;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --focus-outline-color: #8F82FF !important; --input-border-color: #342C5C !important;
+      --in-content-box-border-color: #342C5C !important; accent-color: #8F82FF; }
+  }
+  input[type="text"], input[type="search"], input[type="url"], input[type="email"],
+  input[type="password"], input[type="number"], input:not([type]), textarea, search-textbox,
+  #searchInput, moz-input-text, moz-input-search {
+    border-radius: 10px !important;
+  }
+  input[type="text"]:focus, input[type="search"]:focus, input[type="url"]:focus, input[type="email"]:focus,
+  input[type="password"]:focus, input[type="number"]:focus, input:not([type]):focus, textarea:focus {
+    outline: none !important;
+    border-color: var(--focus-outline-color) !important;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus-outline-color) 22%, transparent) !important;
+  }
+  menulist, select, moz-select {
+    border-radius: 10px !important;
+  }
+  menulist:hover, select:hover { border-color: var(--focus-outline-color) !important; }
+  menulist > menupopup, select > menupopup { --panel-border-radius: 12px !important; }
+  button:not(.ghost-button):not(.icon-button), moz-button {
+    border-radius: 999px !important;
+  }
+  input[type="checkbox"], input[type="radio"], checkbox, radio { accent-color: var(--focus-outline-color); }
+}
