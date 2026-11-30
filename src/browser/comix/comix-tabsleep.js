@@ -167,3 +167,12 @@ try {
 ChromeUtils.importESModule("resource:///modules/BuiltInThemes.sys.mjs")
   .BuiltInThemes.ensureBuiltInThemes()
   .catch(e => console.error("Comix themes install failed:", e));
+
+// Comix Focus Mode, Dark Pages and Updates: app-wide module singletons.
+for (const name of ["ComixFocus", "ComixDark", "ComixUpdate"]) {
+  try {
+    ChromeUtils.importESModule(`chrome://browser/content/comix/${name}.sys.mjs`)[name].init();
+  } catch (e) {
+    console.error(`${name} failed to start:`, e);
+  }
+}

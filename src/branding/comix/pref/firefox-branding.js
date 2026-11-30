@@ -90,3 +90,11 @@ pref("identity.fxaccounts.enabled", false);
 pref("browser.firefox-view.feature-tour", "{\"screen\":\"\",\"complete\":true}");
 // Comix Downloads page (src/browser/comix/downloads.*)
 pref("comix.downloads.enabled", true);
+// Comix Focus Mode, Dark Pages, Updates, Workspaces (src/browser/comix/*.sys.mjs, comix-workspaces.js)
+pref("comix.focus.sites", "facebook.com,youtube.com,instagram.com,tiktok.com,x.com,twitter.com,reddit.com,netflix.com");
+pref("comix.focus.until", 0);
+pref("comix.dark.enabled", false);
+pref("comix.dark.exceptions", "youtube.com,github.com,netflix.com");
+pref("comix.update.enabled", true);
+pref("comix.update.url", "https://rotexit.com/comix/update.json");
+pref("comix.workspaces", "[\"Personal\"]");

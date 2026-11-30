@@ -150,6 +150,53 @@ var ComixCommandBar = {
       C("Full screen", () => { window.fullScreen = !window.fullScreen; }),
       C("Print", () => PrintUtils.startPrintWindow(gBrowser.selectedBrowser.browsingContext)),
     ];
+    // Focus, dark pages, updates
+    const mod = n => ChromeUtils.importESModule(`chrome://browser/content/comix/${n}.sys.mjs`)[n];
+    const focus = mod("ComixFocus");
+    if (focus.active) cmds.push(C(`End Focus Mode (${focus.minutesLeft} min left)`, () => focus.stop(), "Focus"));
+    else for (const m of [25, 50, 90]) cmds.push(C(`Focus for ${m} minutes`, () => { focus.start(m); this._toast(`Focus Mode on for ${m} minutes`); }, "Focus"));
+    cmds.push(C("Focus Mode settings", () => switchToTabHavingURI("about:comix-focus", true), "Focus"));
+    const dark = mod("ComixDark");
+    cmds.push(C(dark.enabled ? "Dark pages off" : "Dark pages on", () => Services.prefs.setBoolPref("comix.dark.enabled", !dark.enabled), "Look"));
+    const host = this._currentHost();
+    if (host && dark.enabled) cmds.push(C(dark.isException(host) ? `Dark pages on for ${host}` : `Dark pages off for ${host}`, () => dark.toggleSite(host), "Look"));
+    cmds.push(C("Check for Comix updates", async () => {
+      const r = await mod("ComixUpdate").check();
+      this._toast(r.available ? `Comix ${r.version} is available` : r.error ? "Couldn't check for updates right now" : "Comix is up to date");
+    }));
+    // Workspaces
+    if (window.ComixWorkspaces) {
+      for (const n of ComixWorkspaces.names) if (n !== ComixWorkspaces.current) cmds.push(C(`Workspace: ${n}`, () => ComixWorkspaces.show(n), "Workspace"));
+      cmds.push(C("New workspace…", () => ComixWorkspaces.create(), "Workspace"));
+    }
+    // Developer
+    const D = (label, run) => C(label, run, "Developer");
+    const key = id => () => document.getElementById(id)?.doCommand();
+    cmds.push(
+      D("Developer tools", key("key_toggleToolbox")),
+      D("Browser console", key("key_browserConsole")),
+      D("Responsive design mode (phone/tablet view)", key("key_responsiveDesignMode")),
+      D("View page source", () => BrowserCommands.viewSource?.(gBrowser.selectedBrowser) ?? key("key_viewSource")()),
+      D("Hard reload (skip cache)", () => BrowserCommands.reloadSkipCache()),
+      D("Take a screenshot", () => Services.obs.notifyObservers(window, "menuitem-screenshot", "command_bar")),
+      D(Services.prefs.getBoolPref("javascript.enabled", true) ? "JavaScript off" : "JavaScript on",
+        () => { Services.prefs.setBoolPref("javascript.enabled", !Services.prefs.getBoolPref("javascript.enabled", true)); BrowserCommands.reload(); }),
+      D(Services.prefs.getBoolPref("devtools.cache.disabled", false) ? "Turn HTTP cache back on" : "Disable HTTP cache (while DevTools is open)",
+        () => Services.prefs.setBoolPref("devtools.cache.disabled", !Services.prefs.getBoolPref("devtools.cache.disabled", false))),
+      D("Copy page URL as Markdown link", () => {
+        const md = `[${gBrowser.selectedTab.label}](${gBrowser.selectedBrowser.currentURI.spec})`;
+        Cc["@mozilla.org/widget/clipboardhelper;1"].getService(Ci.nsIClipboardHelper).copyString(md);
+        this._toast("Copied Markdown link");
+      }),
+      D("Debug add-ons and workers (about:debugging)", () => switchToTabHavingURI("about:debugging", true)),
+    );
+    if (host) {
+      cmds.push(D(`Clear cookies, storage and cache for ${host}`, () => {
+        Services.clearData.deleteDataFromSite(host, {}, true, Ci.nsIClearDataService.CLEAR_ALL_CACHES |
+          Ci.nsIClearDataService.CLEAR_COOKIES_AND_SITE_DATA, () => { BrowserCommands.reloadSkipCache(); this._toast(`Cleared data for ${host}`); });
+      }));
+    }
+
     cmds.push(C("New profile", () => this._profiles().createNewProfile(), "Profile"));
     cmds.push(C("Manage profiles", () => switchToTabHavingURI("about:profilemanager", true), "Profile"));
     for (const p of this._profileCache || []) {
