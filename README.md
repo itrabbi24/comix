@@ -92,10 +92,17 @@ Six dark themes (Aurora, Midnight, Ocean, Forest, Graphite, Ember) and six light
 - **Screenshot & draw** — pen, highlight, arrows, boxes, text and blur, then copy or save.
 - **QR code**, **Browser lock** with a PIN, **Battery Saver**, **data meter**.
 - **Bangla typing** <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>B</kbd> and a full Bangla interface.
-- **Updates** — Comix tells you when a new version is out and installs it.
-- **Comi Run** — offline? Play a little space game with Comi, our comet.
 
-<p align="center"><img src="docs/screenshots/comix-game.png" alt="Comi Run, the offline game" width="760"></p>
+### Friendly offline page and Comi Run
+No internet? Instead of an error, Comi tells you what to check — and offers a round of **Comi Run**, a full-screen space game. The page reloads by itself when you're back online.
+
+<p align="center"><img src="docs/screenshots/comix-offline.png" alt="The Comix offline page with Comi and a Play Comi Run button" width="900"></p>
+<p align="center"><img src="docs/screenshots/comix-game.png" alt="Comi Run, the offline game" width="900"></p>
+
+### Quiet updates
+When a new version is out, a slim row appears under the toolbar. Click **Update** and it downloads right there with a progress bar, then **Restart to update**. Or close it with × — nothing is installed without your click.
+
+<p align="center"><img src="docs/screenshots/comix-update.png" alt="The slim update row under the toolbar" width="900"></p>
 
 ---
 
@@ -113,6 +120,11 @@ A Postman-style API client built into the browser. Requests go straight from Com
 - Timeout, redirects and cookies settings · <kbd>Ctrl</kbd> <kbd>Enter</kbd> sends, <kbd>Ctrl</kbd> <kbd>S</kbd> saves
 
 <p align="center"><img src="docs/screenshots/comix-api.png" alt="API Studio with a request and a JSON response" width="900"></p>
+
+### Network inspector — `about:comix-network`
+See every request a tab makes: status (with what it means), method, type, size and time. Filter by type or errors, open any request for headers, payload and timing, **send it again**, copy it as cURL, or **open it in API Studio** to change and resend.
+
+<p align="center"><img src="docs/screenshots/comix-network.png" alt="Network inspector listing a page's requests" width="900"></p>
 
 ### Dev Tools — `about:comix-tools`
 Page report (technologies, SEO and social preview, accessibility and contrast), JSON formatter, regex tester, fake data (BD/EN, JSON/CSV/SQL), localhost scanner, text diff, screenshot & draw, per-site CSS and a cookie viewer.

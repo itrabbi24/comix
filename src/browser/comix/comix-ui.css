@@ -729,3 +729,26 @@ menulist > menupopup > menuitem,
 menupopup > menuitem, menupopup > menu {
   border-radius: 8px;
 }
+
+/* v1.7.5 update strip under the toolbar (comix-update-ui.js) */
+#comix-update-strip { display: flex; align-items: center; gap: 10px; margin: 4px 10px 6px; padding: 5px 6px 5px 10px; border-radius: 12px;
+  background: color-mix(in srgb, #6D5BFF 14%, var(--toolbar-bgcolor, #1C1830)); color: var(--toolbar-color, inherit);
+  border: 1px solid color-mix(in srgb, #8F82FF 35%, transparent); font: menu; font-size: 12.5px; animation: comix-strip-in .35s ease-out; }
+#comix-update-strip img { width: 18px; height: 18px; }
+#comix-update-strip .cu-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#comix-update-strip .cu-notes { opacity: .7; }
+#comix-update-strip .cu-bar { width: 160px; height: 6px; border-radius: 999px; background: color-mix(in srgb, currentColor 15%, transparent); overflow: hidden; }
+#comix-update-strip .cu-fill { display: block; height: 100%; width: 0; background: #8F82FF; border-radius: inherit; transition: width .3s; }
+#comix-update-strip.busy .cu-fill { background-image: repeating-linear-gradient(45deg, transparent 0 6px, rgba(255,255,255,.25) 6px 12px); background-size: 34px 100%; animation: comix-stripes 1s linear infinite; }
+#comix-update-strip .cu-status { opacity: .8; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#comix-update-strip button { appearance: none; border: 0; font: inherit; cursor: pointer; border-radius: 999px; padding: 4px 12px; color: inherit; background: none; }
+#comix-update-strip .cu-link { opacity: .8; text-decoration: underline; padding: 4px 6px; }
+#comix-update-strip .cu-go { background: #6D5BFF; color: #fff; font-weight: 600; }
+#comix-update-strip .cu-go:hover { background: #5B4AE8; }
+#comix-update-strip.ready .cu-go { background: #1F8A5B; }
+#comix-update-strip .cu-x { padding: 2px 8px; font-size: 15px; opacity: .7; }
+#comix-update-strip .cu-x:hover, #comix-update-strip .cu-link:hover { opacity: 1; background: color-mix(in srgb, currentColor 12%, transparent); }
+#comix-update-strip [hidden] { display: none; }
+@keyframes comix-strip-in { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes comix-stripes { to { background-position: 34px 0; } }
+@media (prefers-reduced-motion: reduce) { #comix-update-strip, #comix-update-strip .cu-fill { animation: none !important; } }

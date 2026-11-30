@@ -24,15 +24,22 @@ function showInfo(info) {
   $("go").hidden = false;
 }
 
+function step(n) {
+  $("steps").hidden = false;
+  for (const li of $("steps").children) li.className = +li.dataset.s < n ? "done" : +li.dataset.s === n ? "on" : "";
+}
 function progress(d) {
   $("bar-box").hidden = false;
   const pct = d.hasProgress ? d.progress : 0;
+  document.body.style.setProperty("--p", pct / 100); // Comi flies across the sky with the progress
+  step(d.succeeded ? 2 : 1);
   $("bar").style.width = pct + "%";
   if (d.succeeded) {
     document.body.classList.remove("downloading");
     $("bar").style.width = "100%";
     $("status").textContent = "Downloaded. Comix will close, install the update and you can open it again.";
     $("install").hidden = false;
+    document.body.classList.add("ready");
   } else if (d.error || d.canceled) {
     document.body.classList.remove("downloading");
     $("status").textContent = "The download stopped. Try again.";

@@ -84,6 +84,13 @@ export const ComixUpdate = {
   },
 
   _notify() {
+    // v1.7.5: a slim Comix strip under the toolbar in every window (user wanted something small and calm)
+    let shown = false;
+    for (const w of Services.wm.getEnumerator("navigator:browser")) {
+      try { if (w.ComixUpdateStrip) { w.ComixUpdateStrip.show(this.latest); shown = true; } } catch {}
+    }
+    if (shown) return;
+    // old notification bar, kept as a fallback when the strip script is missing
     const win = Services.wm.getMostRecentWindow("navigator:browser");
     if (!win?.gNotificationBox) return;
     const { version, url } = this.latest;

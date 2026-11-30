@@ -69,6 +69,7 @@ export function registerEverywhere() {
   registerComixAboutPages();
   if (procDone || Services.appinfo.processType !== Services.appinfo.PROCESS_TYPE_DEFAULT) return;
   procDone = true;
-  const script = "data:,ChromeUtils.importESModule('chrome://browser/content/comix/ComixAbout.sys.mjs').registerComixAboutPages();";
-  Services.ppmm.loadProcessScript(script, true);
+  // a data: script is refused ("unsafe filename"), so the process script is a chrome:// file
+  try { Services.ppmm.loadProcessScript("chrome://browser/content/comix/comix-about-process.js", true); }
+  catch (e) { console.error("Comix about pages (content processes):", e); }
 }

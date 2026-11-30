@@ -14,6 +14,8 @@
 <main class="card">
   <div class="sky" aria-hidden="true">
     <span class="star s1"></span><span class="star s2"></span><span class="star s3"></span><span class="star s4"></span>
+    <span class="star s5"></span><span class="star s6"></span><span class="streak t1"></span><span class="streak t2"></span><span class="streak t3"></span>
+    <span class="planet"></span>
     <img class="comi" src="chrome://browser/content/comix/comix-mascot.svg" alt="">
   </div>
   <h1 id="title">Checking for updates…</h1>
@@ -22,6 +24,9 @@
     <h2>What's new</h2>
     <p id="notes"></p>
   </section>
+  <ol class="steps" id="steps" hidden>
+    <li data-s="1">Download</li><li data-s="2">Install</li><li data-s="3">Open again</li>
+  </ol>
   <div id="bar-box" hidden>
     <div class="bar"><div id="bar"></div></div>
     <p class="status" id="status" role="status"></p>

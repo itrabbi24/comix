@@ -328,5 +328,6 @@ try {
 })();
 
 /* v1.7: Comix menu + right-click Comix group (comix-menus.js) */
+try { Services.scriptloader.loadSubScript("chrome://browser/content/comix/comix-update-ui.js", window); } catch (e) { console.error("Comix update strip:", e); }
 try { Services.scriptloader.loadSubScript("chrome://browser/content/comix/comix-menus.js", window); }
 catch (e) { console.error("Comix menus failed to load:", e); }
