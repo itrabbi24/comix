@@ -7,8 +7,9 @@
 name: Build and release
 
 on:
-  push:
-    tags: ["v*"]
+  # Tag trigger off for now: releases are built locally and uploaded by hand (untested workflow would race them).
+  # push:
+  #   tags: ["v*"]
   workflow_dispatch:
 
 permissions:
