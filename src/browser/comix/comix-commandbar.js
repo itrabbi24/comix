@@ -297,9 +297,17 @@ var ComixCommandBar = {
     this._items = items.slice(0, q ? 12 : 9);
     if (q) {
       const looksUrl = /^[a-z][a-z0-9+.-]*:\/\//i.test(q) || (!/\s/.test(q) && /\.[a-z]{2,}/i.test(q));
+      // Matching tabs/commands come first so Enter runs them; the web-search row
+      // goes last unless the text looks like a URL or nothing else matched.
+      const row = looksUrl
+        ? { kind: "Go to", label: q, url: /^[a-z][a-z0-9+.-]*:/i.test(q) ? q : "https://" + q }
+        : { kind: "Search", label: `Search for “${q}”`, search: q };
+      if (looksUrl || !this._items.length) this._items.unshift(row); else this._items.push(row);
+      /* old: search row was always first, so Enter searched the web even when a command matched
       this._items.unshift(looksUrl
         ? { kind: "Go to", label: q, url: /^[a-z][a-z0-9+.-]*:/i.test(q) ? q : "https://" + q }
         : { kind: "Search", label: `Search for “${q}”`, search: q });
+      */
     }
     this._sel = 0;
     this._paint();
