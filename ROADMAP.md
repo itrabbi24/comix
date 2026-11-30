@@ -29,5 +29,17 @@ Rule: every feature can be turned on or off in `about:comix`, and must not raise
 11. **Privacy Report** — weekly card: trackers blocked, ads blocked, data saved.
 12. **Comix Updates** — auto-update from rotexit.com (needs an update server and a code-signing certificate).
 
+## v1.5 / v1.6 — "For developers" (done)
+13. **Developer tools in Ctrl+K** — DevTools, console, responsive view, view source, hard reload, screenshot, JavaScript on/off, HTTP cache toggle, copy link as Markdown, about:debugging, clear one site's data.
+14. **Clipboard toolbox** — format/minify JSON, Base64 encode/decode, URL encode/decode, decode JWT, Unix timestamp to date, new UUID.
+15. **User-agent switcher** — pretend to be iPhone, Android or Chrome desktop; reset to Comix.
+16. **Localhost launcher** — open localhost:3000 / 5173 / 8000 / 8080 / 4200 in one step.
+17. **Copy page as cURL** — current page as a `curl` command.
+18. **Developer settings** in about:comix — Browser Toolbox + remote debugging switch, cache off, dark DevTools.
+
+## Status
+- ✅ Done: 1–9, 11, 13–18 (Workspaces, Focus Mode, Dark pages, Privacy Report in v1.4–1.5).
+- ⏳ 10 Bangla UI (needs language pack), 12 Updates (check is built; needs `rotexit.com/comix/update.json` and a signed installer).
+
 ## Ideas parked for later
 - Per-site data usage meter, clipboard history, sync between PCs through a Rotexit account.
