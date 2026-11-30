@@ -115,3 +115,27 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
 }
+
+/* v1.5.1 refresh: matches the Orbit logo (rounded-square tile + comet) */
+.ring { border-radius: 28%; }
+.logo { border-radius: 28%; }
+.orbit {
+  position: absolute; inset: -34px; border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--violet) 40%, transparent);
+  animation: spin 9s linear 1.2s infinite; opacity: 0;
+  animation-fill-mode: both;
+}
+.orbit { animation: spin 9s linear 1.2s infinite, fadein .6s ease 1.2s forwards; }
+.comet {
+  position: absolute; top: -7px; left: 50%; width: 14px; height: 14px; margin-left: -7px;
+  border-radius: 50%; background: var(--amber);
+  box-shadow: 0 0 14px 4px color-mix(in srgb, var(--amber) 60%, transparent);
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fadein { to { opacity: 1; } }
+.stage { max-width: 960px; }
+.features { gap: 12px; }
+.features li { padding: 16px 18px; }
+.features li:hover { border-color: color-mix(in srgb, var(--violet) 45%, transparent); transform: translateY(-2px); transition: transform .15s ease, border-color .15s ease; }
+.features strong { font-size: 15px; }
+@media (max-height: 760px) { .logo-wrap { width: 112px; height: 112px; margin-bottom: 20px; } .logo { width: 112px; height: 112px; } .tagline { margin-bottom: 22px; } .features { margin-bottom: 24px; } }
