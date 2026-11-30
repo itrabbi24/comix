@@ -55,12 +55,13 @@ $g.DrawImage($rx, 104, 568, 28, 28)
 $g.DrawString("by rotexit", $f3, $muted, 138, 571)
 $b.Save((Join-Path $gen "wizWatermark.bmp"), [Drawing.Imaging.ImageFormat]::Bmp); $g.Dispose(); $b.Dispose()
 
-# Header (inner pages, top right): 300x114 = 2x of 150x57, white like the dialog
+# Header (inner pages, top right): 300x114 = 2x of 150x57, dark like the header band (MUI_BGCOLOR 14102A, apply.ps1 1a)
 $c = New-Canvas 300 114 $fmt24; $b,$g = $c
-$g.Clear([Drawing.Color]::White)
+# $g.Clear([Drawing.Color]::White)  # v1.7.1 first try: white header
+$g.Clear($flatBg)
 $g.DrawImage($logo, 206, 17, 80, 80)
 $fh = New-Object Drawing.Font "Segoe UI Semibold", 30, ([Drawing.FontStyle]::Regular), ([Drawing.GraphicsUnit]::Pixel)
-$ink = New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb(255,0x14,0x10,0x2A))
+$ink = $white  # was dark ink on white
 $sr = New-Object Drawing.StringFormat; $sr.Alignment = "Far"; $sr.LineAlignment = "Center"
 $g.DrawString("Comix", $fh, $ink, (New-Object Drawing.RectangleF 0,0,198,114), $sr)
 $b.Save((Join-Path $gen "wizHeader.bmp"), [Drawing.Imaging.ImageFormat]::Bmp)

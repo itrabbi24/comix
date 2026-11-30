@@ -59,6 +59,19 @@ Write-Utf8 "$brand\branding.nsi" $nsi
 # Version pref so Comix's own version is visible in about:config / welcome page
 Add-Content -Path "$brand\pref\firefox-branding.js" -Value "pref(`"comix.version`", `"$version`");" -Encoding ascii
 
+# 1a) Installer in Comix colours (v1.7.1, user: "use Firefox's installer but add our design pattern").
+#     Welcome/Finish pages and the top header become the dark Comix canvas with white text;
+#     the white page body in between stays as Windows draws it. Restored from git first (idempotent).
+git -C $engine checkout -- browser/installer/windows/nsis/installer.nsi browser/installer/windows/nsis/uninstaller.nsi
+foreach ($n in "installer.nsi", "uninstaller.nsi") {
+  $f = Join-Path $engine "browser/installer/windows/nsis/$n"
+  $t = Get-Content $f -Raw
+  $t = $t -replace '!define MUI_BGCOLOR SYSCLR:WINDOW', '!define MUI_BGCOLOR 14102A'
+  $t = $t -replace 'SetCtlColors \$0 SYSCLR:WINDOWTEXT SYSCLR:WINDOW', 'SetCtlColors $$0 FFFFFF 14102A'
+  $t = $t -replace 'SetCtlColors \$0 SYSCLR:HOTLIGHT SYSCLR:WINDOW', 'SetCtlColors $$0 B8ADFF 14102A'
+  Write-Utf8 $f $t
+}
+
 # 1b) No foxes: every Firefox fox/"Kit" mascot picture becomes Comi (the Comix mascot),
 #     small fox/Firefox icons become the Comix logo. Restored from git first (idempotent).
 $foxFiles = git -C $engine ls-files | Where-Object {
