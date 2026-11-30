@@ -79,5 +79,20 @@ Priority order: 41 → 19 → 27 → 32 → 28 → 20 → 25 → 21, then the re
 39. **Responsive screenshots** — one click captures the page at phone, tablet and desktop sizes.
 40. **QR code for this page** — open the current (or localhost-over-LAN) URL on your phone for mobile testing.
 
+### More ideas (added 2026-11-30)
+42. **Sidebar web panels** — WhatsApp Web, Messenger, an AI chat or any site pinned in the sidebar, always one click away.
+43. **Comix Backup** — export bookmarks, passwords, settings, themes and Read Later to one file; restore on a new PC (there is no Mozilla Sync in Comix).
+44. **Monthly data limit** — for mobile data/hotspot: set e.g. 20 GB, see usage, warning at 80% and 100%.
+45. **Kids Mode** — a locked profile with a site allow-list, safe search and a daily time limit.
+46. **Sessions** — save all open tabs as a named session ("Office", "Project X") and reopen it later.
+47. **Read aloud** — Reader View reads the page aloud (Bangla and English, using Windows voices).
+48. **Video speed control** — 0.5×–3× speed for any video on any site, with keyboard shortcuts.
+49. **Mouse gestures** — draw with the right button: back, forward, close tab, reopen tab, reload.
+50. **Secure DNS choice** — DNS over HTTPS with a simple choice (Cloudflare, Quad9, AdGuard ad-blocking DNS, off).
+51. **Stronger ad blocker** — subscribe to standard filter lists (EasyList, EasyPrivacy) on top of Comix's own list, updated weekly.
+52. **Custom shortcuts** — change any Comix keyboard shortcut.
+53. **Auto dark by time** — dark theme after sunset, light in the morning.
+54. **Proxy switcher (developers)** — quick switch between no proxy, a local debugging proxy (e.g. :8080) and a SOCKS proxy.
+
 ## Ideas parked for later
 - Per-site data usage meter, clipboard history, sync between PCs through a Rotexit account.
