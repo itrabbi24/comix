@@ -156,3 +156,9 @@ select:not([multiple]):not([size]), select[size="1"] {
   padding-inline-end: 32px !important;
   cursor: pointer;
 }
+
+/* Fields that sit inside their own styled box (New Tab search, Downloads link bar):
+   the box shows the focus ring, the field itself stays plain. */
+.search input, [data-bare] {
+  border: 0 !important; box-shadow: none !important; background: none !important; min-height: 0 !important;
+}

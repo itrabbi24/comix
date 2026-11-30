@@ -141,3 +141,6 @@ button.primary:hover { background: color-mix(in srgb, var(--accent) 88%, black);
 .profile-add input { font: inherit; padding: 10px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
   background: color-mix(in srgb, currentColor 3%, transparent); color: inherit; }
 .profile-add input:focus-visible { outline: 2px solid var(--accent, #6D5BFF); outline-offset: 1px; }
+
+/* v1.7.4 spacing: a note above a row/control gets room to breathe */
+.note + .row, .note + select, .note + .backup-tiles { margin-top: 10px; }
