@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300">
+  <!-- Comix illustration: no internet (v1.7.5). Comi floats in a night sky holding an unplugged cable,
+       a broken signal above. Flat colours, no gradients. Developed by rotexit (rotexit.com). -->
+  <style>
+    /* v1.7.5 gentle animation (user: "a bit animated"). Off for reduced motion. */
+    .float { animation: float 3.6s ease-in-out infinite; transform-box: view-box; }
+    .tw { animation: tw 2.4s ease-in-out infinite; }
+    .tw:nth-child(2n) { animation-delay: .8s; } .tw:nth-child(3n) { animation-delay: 1.6s; }
+    .sig1 { animation: sig 2s ease-in-out infinite; }
+    .sig2 { animation: sig 2s ease-in-out .3s infinite; }
+    .spark { animation: spark 1.1s steps(2, jump-none) infinite; }
+    .moon { animation: moon 7s ease-in-out infinite; transform-origin: 70px 64px; }
+    .xmark { animation: tw 1.4s ease-in-out infinite; }
+    .shoot { animation: shoot 6s linear infinite; }
+    @keyframes float { 50% { transform: translateY(-9px) rotate(-2deg); } }
+    @keyframes tw { 50% { opacity: .25; } }
+    @keyframes sig { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+    @keyframes spark { 50% { opacity: 0; } }
+    @keyframes moon { 50% { transform: rotate(-8deg); } }
+    @keyframes shoot { 0%, 80% { transform: translate(0, 0); opacity: 0; } 82% { opacity: 1; } 95% { transform: translate(-180px, 70px); opacity: 0; } 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <!-- sky card -->
+  <rect x="0" y="0" width="480" height="300" rx="28" fill="#2B2257"/>
+  <circle cx="400" cy="300" r="120" fill="#3A2F72"/>
+  <circle cx="372" cy="246" r="18" fill="#4A3E8C"/>
+  <circle cx="430" cy="276" r="10" fill="#4A3E8C"/>
+  <g class="moon"><circle cx="70" cy="64" r="34" fill="#FFD9A3" opacity=".9"/>
+  <circle cx="84" cy="56" r="30" fill="#2B2257"/></g>
+  <!-- stars -->
+  <g fill="#F3F0FF">
+    <circle class="tw" cx="140" cy="40" r="2"/><circle class="tw" cx="210" cy="26" r="1.5"/><circle class="tw" cx="300" cy="44" r="2"/>
+    <circle class="tw" cx="440" cy="40" r="2.5"/><circle class="tw" cx="36" cy="150" r="1.5"/><circle class="tw" cx="110" cy="250" r="2"/>
+    <circle class="tw" cx="250" cy="270" r="1.5"/><circle class="tw" cx="462" cy="150" r="1.5"/><circle class="tw" cx="190" cy="120" r="1.2"/>
+  </g>
+  <path d="M396 92 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" fill="#FFB45C"/>
+  <path d="M40 210 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#B9AEFF"/>
+  <!-- broken signal -->
+  <g fill="none" stroke="#8F82FF" stroke-width="10" stroke-linecap="round">
+    <path class="sig1" d="M312 88 a40 40 0 0 1 56 0"/>
+    <path class="sig2" d="M296 70 a64 64 0 0 1 32 -16"/>
+    <path class="sig2" d="M352 54 a64 64 0 0 1 32 16"/>
+  </g>
+  <circle cx="340" cy="112" r="8" fill="#8F82FF"/>
+  <path class="xmark" d="M372 104 l14 14 M386 104 l-14 14" stroke="#FF8A8A" stroke-width="6" stroke-linecap="round"/>
+  <!-- unplugged cable -->
+  <path d="M0 236 C60 236 90 214 132 214" fill="none" stroke="#B9AEFF" stroke-width="7" stroke-linecap="round"/>
+  <rect x="128" y="203" width="26" height="22" rx="5" fill="#B9AEFF"/>
+  <rect x="152" y="207" width="12" height="4" rx="2" fill="#B9AEFF"/>
+  <rect x="152" y="217" width="12" height="4" rx="2" fill="#B9AEFF"/>
+  <path d="M270 214 C240 214 220 222 196 222" fill="none" stroke="#7C6CFF" stroke-width="7" stroke-linecap="round"/>
+  <rect x="178" y="210" width="22" height="24" rx="5" fill="#7C6CFF"/>
+  <path class="spark" d="M168 200 l6 6 M170 234 l6 -5 M162 216 h-1" stroke="#FFB45C" stroke-width="3" stroke-linecap="round"/>
+  <!-- shooting star -->
+  <path class="shoot" d="M420 30 l26 -10" stroke="#F3F0FF" stroke-width="2.5" stroke-linecap="round"/>
+  <g class="float">
+  <!-- Comi tail -->
+  <path d="M236 168 C200 176 160 196 126 236 C168 214 206 206 244 200 Z" fill="#B9AEFF" opacity=".45"/>
+  <path d="M230 150 C196 146 162 156 130 180 C170 172 204 174 236 180 Z" fill="#B9AEFF" opacity=".3"/>
+  <!-- Comi body -->
+  <circle cx="276" cy="168" r="56" fill="#7C6CFF"/>
+  <circle cx="258" cy="148" r="26" fill="#FFFFFF" opacity=".12"/>
+  <!-- worried face -->
+  <ellipse cx="258" cy="164" rx="7" ry="10" fill="#1B1230"/>
+  <ellipse cx="292" cy="164" rx="7" ry="10" fill="#1B1230"/>
+  <circle cx="260" cy="160" r="2.6" fill="#fff"/>
+  <circle cx="294" cy="160" r="2.6" fill="#fff"/>
+  <path d="M248 146 l14 -4 M302 146 l-14 -4" stroke="#1B1230" stroke-width="4" stroke-linecap="round"/>
+  <path d="M264 190 q11 -8 22 0" fill="none" stroke="#1B1230" stroke-width="4.5" stroke-linecap="round"/>
+  <ellipse cx="246" cy="180" rx="7" ry="4.5" fill="#FFB45C" opacity=".6"/>
+  <ellipse cx="306" cy="180" rx="7" ry="4.5" fill="#FFB45C" opacity=".6"/>
+  <!-- little arm holding the cable end -->
+  <path d="M232 192 q-14 10 -30 22" fill="none" stroke="#7C6CFF" stroke-width="9" stroke-linecap="round"/>
+  </g>
+</svg>

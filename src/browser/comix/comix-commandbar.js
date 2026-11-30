@@ -348,6 +348,7 @@ var ComixCommandBar = {
         }),
         D("Markdown preview (open a .md file)", () => openTrustedLinkIn("about:comix-md", "tab")),
         D("API Studio (send requests, collections)", () => openTrustedLinkIn("about:comix-api", "tab")),
+        D("Network inspector (see this tab's requests, status codes)", () => openTrustedLinkIn("about:comix-network?bc=" + gBrowser.selectedBrowser.browsingContext.id, "tab")),
         D("Page report: tech stack, SEO and accessibility", () => ComixDevUI.inspect()),
         D("Dev tools page (JSON, regex, JS playground, fake data, diff)", () => openTrustedLinkIn("about:comix-tools", "tab")),
         D("Localhost dashboard (running dev servers)", () => openTrustedLinkIn("about:comix-tools#localhost", "tab")),

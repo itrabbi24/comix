@@ -22,6 +22,7 @@ export const COMIX_PAGES = {
   "comix-help": ["help.html", PRIV],
   "comix-tools": ["tools.html", PRIV],
   "comix-update": ["update.html", PRIV],
+  "comix-network": ["network.html", PRIV],
   "comix-devices": ["devices.html", CONTENT],
   "comix-play": ["play.html", CONTENT],
   "comix-game": ["game.html", CONTENT],

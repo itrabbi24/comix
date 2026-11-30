@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!-- about:comix-network — Comix Network inspector (v1.7.5, Developer mode). Developed by rotexit (rotexit.com) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src chrome: resource:; style-src chrome: 'unsafe-inline'; img-src chrome: resource: data:; connect-src *">
+<meta name="color-scheme" content="light dark">
+<title>Network inspector</title>
+<link rel="icon" href="chrome://branding/content/icon32.png">
+<link rel="stylesheet" href="chrome://browser/content/comix/network.css">
+<link rel="stylesheet" href="chrome://browser/content/comix/comix-forms.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="chrome://branding/content/about-logo.svg" alt=""><div><b>Network inspector</b><small>See every request a tab makes</small></div></div>
+  <label class="tabpick">Watching <select id="tab" aria-label="Tab to watch"></select></label>
+  <button id="reload" type="button" title="Reload the tab to catch everything from the start">↻ Reload tab</button>
+  <button id="pause" type="button">Pause</button>
+  <button id="clear" type="button">Clear</button>
+</header>
+
+<div class="filters">
+  <input id="q" type="text" placeholder="Filter by address, e.g. api/ or .json" spellcheck="false" aria-label="Filter">
+  <div class="seg" id="types">
+    <button data-t="all" class="on">All</button><button data-t="fetch">Fetch/XHR</button><button data-t="doc">Doc</button><button data-t="js">JS</button><button data-t="css">CSS</button><button data-t="img">Img</button><button data-t="font">Font</button><button data-t="other">Other</button>
+  </div>
+  <label class="check"><input id="errors" type="checkbox"> Errors only</label>
+  <span class="grow"></span>
+  <span id="summary" class="muted"></span>
+</div>
+
+<div class="split">
+  <section class="list">
+    <table>
+      <thead><tr><th class="c-st">Status</th><th class="c-m">Method</th><th>Name</th><th class="c-t">Type</th><th class="c-sz">Size</th><th class="c-tm">Time</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div id="empty" class="empty">
+      <img src="chrome://browser/content/comix/comix-empty.svg" alt="">
+      <p>No requests yet.</p>
+      <small>Use the tab you are watching, or press <b>Reload tab</b> to catch everything from the start.</small>
+    </div>
+  </section>
+
+  <aside class="detail" id="detail" hidden>
+    <div class="d-head">
+      <span id="d-code" class="pill"></span>
+      <b id="d-method"></b>
+      <span class="grow"></span>
+      <button id="d-close" class="icon" title="Close" aria-label="Close details">×</button>
+    </div>
+    <div id="d-url" class="d-url"></div>
+    <div id="d-meaning" class="meaning"></div>
+    <div class="d-actions">
+      <button id="d-replay" class="primary" type="button">Send again</button>
+      <button id="d-api" type="button">Open in API Studio</button>
+      <button id="d-curl" type="button">Copy as cURL</button>
+      <button id="d-copyurl" type="button">Copy address</button>
+    </div>
+    <div id="d-replayed" class="meaning" hidden></div>
+    <nav class="tabs">
+      <button data-d="general" class="on">General</button><button data-d="req">Request headers</button><button data-d="res">Response headers</button><button data-d="body">Payload</button>
+    </nav>
+    <div id="d-general" class="d-pane"></div>
+    <table id="d-req" class="htable d-pane" hidden></table>
+    <table id="d-res" class="htable d-pane" hidden></table>
+    <pre id="d-body" class="out d-pane" hidden></pre>
+  </aside>
+</div>
+
+<script src="chrome://browser/content/comix/comix-i18n.js"></script>
+<script src="chrome://browser/content/comix/api-status.js"></script>
+<script src="chrome://browser/content/comix/network.js"></script>
+</body>
+</html>

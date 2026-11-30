@@ -137,6 +137,7 @@ var ComixMenus = {
         tile("{ }", "Dev tools", () => this.open("about:comix-tools")),
         tile("▷", "Playground", () => openTrustedLinkIn("about:comix-play", "tab")),
         tile("✓", "Page report", () => window.ComixDevUI && ComixDevUI.inspect()),
+        tile("⇵", "Network", () => openTrustedLinkIn("about:comix-network?bc=" + gBrowser.selectedBrowser.browsingContext.id, "tab")),
         tile("▭", "Devices", () => this.open("about:comix-devices")),
         tile(">_", "Console", () => window.ComixDevUI ? ComixDevUI.openConsole() : null)),
     ] : [

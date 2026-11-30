@@ -582,6 +582,11 @@ for (const id of ["params", "headers", "form", "env"]) kv[id] = [];
 for (const id of ["params", "headers", "form"]) kvPaint(id);
 paintEnvs(); paintColls(); paintHistory();
 setBtype("none"); authUI();
+// v1.7.5: a request handed over by the Network inspector ("Open in API Studio")
+try {
+  const pending = Services.prefs.getStringPref("comix.api.pending", "");
+  if (pending) { Services.prefs.clearUserPref("comix.api.pending"); restore(JSON.parse(pending)); }
+} catch (e) { console.error("API Studio pending request:", e); }
 const pre = new URLSearchParams(location.search).get("url");
 if (pre) { $("url").value = pre; urlToParams(); }
 if (new URLSearchParams(location.search).get("send") === "1") send(); // used for screenshots
