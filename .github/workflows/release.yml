@@ -1,0 +1,90 @@
+# Builds Comix on GitHub and publishes the installer to GitHub Releases.
+# Runs when a version tag is pushed (git tag v1.7.0 && git push origin v1.7.0),
+# or by hand from the Actions tab ("Run workflow" builds without releasing).
+#
+# A full build takes about 3-4 hours on GitHub's Windows machines (the limit is 6).
+# The engine is the exact Firefox commit written in ENGINE_VERSION.
+name: Build and release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 350
+    env:
+      MOZILLABUILD: C:\mozilla-build
+      USE_MINTTY: "0"
+    steps:
+      - name: Get Comix source
+        uses: actions/checkout@v4
+
+      - name: Free disk space
+        shell: pwsh
+        run: |
+          # The engine build needs ~40 GB; remove big preinstalled tools we don't use.
+          foreach ($d in "C:\Program Files\dotnet", "C:\Android", "C:\hostedtoolcache\windows\go", "C:\hostedtoolcache\windows\Ruby", "C:\hostedtoolcache\windows\PyPy", "C:\Program Files (x86)\Android") {
+            if (Test-Path $d) { Remove-Item -Recurse -Force $d -ErrorAction SilentlyContinue }
+          }
+          Get-PSDrive C, D | Format-Table Name, @{n = "FreeGB"; e = { [math]::Round($_.Free / 1GB) } }
+
+      - name: Install MozillaBuild
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -UseBasicParsing https://ftp.mozilla.org/pub/mozilla/libraries/win32/MozillaBuildSetup-Latest.exe -OutFile "$env:RUNNER_TEMP\mb.exe"
+          Start-Process "$env:RUNNER_TEMP\mb.exe" -ArgumentList "/S" -Wait
+          if (-not (Test-Path "C:\mozilla-build\start-shell.bat")) { throw "MozillaBuild install failed" }
+
+      - name: Get engine (pinned commit from ENGINE_VERSION)
+        shell: pwsh
+        run: |
+          $rev = ((Get-Content ENGINE_VERSION -Raw) -replace '^.*@\s*([0-9a-f]{40}).*$', '$1').Trim()
+          git -c core.autocrlf=false init engine
+          git -C engine config core.autocrlf false
+          git -C engine config core.longpaths true
+          git -C engine remote add origin https://github.com/mozilla-firefox/firefox
+          git -C engine fetch --depth 1 origin $rev
+          git -C engine checkout --quiet FETCH_HEAD
+          git -C engine log -1 --oneline
+
+      - name: Bootstrap toolchains
+        shell: pwsh
+        run: |
+          $cmd = "cd '$($env:GITHUB_WORKSPACE -replace '\\','/' -replace '^([A-Za-z]):','/$1')/engine' && ./mach --no-interactive bootstrap --application-choice browser"
+          cmd /c "C:\mozilla-build\start-shell.bat -c `"$cmd`""
+          if ($LASTEXITCODE -ne 0) { throw "bootstrap failed" }
+
+      - name: Build
+        shell: pwsh
+        run: powershell -NoProfile -File scripts/build.ps1
+
+      - name: Package
+        shell: pwsh
+        run: powershell -NoProfile -File scripts/package.ps1
+
+      - name: Keep the files
+        uses: actions/upload-artifact@v4
+        with:
+          name: comix-windows
+          path: dist/Comix-*
+          retention-days: 14
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag (Get-ChildItem dist/Comix-*).FullName --clobber
+          } else {
+            gh release create $tag (Get-ChildItem dist/Comix-*).FullName --title "Comix $($tag.TrimStart('v'))" --generate-notes
+          }
