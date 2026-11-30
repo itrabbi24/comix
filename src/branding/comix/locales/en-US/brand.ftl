@@ -11,4 +11,4 @@
 # The engine/product family name is used in some Firefox strings; keep it as Comix.
 -brand-product-name = Comix
 -vendor-short-name = Rotexit
-trademarkInfo = Comix is developed by Rotexit (rotexit.com). Built on Mozilla Firefox source code (MPL 2.0).
+trademarkInfo = Comix is developed by Rotexit (rotexit.com). Built on the open-source Gecko engine (MPL 2.0).

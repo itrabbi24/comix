@@ -78,7 +78,7 @@ foreach ($f in $foxFiles) {
 #      Comment lines are left alone. Files are restored from git first (idempotent).
 $l10nDirs = "browser/locales/en-US", "toolkit/locales/en-US", "dom/locales/en-US",
   "security/manager/locales/en-US", "devtools/client/locales/en-US"
-# (Comix's own brand.ftl is not swept: it must keep "Built on Mozilla Firefox source code".)
+# (Comix's own brand.ftl is not swept; since v1.5.1 its credit says "Built on the open-source Gecko engine".)
 git -C $engine checkout -- $l10nDirs
 $l10nFiles = foreach ($d in $l10nDirs) {
   Get-ChildItem (Join-Path $engine $d) -Recurse -File -Include *.ftl, *.properties, *.dtd -ErrorAction SilentlyContinue |
@@ -90,6 +90,26 @@ foreach ($f in $l10nFiles) {
     if ($lines[$i] -match '^\s*#') { continue }
     $lines[$i] = $lines[$i] -creplace '\bMozilla Firefox\b', 'Comix' -creplace '\bFirefox\b', 'Comix' `
       -creplace '\bMozilla(?! Public License)\b', 'Rotexit'
+  }
+  [IO.File]::WriteAllText($f, ($lines -join "`n") + "`n", $utf8)
+}
+
+# 1b3) (v1.5.1) Offline help pages shown from network-error pages are plain HTML,
+#      not .ftl, so sweep them too. HTML comments (license header) stay as they are.
+$helpPages = "toolkit/content/neterror/supportpages/connection-not-secure.html",
+  "toolkit/content/neterror/supportpages/time-errors.html"
+git -C $engine checkout -- $helpPages
+foreach ($rel in $helpPages) {
+  $f = Join-Path $engine $rel
+  $lines = [IO.File]::ReadAllLines($f)
+  $inComment = $false
+  for ($i = 0; $i -lt $lines.Count; $i++) {
+    if ($lines[$i] -match '<!--') { $inComment = $true }
+    if (-not $inComment) {
+      $lines[$i] = $lines[$i] -creplace '\bMozilla Firefox\b', 'Comix' -creplace '\bFirefox\b', 'Comix' `
+        -creplace '\bMozilla(?! Public License)\b', 'Rotexit'
+    }
+    if ($lines[$i] -match '-->') { $inComment = $false }
   }
   [IO.File]::WriteAllText($f, ($lines -join "`n") + "`n", $utf8)
 }
@@ -134,7 +154,7 @@ $xhtml = Join-Path $engine "browser\base\content\browser.xhtml"
 $x = Get-Content $xhtml -Raw
 $anchor = '<script src="chrome://browser/content/browser-main.js"></script>'
 if (-not $x.Contains($anchor)) { throw "Anchor not found in browser.xhtml" }
-$x = $x.Replace($anchor, $anchor + "`n  <link rel=`"stylesheet`" href=`"chrome://browser/content/comix/comix-ui.css`" />`n  <script src=`"chrome://browser/content/comix/comix-tabsleep.js`"></script>`n  <script src=`"chrome://browser/content/comix/comix-commandbar.js`"></script>`n  <script src=`"chrome://browser/content/comix/comix-workspaces.js`"></script>")
+$x = $x.Replace($anchor, $anchor + "`n  <link rel=`"stylesheet`" href=`"chrome://browser/content/comix/comix-ui.css`" />`n  <script src=`"chrome://browser/content/comix/comix-tabsleep.js`"></script>`n  <script src=`"chrome://browser/content/comix/comix-commandbar.js`"></script>`n  <script src=`"chrome://browser/content/comix/comix-workspaces.js`"></script>`n  <script src=`"chrome://browser/content/comix/comix-adblock-ui.js`"></script>")
 Write-Utf8 $xhtml $x
 
 # 4) Register about:comix (settings) and about:comix-welcome (first-run page)
