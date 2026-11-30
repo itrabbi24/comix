@@ -19,6 +19,15 @@ Developed by **[Rotexit](https://rotexit.com/)**
 
 ---
 
+<p align="center">
+  <img src="docs/screenshots/comix-rotexit.png" alt="Comix showing rotexit.com: tabs, address bar and buttons in one row, the page as a rounded card" width="900">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/comix-menu.png" alt="The Comix menu: tiles for Search, Workspaces, Focus, Read later, Screenshot, QR code, Bangla typing, Browser lock and developer tools" width="900">
+  <br><sub>One row for tabs and the address bar · the Comix menu with everything in one place</sub>
+</p>
+
 ## Why Comix?
 
 | | |
