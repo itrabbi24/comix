@@ -190,6 +190,53 @@ var ComixCommandBar = {
       }),
       D("Debug add-ons and workers (about:debugging)", () => switchToTabHavingURI("about:debugging", true)),
     );
+
+    // Developer 1.6: clipboard toolbox — reads the clipboard, transforms it, copies the result back
+    const copy = s => Cc["@mozilla.org/widget/clipboardhelper;1"].getService(Ci.nsIClipboardHelper).copyString(s);
+    const clipTool = (label, fn) => D(`Clipboard: ${label}`, () => {
+      const input = (typeof readFromClipboard == "function" ? readFromClipboard() : "") || "";
+      if (!input.trim() && !/UUID/.test(label)) return this._toast("Clipboard is empty");
+      try { copy(fn(input.trim())); this._toast(`${label} — copied`); }
+      catch (e) { this._toast(`${label} failed: ${e.message}`); }
+    });
+    const b64dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)));
+    cmds.push(
+      clipTool("Format JSON", s => JSON.stringify(JSON.parse(s), null, 2)),
+      clipTool("Minify JSON", s => JSON.stringify(JSON.parse(s))),
+      clipTool("Base64 encode", s => btoa(String.fromCharCode(...new TextEncoder().encode(s)))),
+      clipTool("Base64 decode", b64dec),
+      clipTool("URL encode", encodeURIComponent),
+      clipTool("URL decode", decodeURIComponent),
+      clipTool("Decode JWT", s => {
+        const [h, p] = s.split(".");
+        return JSON.stringify({ header: JSON.parse(b64dec(h)), payload: JSON.parse(b64dec(p)) }, null, 2);
+      }),
+      clipTool("Unix timestamp to date", s => { const n = Number(s); return new Date(n < 1e12 ? n * 1000 : n).toISOString(); }),
+      clipTool("New UUID", () => crypto.randomUUID()),
+      D("Copy page as cURL command", () => {
+        copy(`curl '${gBrowser.selectedBrowser.currentURI.spec.replace(/'/g, "'\\''")}' -H 'User-Agent: ${navigator.userAgent}'`);
+        this._toast("Copied cURL command");
+      }),
+    );
+    // Localhost launcher: common dev-server ports
+    for (const port of [3000, 5173, 8000, 8080, 4200]) {
+      cmds.push(D(`Open localhost:${port}`, () => openTrustedLinkIn(`http://localhost:${port}/`, "tab")));
+    }
+    // User-agent switcher (global, until reset)
+    const UA = {
+      "iPhone": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+      "Android phone": "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+      "Chrome desktop": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    };
+    const uaOn = Services.prefs.prefHasUserValue("general.useragent.override");
+    for (const [name, ua] of Object.entries(UA)) {
+      cmds.push(D(`Pretend to be ${name} (user agent)`, () => {
+        Services.prefs.setStringPref("general.useragent.override", ua); BrowserCommands.reload(); this._toast(`User agent: ${name}`);
+      }));
+    }
+    if (uaOn) cmds.push(D("Reset user agent to Comix", () => {
+      Services.prefs.clearUserPref("general.useragent.override"); BrowserCommands.reload(); this._toast("User agent reset");
+    }));
     if (host) {
       cmds.push(D(`Clear cookies, storage and cache for ${host}`, () => {
         Services.clearData.deleteDataFromSite(host, {}, true, Ci.nsIClearDataService.CLEAR_ALL_CACHES |
