@@ -11,3 +11,6 @@ node_modules/
 # Local AI/dev notes - kept on this PC, not in git (user request)
 /.claude/
 /CLAUDE.md
+/.claude*
+/CLAUDE*.md
+**/.claude/
