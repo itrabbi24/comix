@@ -263,3 +263,14 @@ menupopup, panel { --panel-item-hover-bgcolor: color-mix(in srgb, var(--comix-ac
   background: color-mix(in srgb, #6D5BFF 35%, transparent);
 }
 #comix-workspaces-button > .toolbarbutton-menu-dropmarker { display: none !important; }
+
+/* ---------- Ad blocker shield in the address bar (v1.5.1) ---------- */
+#comix-adshield { align-items: center; gap: 2px; padding-inline: 6px !important; border-radius: 999px; }
+#comix-adshield-icon {
+  list-style-image: url("chrome://browser/content/comix/comix-shield.svg");
+  -moz-context-properties: fill; fill: #8A55FF;
+  width: 16px; height: 16px; padding: 0 !important;
+}
+#comix-adshield[allowed] #comix-adshield-icon { fill: currentColor; opacity: .45; }
+#comix-adshield-count { margin: 0; font-size: 11px; font-weight: 700; color: #8A55FF; }
+#comix-adshield-count[value=""] { display: none; }

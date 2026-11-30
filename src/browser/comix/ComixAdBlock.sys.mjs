@@ -69,6 +69,11 @@ export const ComixAdBlock = {
   _allow: new Set(),
   _sheet: null,
   sessionBlocked: 0,
+  // v1.5.1: ads blocked per page, keyed by the top page's innerWindowId (a new
+  // page load gets a new id, so counts start again at 0). Read by the
+  // address-bar shield (comix-adblock-ui.js).
+  _perPage: new Map(),
+  pageCount(innerWindowId) { return this._perPage.get(innerWindowId) || 0; },
   _unsaved: 0,
   _saveTimer: null,
 
@@ -122,6 +127,13 @@ export const ComixAdBlock = {
   },
 
   /** Host of the page (top-level site) that made the request, if known. */
+  _topWindowId(loadInfo) {
+    try {
+      const bc = loadInfo.browsingContext || BrowsingContext.get(loadInfo.browsingContextID);
+      return bc?.top?.currentWindowGlobal?.innerWindowId || 0;
+    } catch { return 0; }
+  },
+
   _topHost(loadInfo) {
     try {
       const bc = loadInfo.browsingContext || BrowsingContext.get(loadInfo.browsingContextID);
@@ -152,6 +164,12 @@ export const ComixAdBlock = {
     channel.cancel(CANCEL_STATUS);
     this.sessionBlocked++;
     this._unsaved++;
+    const wid = this._topWindowId(loadInfo);
+    if (wid) {
+      this._perPage.set(wid, (this._perPage.get(wid) || 0) + 1);
+      if (this._perPage.size > 500) this._perPage.delete(this._perPage.keys().next().value);
+      Services.obs.notifyObservers(null, "comix-adblock-blocked", String(wid));
+    }
     if (!this._saveTimer) {
       this._saveTimer = Cc["@mozilla.org/timer;1"].createInstance(Ci.nsITimer);
       this._saveTimer.initWithCallback(() => this._flush(), 60000, Ci.nsITimer.TYPE_ONE_SHOT);
