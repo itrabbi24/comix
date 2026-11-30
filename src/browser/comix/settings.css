@@ -144,3 +144,16 @@ button.primary:hover { background: color-mix(in srgb, var(--accent) 88%, black);
 
 /* v1.7.4 spacing: a note above a row/control gets room to breathe */
 .note + .row, .note + select, .note + .backup-tiles { margin-top: 10px; }
+
+/* v1.7.5 Profiles card polish (user: quick-add chips looked off) */
+.profiles li.empty { font-size: 13.5px; line-height: 1.5; opacity: .75; padding: 2px 0; }
+.row.presets { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 6px; }
+.row.presets .note { margin: 0 4px 0 0; }
+.row.presets button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 14px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; line-height: 1; border: 1px dashed color-mix(in srgb, var(--accent, #6D5BFF) 45%, transparent);
+  background: color-mix(in srgb, var(--accent, #6D5BFF) 8%, transparent); color: var(--accent, #6D5BFF); box-shadow: none; }
+.row.presets button::before { content: "+"; font-weight: 700; }
+.row.presets button:hover { border-style: solid; background: color-mix(in srgb, var(--accent, #6D5BFF) 16%, transparent); }
+/* every "nothing here yet" line and every text field look the same */
+li.empty, .empty { font-size: 13.5px !important; opacity: .7; }
+.profile-add input { background: var(--card, #fff) !important; border-radius: 10px !important; padding: 8px 12px !important; }

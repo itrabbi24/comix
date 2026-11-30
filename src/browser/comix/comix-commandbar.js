@@ -135,6 +135,8 @@ var ComixCommandBar = {
     return ChromeUtils.importESModule("resource:///modules/profiles/SelectableProfileService.sys.mjs").SelectableProfileService;
   },
   open() {
+    // v1.7.5: never show the Comix menu and the Command Bar at the same time
+    try { document.getElementById("comix-menu-panel")?.hidePopup(); } catch {}
     // refresh the profile list in the background for the next keystrokes
     this._profiles().getAllProfiles().then(list => {
       const cur = this._profiles().currentProfile;
