@@ -1,0 +1,74 @@
+/* Comix look for built-in pages (Settings, Add-ons, Downloads, Passwords, ...).
+ * Registered once as a user sheet by comix-tabsleep.js. Only changes the shared
+ * design tokens, so it follows engine updates. Developed by Rotexit (rotexit.com) */
+@-moz-document url-prefix("about:preferences"), url-prefix("about:settings"), url-prefix("about:addons"),
+  url-prefix("about:downloads"), url-prefix("about:logins"), url-prefix("about:protections"),
+  url-prefix("about:processes"), url-prefix("about:privatebrowsing"), url-prefix("about:certerror"),
+  url-prefix("about:neterror"), url-prefix("about:sessionrestore"), url-prefix("about:profiles"),
+  url-prefix("about:support"), url-prefix("about:policies"), url-prefix("about:restartrequired"),
+  url-prefix("about:tabcrashed"), url-prefix("about:blocked"), url-prefix("about:httpsonlyerror") {
+  :root {
+    --color-accent-primary: #6D5BFF !important;
+    --color-accent-primary-hover: #5A47F0 !important;
+    --color-accent-primary-active: #4A37E0 !important;
+    --color-accent-primary-selected: #6D5BFF !important;
+    --background-color-canvas: #F6F4FF !important;
+    --background-color-box: #FFFFFF !important;
+    --border-color: #E2DDF7 !important;
+    --border-color-deemphasized: #ECE8FB !important;
+    --border-color-interactive: #CFC8EE !important;
+    --border-color-selected: #6D5BFF !important;
+    --border-radius-small: 8px !important;
+    --border-radius-medium: 12px !important;
+    --border-radius-large: 16px !important;
+    --button-background-color-primary: #6D5BFF !important;
+    --button-background-color-primary-hover: #5A47F0 !important;
+    --button-background-color-primary-active: #4A37E0 !important;
+    --link-color: #6D5BFF !important;
+    --link-color-hover: #5A47F0 !important;
+    --focus-outline-color: #6D5BFF !important;
+    --in-content-page-background: #F6F4FF !important;
+    --in-content-box-background: #FFFFFF !important;
+    --in-content-primary-button-background: #6D5BFF !important;
+    --in-content-primary-button-background-hover: #5A47F0 !important;
+    --in-content-primary-button-background-active: #4A37E0 !important;
+    --in-content-link-color: #6D5BFF !important;
+    --in-content-focus-outline-color: #6D5BFF !important;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-accent-primary: #8F82FF !important;
+      --color-accent-primary-hover: #A69BFF !important;
+      --color-accent-primary-active: #B8AFFF !important;
+      --color-accent-primary-selected: #8F82FF !important;
+      --background-color-canvas: #0E0B1A !important;
+      --background-color-box: #1A1530 !important;
+      --border-color: #2E2752 !important;
+      --border-color-deemphasized: #241E42 !important;
+      --border-color-interactive: #3D3570 !important;
+      --border-color-selected: #8F82FF !important;
+      --button-background-color-primary: #8F82FF !important;
+      --button-background-color-primary-hover: #A69BFF !important;
+      --button-background-color-primary-active: #B8AFFF !important;
+      --link-color: #A69BFF !important;
+      --link-color-hover: #C3BBFF !important;
+      --focus-outline-color: #8F82FF !important;
+      --in-content-page-background: #0E0B1A !important;
+      --in-content-box-background: #1A1530 !important;
+      --in-content-primary-button-background: #8F82FF !important;
+      --in-content-primary-button-background-hover: #A69BFF !important;
+      --in-content-primary-button-background-active: #B8AFFF !important;
+      --in-content-link-color: #A69BFF !important;
+      --in-content-focus-outline-color: #8F82FF !important;
+    }
+  }
+  /* soft Comix glow at the top of the page */
+  body {
+    background-image: radial-gradient(1200px 380px at 15% -120px, color-mix(in srgb, #6D5BFF 18%, transparent), transparent),
+                      radial-gradient(900px 300px at 95% -140px, color-mix(in srgb, #C447E0 14%, transparent), transparent) !important;
+    background-attachment: fixed !important;
+  }
+  /* Settings / Add-ons: hide Firefox Labs and Mozilla account entry points */
+  #category-experimental, #category-more-from-mozilla, #category-sync,
+  #sidebar-footer moz-support-link[support-page="preferences"] { display: none !important; }
+}

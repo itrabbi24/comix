@@ -72,3 +72,19 @@ pref("browser.tabs.hoverPreview.enabled", true);
 // Comix Ad Blocker (src/browser/comix/ComixAdBlock.sys.mjs)
 pref("comix.adblock.enabled", true);
 pref("comix.adblock.allowlist", "");
+
+// Comix look: own default theme (src/themes), no Firefox recommendations or Labs
+pref("extensions.activeThemeID", "comix-aurora@rotexit.com");
+pref("extensions.htmlaboutaddons.recommendations.enabled", false);
+pref("extensions.getAddons.showPane", false);
+pref("browser.preferences.experimental", false);
+pref("browser.preferences.moreFromMozilla", false);
+pref("browser.toolbars.bookmarks.visibility", "never");
+
+// Comix New Tab (src/browser/comix/newtab.*) for new tabs and the home page
+pref("comix.newtab.enabled", true);
+pref("browser.startup.homepage", "about:comix-newtab");
+// Mozilla account / Sync UI off (it is a Mozilla service and shows Firefox branding)
+pref("identity.fxaccounts.enabled", false);
+// No Firefox View
+pref("browser.firefox-view.feature-tour", "{\"screen\":\"\",\"complete\":true}");

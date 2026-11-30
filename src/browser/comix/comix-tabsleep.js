@@ -124,3 +124,26 @@ try {
 } catch (e) {
   console.error("Comix ad blocker failed to start:", e);
 }
+
+// Comix New Tab: new tabs open about:comix-newtab (turn off with comix.newtab.enabled = false).
+try {
+  const NEWTAB = "about:comix-newtab";
+  if (!gInitialPages.includes(NEWTAB)) gInitialPages.push(NEWTAB);
+  const { AboutNewTab } = ChromeUtils.importESModule("resource:///modules/AboutNewTab.sys.mjs");
+  if (Services.prefs.getBoolPref("comix.newtab.enabled", true)) {
+    if (AboutNewTab.newTabURL !== NEWTAB) AboutNewTab.newTabURL = NEWTAB;
+  } else if (AboutNewTab.newTabURL === NEWTAB) {
+    AboutNewTab.resetNewTabURL();
+  }
+} catch (e) {
+  console.error("Comix new tab setup failed:", e);
+}
+
+// Comix look for built-in pages (Settings, Add-ons, ...): one app-wide user sheet.
+try {
+  const sss = Cc["@mozilla.org/content/style-sheet-service;1"].getService(Ci.nsIStyleSheetService);
+  const sheet = Services.io.newURI("chrome://browser/content/comix/comix-content.css");
+  if (!sss.sheetRegistered(sheet, sss.USER_SHEET)) sss.loadAndRegisterSheet(sheet, sss.USER_SHEET);
+} catch (e) {
+  console.error("Comix page style failed:", e);
+}

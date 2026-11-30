@@ -98,3 +98,75 @@ toolbarbutton .toolbarbutton-icon,
 toolbarbutton .toolbarbutton-badge-stack {
   transition: background-color 120ms ease !important;
 }
+
+/* ===== Comix 1.2 "floating island" layout =====================================
+ * Gives Comix its own shape: the toolbar floats as a rounded card over the theme
+ * background, tabs are pills, and the accent follows the active Comix theme
+ * (theme color toolbar_field_border_focus). */
+:root {
+  --comix-accent: var(--toolbar-field-border-color-focus, #8F82FF);
+  --comix-island-radius: 16px;
+}
+
+/* Tabs: separate pills with breathing room, no Firefox-style connected tab */
+#tabbrowser-tabs { --tab-block-margin: 6px; }
+.tabbrowser-tab { padding-inline: 3px !important; }
+.tab-background {
+  border-radius: 999px !important;
+  outline: none !important;
+  margin-block: 6px !important;
+}
+.tabbrowser-tab:hover:not([selected]) .tab-background {
+  background-color: color-mix(in srgb, currentColor 9%, transparent) !important;
+}
+.tabbrowser-tab[selected] .tab-background {
+  background: color-mix(in srgb, var(--comix-accent) 22%, var(--tab-selected-bgcolor, transparent)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--comix-accent) 45%, transparent),
+              0 4px 14px color-mix(in srgb, var(--comix-accent) 25%, transparent) !important;
+}
+/* the gradient line from 1.0 becomes a small glowing dot under the pill */
+.tabbrowser-tab[selected] .tab-background::after {
+  left: calc(50% - 9px) !important; right: auto !important; width: 18px; bottom: -4px !important;
+}
+.tab-content { padding-inline: 12px !important; }
+/* close button only on hover / selected, round */
+.tabbrowser-tab:not([selected], :hover) .tab-close-button { visibility: collapse; }
+.tab-close-button { border-radius: 50% !important; }
+#tabs-newtab-button .toolbarbutton-icon,
+#new-tab-button .toolbarbutton-icon { border-radius: 50% !important; }
+
+/* Toolbar: a floating rounded island over the theme background */
+#nav-bar {
+  margin: 0 8px 8px !important;
+  border-radius: var(--comix-island-radius) !important;
+  border: 1px solid color-mix(in srgb, currentColor 10%, transparent) !important;
+  box-shadow: 0 6px 22px rgba(10, 6, 30, 0.18) !important;
+  background-clip: padding-box !important;
+}
+#PersonalToolbar { margin: -4px 12px 6px !important; }
+#navigator-toolbox { border-bottom: 0 !important; }
+#browser {
+  /* small frame around the page so it sits inside the theme like a card */
+  background: transparent;
+}
+
+/* Address bar: centered capsule */
+#urlbar-container { max-width: 900px !important; margin-inline: auto !important; }
+#urlbar-background { border-radius: 999px !important; }
+#urlbar[breakout-extend] > #urlbar-background { border-radius: 18px !important; }
+#identity-box > box, #identity-icon-box, #tracking-protection-icon-container { border-radius: 999px !important; }
+
+/* Toolbar buttons: round */
+toolbarbutton:not(#urlbar *) > .toolbarbutton-icon,
+toolbarbutton:not(#urlbar *) > .toolbarbutton-badge-stack {
+  border-radius: 50% !important;
+}
+
+/* Hide Firefox-only entry points */
+#firefox-view-button,
+#fxa-toolbar-menu-button,
+#import-button,
+#personal-toolbar-empty-description { display: none !important; }
+
+/* Menus and panels pick up the theme accent */
+menupopup, panel { --panel-item-hover-bgcolor: color-mix(in srgb, var(--comix-accent) 16%, transparent) !important; }

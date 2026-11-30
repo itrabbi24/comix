@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!-- Comix New Tab (about:comix-newtab). Developed by Rotexit (rotexit.com) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src chrome: resource:; style-src chrome: 'unsafe-inline'; img-src chrome: resource: page-icon: data: https:">
+<meta name="color-scheme" content="light dark">
+<title>New Tab</title>
+<link rel="icon" href="chrome://branding/content/icon32.png">
+<link rel="stylesheet" href="chrome://browser/content/comix/newtab.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true"><span class="glow g1"></span><span class="glow g2"></span><span class="glow g3"></span></div>
+
+<main>
+  <section class="hello">
+    <div class="clock" id="clock">--:--</div>
+    <div class="greeting"><span id="greeting">Hello</span> · <span id="date"></span></div>
+  </section>
+
+  <form class="search" id="search" role="search">
+    <img class="brand" src="chrome://branding/content/about-logo.svg" alt="">
+    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search or type a web address" aria-label="Search or type a web address">
+    <span class="engine" id="engine"></span>
+  </form>
+
+  <section class="dial" aria-label="Shortcuts">
+    <div class="tiles" id="tiles"></div>
+    <div class="dial-tools">
+      <button type="button" id="edit" class="ghost">Edit shortcuts</button>
+    </div>
+    <form id="add" class="add" hidden>
+      <input id="add-name" type="text" placeholder="Name" aria-label="Shortcut name">
+      <input id="add-url" type="text" placeholder="example.com" aria-label="Shortcut address">
+      <button type="submit">Add</button>
+    </form>
+  </section>
+
+  <section class="pulse" aria-label="Comix at a glance">
+    <a class="chip" href="about:comix"><b id="s-ads">0</b><span>ads blocked</span></a>
+    <a class="chip" href="about:comix"><b id="s-ram">–</b><span>memory in use</span></a>
+    <a class="chip" href="about:comix"><b id="s-sleep">0</b><span>tabs sleeping</span></a>
+  </section>
+</main>
+
+<footer>
+  <a href="about:comix">Comix Settings</a>
+  <span class="dot">·</span>
+  <span class="by">Developed by <a href="https://rotexit.com/">Rotexit</a></span>
+</footer>
+<script src="chrome://browser/content/comix/newtab.js"></script>
+</body>
+</html>

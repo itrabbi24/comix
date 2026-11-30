@@ -1,0 +1,73 @@
+{
+  "manifest_version": 2,
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "comix-daylight@rotexit.com"
+    }
+  },
+  "name": "Comix Daylight",
+  "description": "Soft lavender and white, light and calm.",
+  "author": "Rotexit",
+  "version": "1.0.0",
+  "icons": {
+    "32": "icon.svg"
+  },
+  "theme": {
+    "images": {
+      "additional_backgrounds": [
+        {
+          "linear-gradient": "to right, #E9E4FF 0%, #F6E8FB 60%, #FFEFE3 100%"
+        }
+      ]
+    },
+    "properties": {
+      "additional_backgrounds_alignment": [
+        "left top"
+      ],
+      "additional_backgrounds_tiling": [
+        "no-repeat"
+      ],
+      "additional_backgrounds_size": [
+        "100% 100%"
+      ],
+      "color_scheme": "light",
+      "content_color_scheme": "system"
+    },
+    "colors": {
+      "frame": "#ECE8FB",
+      "frame_inactive": "#F2EFFC",
+      "tab_background_text": "#2A2142",
+      "toolbar": "#FFFFFF",
+      "toolbar_text": "#1B1230",
+      "toolbar_field": "#F1EEFB",
+      "toolbar_field_text": "#1B1230",
+      "toolbar_field_focus": "#FFFFFF",
+      "toolbar_field_text_focus": "#1B1230",
+      "toolbar_field_border": "transparent",
+      "toolbar_field_border_focus": "#6D5BFF",
+      "toolbar_field_highlight": "#6D5BFF40",
+      "tab_selected": "#FFFFFF",
+      "tab_text": "#1B1230",
+      "tab_line": "#6D5BFF",
+      "tab_loading": "#6D5BFF",
+      "icons": "#3B3060",
+      "icons_attention": "#C447E0",
+      "popup": "#FFFFFF",
+      "popup_text": "#1B1230",
+      "popup_border": "#DCD6F5",
+      "popup_highlight": "#6D5BFF",
+      "popup_highlight_text": "#FFFFFF",
+      "sidebar": "#F7F5FF",
+      "sidebar_text": "#1B1230",
+      "sidebar_border": "#E2DDF7",
+      "ntp_background": "#F6F4FF",
+      "ntp_text": "#1B1230",
+      "toolbar_top_separator": "transparent",
+      "toolbar_bottom_separator": "transparent",
+      "toolbar_vertical_separator": "#DCD6F5",
+      "button_background_hover": "#1B123012",
+      "button_background_active": "#1B123020",
+      "bookmark_text": "#2A2142"
+    }
+  }
+}

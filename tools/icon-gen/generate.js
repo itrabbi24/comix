@@ -28,5 +28,8 @@ function render(size) {
   const ico = await pngToIco(icoSizes);
   for (const n of ['firefox.ico', 'document.ico', 'pbmode.ico', 'newwindow.ico', 'newtab.ico', 'firefox64.ico', 'document_pdf.ico', 'comix.ico'])
     fs.writeFileSync(path.join(out, n), ico);
+  // Mascot PNG (replaces Firefox fox PNG illustrations)
+  const mascot = fs.readFileSync(path.join(root, 'branding', 'logo', 'comix-mascot.svg'));
+  fs.writeFileSync(path.join(out, 'comix-mascot.png'), new Resvg(mascot, { fitTo: { mode: 'width', value: 480 } }).render().asPng());
   console.log('Generated icons in', out);
 })();

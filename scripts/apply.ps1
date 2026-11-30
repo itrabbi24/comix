@@ -12,7 +12,8 @@ function Write-Utf8($path, $text) { [IO.File]::WriteAllText($path, $text, $utf8)
 # 0) Restore Firefox files we patch, so re-running never double-patches.
 $patched = @("browser/base/jar.mn", "browser/base/content/browser.xhtml",
   "browser/components/about/AboutRedirector.cpp", "browser/components/about/components.conf",
-  "browser/moz.configure", "browser/app/module.ver", "browser/app/pbproxy/module.ver")
+  "browser/moz.configure", "browser/app/module.ver", "browser/app/pbproxy/module.ver",
+  "browser/themes/addons/jar.mn", "browser/themes/BuiltInThemeConfig.sys.mjs")
 git -C $engine checkout -- $patched
 
 # 0b) Vendor = Rotexit in comix.exe file properties and application.ini.
@@ -57,6 +58,61 @@ Write-Utf8 "$brand\branding.nsi" $nsi
 # Version pref so Comix's own version is visible in about:config / welcome page
 Add-Content -Path "$brand\pref\firefox-branding.js" -Value "pref(`"comix.version`", `"$version`");" -Encoding ascii
 
+# 1b) No foxes: every Firefox fox/"Kit" mascot picture becomes Comi (the Comix mascot),
+#     small fox/Firefox icons become the Comix logo. Restored from git first (idempotent).
+$foxFiles = git -C $engine ls-files | Where-Object {
+  $_ -match '(kit-|fox|firefox-mascot|firefox-motion)[^/]*\.(svg|png)$' -and
+  $_ -notmatch 'test|stories|/docs/|third_party|devtools|flatpak|branding/(aurora|nightly|official|unofficial)/'
+}
+git -C $engine checkout -- $foxFiles
+$smallIcons = 'firefox-view\.svg$|window-firefox\.svg$|sidebar/firefox\.svg$|sidebar/foxy\.svg$|avatar-fox|smiling-fox-icon|newtab/data/content/assets/firefox\.svg$|share-firefox|firefox-enterprise'
+foreach ($f in $foxFiles) {
+  $dst = Join-Path $engine $f
+  if ($f -like "*.png") { Copy-Item -Force "$gen\comix-mascot.png" $dst }
+  elseif ($f -match $smallIcons) { Copy-Item -Force "$root\branding\logo\comix-logo.svg" $dst }
+  else { Copy-Item -Force "$root\branding\logo\comix-mascot.svg" $dst }
+}
+
+# 1b2) No "Firefox" in visible text: English UI strings (.ftl/.properties/.dtd) say Comix.
+#      Case-sensitive whole word, so ids like "-firefox-home" or "shareFirefoxLink" stay intact.
+#      Comment lines are left alone. Files are restored from git first (idempotent).
+$l10nDirs = "browser/locales/en-US", "toolkit/locales/en-US", "dom/locales/en-US",
+  "security/manager/locales/en-US", "devtools/client/locales/en-US"
+# (Comix's own brand.ftl is not swept: it must keep "Built on Mozilla Firefox source code".)
+git -C $engine checkout -- $l10nDirs
+$l10nFiles = foreach ($d in $l10nDirs) {
+  Get-ChildItem (Join-Path $engine $d) -Recurse -File -Include *.ftl, *.properties, *.dtd -ErrorAction SilentlyContinue |
+    Select-String -Pattern '\b(Firefox|Mozilla)\b' -CaseSensitive -List | ForEach-Object { $_.Path }
+}
+foreach ($f in $l10nFiles) {
+  $lines = [IO.File]::ReadAllLines($f)
+  for ($i = 0; $i -lt $lines.Count; $i++) {
+    if ($lines[$i] -match '^\s*#') { continue }
+    $lines[$i] = $lines[$i] -creplace '\bMozilla Firefox\b', 'Comix' -creplace '\bFirefox\b', 'Comix' `
+      -creplace '\bMozilla(?! Public License)\b', 'Rotexit'
+  }
+  [IO.File]::WriteAllText($f, ($lines -join "`n") + "`n", $utf8)
+}
+
+# 1c) Comix built-in themes (src/themes/*) -> resource://builtin-themes/comix-<name>/
+$themeJar = Join-Path $engine "browser\themes\addons\jar.mn"
+$themeCfg = Join-Path $engine "browser\themes\BuiltInThemeConfig.sys.mjs"
+$jarText = Get-Content $themeJar -Raw
+$cfgText = Get-Content $themeCfg -Raw
+foreach ($t in Get-ChildItem (Join-Path $root "src\themes") -Directory) {
+  $name = "comix-" + $t.Name
+  $dst = Join-Path $engine "browser\themes\addons\$name"
+  if (Test-Path $dst) { Remove-Item -Recurse -Force $dst }
+  Copy-Item -Recurse $t.FullName $dst
+  $man = Get-Content (Join-Path $t.FullName "manifest.json") -Raw | ConvertFrom-Json
+  $jarText = $jarText.TrimEnd() + "`n`n  content/builtin-themes/$name                 ($name/*.svg)`n  content/builtin-themes/$name/manifest.json   ($name/manifest.json)`n"
+  $entry = "  [`n    `"$($man.browser_specific_settings.gecko.id)`",`n    {`n      version: `"$($man.version)`",`n      path: `"resource://builtin-themes/$name/`",`n    },`n  ],`n"
+  $cfgText = $cfgText.Replace("export const BuiltInThemeConfig = new Map([`n", "export const BuiltInThemeConfig = new Map([`n" + $entry)
+}
+if ($cfgText -notmatch "comix-aurora@rotexit.com") { throw "Could not add Comix themes to BuiltInThemeConfig" }
+Write-Utf8 $themeJar $jarText
+Write-Utf8 $themeCfg $cfgText
+
 # 2) Comix UI files -> chrome://browser/content/comix/
 $ui = Join-Path $engine "browser\base\content\comix"
 if (Test-Path $ui) { Remove-Item -Recurse -Force $ui }
@@ -90,13 +146,15 @@ $entry = @'
      nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},
     {"comix-welcome", "chrome://browser/content/comix/welcome.html",
      nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},
+    {"comix-newtab", "chrome://browser/content/comix/newtab.html",
+     nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},
 
 '@
 Write-Utf8 $cpp ($c.Replace($anchor, $entry.Replace("`r`n", "`n") + $anchor))
 $conf = Join-Path $engine "browser\components\about\components.conf"
 $c = Get-Content $conf -Raw
 if ($c -notmatch "    'policies',") { throw "Anchor not found in components.conf" }
-Write-Utf8 $conf ($c.Replace("    'policies',", "    'comix',`n    'comix-welcome',`n    'policies',"))
+Write-Utf8 $conf ($c.Replace("    'policies',", "    'comix',`n    'comix-welcome',`n    'comix-newtab',`n    'policies',"))
 
 # 5) Build config
 Copy-Item -Force (Join-Path $root "mozconfig") (Join-Path $engine "mozconfig")
