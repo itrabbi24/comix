@@ -1,67 +1,125 @@
 <!DOCTYPE html>
-<!-- about:comix-api — API tester (roadmap 32). Developed by rotexit (rotexit.com) -->
+<!-- about:comix-api — Comix API Studio (v1.7.4, Postman-style). Developed by rotexit (rotexit.com)
+     The first simple version is kept as api-v1.html/js/css. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src chrome: resource:; style-src chrome: 'unsafe-inline'; img-src chrome: resource: data:; connect-src *">
 <meta name="color-scheme" content="light dark">
-<title>API tester</title>
+<title>API Studio</title>
 <link rel="icon" href="chrome://branding/content/icon32.png">
 <link rel="stylesheet" href="chrome://browser/content/comix/api.css">
 <link rel="stylesheet" href="chrome://browser/content/comix/comix-forms.css">
 </head>
 <body>
 <aside class="side">
-  <h2>History</h2>
-  <ul id="history"></ul>
-  <button id="clear-history" class="link">Clear history</button>
+  <div class="brand"><img src="chrome://branding/content/about-logo.svg" alt=""><div><b>API Studio</b><small>Comix</small></div></div>
+  <div class="env">
+    <label for="env">Environment</label>
+    <div class="env-row">
+      <select id="env"></select>
+      <button id="env-edit" class="icon" title="Edit variables" aria-label="Edit variables">{ }</button>
+    </div>
+  </div>
+  <div class="stabs" role="tablist">
+    <button data-side="coll" class="on">Collections</button>
+    <button data-side="hist">History</button>
+  </div>
+  <div id="side-coll" class="slist">
+    <button id="coll-new" class="ghost-btn">+ New collection</button>
+    <div id="colls"></div>
+  </div>
+  <div id="side-hist" class="slist" hidden>
+    <div id="history"></div>
+    <button id="clear-history" class="ghost-btn">Clear history</button>
+  </div>
 </aside>
+
 <main>
-  <form id="req" class="line">
+  <div class="reqname">
+    <input id="name" data-bare placeholder="Untitled request" spellcheck="false" aria-label="Request name">
+    <span id="saved-in" class="muted"></span>
+  </div>
+  <form id="req" class="bar">
     <select id="method" aria-label="Method">
       <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option><option>HEAD</option><option>OPTIONS</option>
     </select>
-    <input id="url" type="text" placeholder="https://api.example.com/users or http://localhost:3000/api" spellcheck="false" aria-label="URL">
-    <button id="send" class="primary">Send</button>
+    <input id="url" data-bare type="text" placeholder="{{baseUrl}}/users — or paste a cURL command" spellcheck="false" aria-label="URL" autocomplete="off">
+    <button id="send" class="primary" type="submit">Send <kbd>Ctrl</kbd><kbd>↵</kbd></button>
+    <button id="save" type="button" title="Save to a collection (Ctrl+S)">Save</button>
   </form>
-  <div class="tabs" role="tablist">
-    <button data-tab="headers" class="on">Headers</button>
-    <button data-tab="body">Body</button>
-    <button data-tab="auth">Auth</button>
-  </div>
-  <section id="tab-headers" class="pane">
-    <textarea id="headers" spellcheck="false" placeholder="One per line, for example&#10;Accept: application/json&#10;X-Api-Key: …"></textarea>
-  </section>
+
+  <nav class="tabs" role="tablist">
+    <button data-tab="params" class="on">Params <i id="n-params"></i></button>
+    <button data-tab="headers">Headers <i id="n-headers"></i></button>
+    <button data-tab="body">Body <i id="n-body"></i></button>
+    <button data-tab="auth">Auth <i id="n-auth"></i></button>
+  </nav>
+  <section id="tab-params" class="pane"><div class="kv" id="kv-params"></div></section>
+  <section id="tab-headers" class="pane" hidden><div class="kv" id="kv-headers"></div></section>
   <section id="tab-body" class="pane" hidden>
-    <div class="line small">
-      <label><input type="radio" name="btype" value="json" checked> JSON</label>
-      <label><input type="radio" name="btype" value="form"> Form (key=value per line)</label>
-      <label><input type="radio" name="btype" value="text"> Text</label>
-      <button id="fmt" type="button" class="link">Format JSON</button>
+    <div class="seg" id="btype">
+      <button data-b="none" class="on">None</button><button data-b="json">JSON</button><button data-b="form">Form</button><button data-b="text">Text</button>
+      <span class="grow"></span>
+      <button id="fmt" type="button" class="linkish">Beautify</button>
     </div>
-    <textarea id="body" spellcheck="false" placeholder='{ "name": "Comix" }'></textarea>
+    <textarea id="body" class="code-area" spellcheck="false" placeholder='{ "name": "Comix" }' hidden></textarea>
+    <div class="kv" id="kv-form" hidden></div>
+    <p id="body-none" class="muted">This request has no body.</p>
   </section>
   <section id="tab-auth" class="pane" hidden>
-    <div class="line small">
-      <select id="authtype"><option value="none">No auth</option><option value="bearer">Bearer token</option><option value="basic">Basic (user / password)</option></select>
+    <div class="auth-grid">
+      <label>Type <select id="authtype"><option value="none">No auth</option><option value="bearer">Bearer token</option><option value="basic">Basic (user and password)</option><option value="apikey">API key header</option></select></label>
+      <label id="a1l">Token <input id="auth1" type="text" spellcheck="false" placeholder="{{token}}"></label>
+      <label id="a2l">Password <input id="auth2" type="password"></label>
     </div>
-    <input id="auth1" type="text" placeholder="Token or user name" spellcheck="false">
-    <input id="auth2" type="password" placeholder="Password (Basic only)">
+    <p class="muted small">Tip: put secrets in an environment variable, e.g. <code>{{token}}</code>. Auth values are never saved in history.</p>
   </section>
 
-  <div class="status" id="status" hidden>
-    <span id="code" class="code"></span><span id="time"></span><span id="size"></span>
-    <button id="copy" class="link">Copy response</button>
-    <button id="curl" class="link">Copy as cURL</button>
-  </div>
-  <div class="tabs" id="rtabs" hidden>
-    <button data-rtab="pretty" class="on">Response</button>
-    <button data-rtab="rheaders">Headers</button>
-  </div>
-  <pre id="out" class="out"></pre>
-  <pre id="rheaders" class="out" hidden></pre>
+  <section class="resp" id="resp">
+    <div class="resp-empty" id="resp-empty">
+      <img src="chrome://browser/content/comix/comix-empty.svg" alt="">
+      <p>Send a request to see the response here.</p>
+      <small>Requests go straight from Comix — no CORS limits, like a desktop API client.</small>
+    </div>
+    <div id="resp-full" hidden>
+      <div class="resp-head">
+        <span id="code" class="pill"></span>
+        <span class="metric"><b id="time"></b> time</span>
+        <span class="metric"><b id="size"></b> size</span>
+        <span class="grow"></span>
+        <button id="copy" class="small-btn">Copy</button>
+        <button id="curl" class="small-btn">Copy as cURL</button>
+      </div>
+      <div class="meaning" id="meaning"></div>
+      <nav class="tabs" role="tablist">
+        <button data-rtab="pretty" class="on">Body</button>
+        <button data-rtab="raw">Raw</button>
+        <button data-rtab="rheaders">Headers <i id="n-rh"></i></button>
+      </nav>
+      <pre id="out" class="out"></pre>
+      <pre id="raw" class="out" hidden></pre>
+      <table id="rheaders" class="htable" hidden></table>
+    </div>
+  </section>
 </main>
+
+<dialog id="dlg-env" class="dlg">
+  <h3>Environments</h3>
+  <p class="muted small">Use a variable anywhere as <code>{{name}}</code> — in the address, headers, body or auth.</p>
+  <div class="env-row"><select id="env2"></select><button id="env-add" type="button">New</button><button id="env-del" type="button">Delete</button></div>
+  <div class="kv" id="kv-env"></div>
+  <div class="dlg-actions"><button id="env-close" class="primary" type="button">Done</button></div>
+</dialog>
+<dialog id="dlg-save" class="dlg">
+  <h3>Save request</h3>
+  <label>Name <input id="save-name" type="text"></label>
+  <label>Collection <select id="save-coll"></select></label>
+  <div class="dlg-actions"><button id="save-cancel" type="button">Cancel</button><button id="save-ok" class="primary" type="button">Save</button></div>
+</dialog>
+
 <script src="chrome://browser/content/comix/comix-i18n.js"></script>
+<script src="chrome://browser/content/comix/api-status.js"></script>
 <script src="chrome://browser/content/comix/api.js"></script>
 </body>
 </html>

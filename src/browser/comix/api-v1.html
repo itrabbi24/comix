@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!-- about:comix-api — API tester (roadmap 32). Developed by rotexit (rotexit.com) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src chrome: resource:; style-src chrome: 'unsafe-inline'; img-src chrome: resource: data:; connect-src *">
+<meta name="color-scheme" content="light dark">
+<title>API tester</title>
+<link rel="icon" href="chrome://branding/content/icon32.png">
+<link rel="stylesheet" href="chrome://browser/content/comix/api-v1.css">
+<link rel="stylesheet" href="chrome://browser/content/comix/comix-forms.css">
+</head>
+<body>
+<aside class="side">
+  <h2>History</h2>
+  <ul id="history"></ul>
+  <button id="clear-history" class="link">Clear history</button>
+</aside>
+<main>
+  <form id="req" class="line">
+    <select id="method" aria-label="Method">
+      <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option><option>HEAD</option><option>OPTIONS</option>
+    </select>
+    <input id="url" type="text" placeholder="https://api.example.com/users or http://localhost:3000/api" spellcheck="false" aria-label="URL">
+    <button id="send" class="primary">Send</button>
+  </form>
+  <div class="tabs" role="tablist">
+    <button data-tab="headers" class="on">Headers</button>
+    <button data-tab="body">Body</button>
+    <button data-tab="auth">Auth</button>
+  </div>
+  <section id="tab-headers" class="pane">
+    <textarea id="headers" spellcheck="false" placeholder="One per line, for example&#10;Accept: application/json&#10;X-Api-Key: …"></textarea>
+  </section>
+  <section id="tab-body" class="pane" hidden>
+    <div class="line small">
+      <label><input type="radio" name="btype" value="json" checked> JSON</label>
+      <label><input type="radio" name="btype" value="form"> Form (key=value per line)</label>
+      <label><input type="radio" name="btype" value="text"> Text</label>
+      <button id="fmt" type="button" class="link">Format JSON</button>
+    </div>
+    <textarea id="body" spellcheck="false" placeholder='{ "name": "Comix" }'></textarea>
+  </section>
+  <section id="tab-auth" class="pane" hidden>
+    <div class="line small">
+      <select id="authtype"><option value="none">No auth</option><option value="bearer">Bearer token</option><option value="basic">Basic (user / password)</option></select>
+    </div>
+    <input id="auth1" type="text" placeholder="Token or user name" spellcheck="false">
+    <input id="auth2" type="password" placeholder="Password (Basic only)">
+  </section>
+
+  <div class="status" id="status" hidden>
+    <span id="code" class="code"></span><span id="time"></span><span id="size"></span>
+    <button id="copy" class="link">Copy response</button>
+    <button id="curl" class="link">Copy as cURL</button>
+  </div>
+  <div class="tabs" id="rtabs" hidden>
+    <button data-rtab="pretty" class="on">Response</button>
+    <button data-rtab="rheaders">Headers</button>
+  </div>
+  <pre id="out" class="out"></pre>
+  <pre id="rheaders" class="out" hidden></pre>
+</main>
+<script src="chrome://browser/content/comix/comix-i18n.js"></script>
+<script src="chrome://browser/content/comix/api-v1.js"></script>
+</body>
+</html>

@@ -347,7 +347,7 @@ var ComixCommandBar = {
           openTrustedLinkIn("about:comix-devices" + (/^(https?|file)$/.test(u?.scheme) ? "?url=" + encodeURIComponent(u.spec) : ""), "tab");
         }),
         D("Markdown preview (open a .md file)", () => openTrustedLinkIn("about:comix-md", "tab")),
-        D("API tester (send GET/POST requests)", () => openTrustedLinkIn("about:comix-api", "tab")),
+        D("API Studio (send requests, collections)", () => openTrustedLinkIn("about:comix-api", "tab")),
         D("Page report: tech stack, SEO and accessibility", () => ComixDevUI.inspect()),
         D("Dev tools page (JSON, regex, JS playground, fake data, diff)", () => openTrustedLinkIn("about:comix-tools", "tab")),
         D("Localhost dashboard (running dev servers)", () => openTrustedLinkIn("about:comix-tools#localhost", "tab")),
