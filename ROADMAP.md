@@ -43,7 +43,9 @@ Rule: every feature can be turned on or off in `about:comix`, and must not raise
 - ⏳ 12 Updates (check is built; needs `rotexit.com/comix/update.json` and a signed installer).
 
 ## v1.6+ — Next features (planned 2026-11-30)
-Priority order: 19 → 28 → 20 → 25 → 21, then the rest.
+Priority order: 41 → 19 → 27 → 32 → 28 → 20 → 25 → 21, then the rest.
+
+41. **Chrome-style profiles** — avatar button in the toolbar (name/initial + colour) listing all profiles, one click opens one in its own window; profile picker at startup (optional); per-profile name, colour, avatar and Comix theme; "Add profile" and Guest mode. Built on Gecko SelectableProfileService (`browser.profiles.enabled` is already on). Note: each open profile is its own process set (~300–400 MB), unlike Chrome — Light Profiles (27) are the low-RAM option.
 
 ### Everyday
 19. **Cookie banner auto-reject** — "Accept cookies" popups are declined automatically (Gecko cookie-banner service, reject mode).
