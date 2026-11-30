@@ -116,11 +116,18 @@ var ComixDevUI = {
       p.append(it);
     }
     m.append(p);
-    menu.append(sep, m);
+    // v1.6 fix: appending at the end left two separators next to each other
+    // (Firefox's own trailing separator + ours). Now it sits right after Inspect,
+    // with the other developer items, and needs no separator of its own.
+    // menu.append(sep, m);
+    const inspect = document.getElementById("context-inspect");
+    if (inspect) inspect.after(m); else menu.append(sep, m);
     menu.addEventListener("popupshowing", e => {
       if (e.target !== menu) return;
       const web = /^(https?|file)$/.test(gBrowser.selectedBrowser.currentURI?.scheme) && Services.prefs.getBoolPref("comix.dev.copyElement", true);
-      sep.hidden = m.hidden = !web;
+      // sep.hidden = m.hidden = !web;
+      m.hidden = !web || (inspect ? inspect.hidden : false);
+      sep.hidden = !!inspect || !web;
     });
   },
   async copyElement(mode) {
