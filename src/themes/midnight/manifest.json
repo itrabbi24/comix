@@ -1,0 +1,73 @@
+{
+  "manifest_version": 2,
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "comix-midnight@rotexit.com"
+    }
+  },
+  "name": "Comix Midnight",
+  "description": "Pure black with violet accents. Easy on the eyes and on OLED batteries.",
+  "author": "Rotexit",
+  "version": "1.0.0",
+  "icons": {
+    "32": "icon.svg"
+  },
+  "theme": {
+    "images": {
+      "additional_backgrounds": [
+        {
+          "linear-gradient": "to right, #000000 0%, #07040F 100%"
+        }
+      ]
+    },
+    "properties": {
+      "additional_backgrounds_alignment": [
+        "left top"
+      ],
+      "additional_backgrounds_tiling": [
+        "no-repeat"
+      ],
+      "additional_backgrounds_size": [
+        "100% 100%"
+      ],
+      "color_scheme": "dark",
+      "content_color_scheme": "system"
+    },
+    "colors": {
+      "frame": "#000000",
+      "frame_inactive": "#050308",
+      "tab_background_text": "#ECE8FF",
+      "toolbar": "#0B0814",
+      "toolbar_text": "#ECE8FF",
+      "toolbar_field": "#0B0814",
+      "toolbar_field_text": "#ECE8FF",
+      "toolbar_field_focus": "#000000",
+      "toolbar_field_text_focus": "#ECE8FF",
+      "toolbar_field_border": "transparent",
+      "toolbar_field_border_focus": "#8F82FF",
+      "toolbar_field_highlight": "#8F82FF66",
+      "tab_selected": "#17112B",
+      "tab_text": "#ECE8FF",
+      "tab_line": "#C447E0",
+      "tab_loading": "#C447E0",
+      "icons": "#ECE8FF",
+      "icons_attention": "#C447E0",
+      "popup": "#0B0814",
+      "popup_text": "#ECE8FF",
+      "popup_border": "#221A3D",
+      "popup_highlight": "#8F82FF",
+      "popup_highlight_text": "#0B0B12",
+      "sidebar": "#0B0814",
+      "sidebar_text": "#ECE8FF",
+      "sidebar_border": "#221A3D",
+      "ntp_background": "#000000",
+      "ntp_text": "#ECE8FF",
+      "toolbar_top_separator": "transparent",
+      "toolbar_bottom_separator": "transparent",
+      "toolbar_vertical_separator": "#221A3D",
+      "button_background_hover": "#FFFFFF14",
+      "button_background_active": "#FFFFFF24",
+      "bookmark_text": "#ECE8FF"
+    }
+  }
+}

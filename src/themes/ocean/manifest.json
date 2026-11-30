@@ -1,0 +1,73 @@
+{
+  "manifest_version": 2,
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "comix-ocean@rotexit.com"
+    }
+  },
+  "name": "Comix Ocean",
+  "description": "Deep sea blue with a calm teal glow.",
+  "author": "Rotexit",
+  "version": "1.0.0",
+  "icons": {
+    "32": "icon.svg"
+  },
+  "theme": {
+    "images": {
+      "additional_backgrounds": [
+        {
+          "linear-gradient": "to right, #0B2447 0%, #0E3B57 55%, #0F4C5C 100%"
+        }
+      ]
+    },
+    "properties": {
+      "additional_backgrounds_alignment": [
+        "left top"
+      ],
+      "additional_backgrounds_tiling": [
+        "no-repeat"
+      ],
+      "additional_backgrounds_size": [
+        "100% 100%"
+      ],
+      "color_scheme": "dark",
+      "content_color_scheme": "system"
+    },
+    "colors": {
+      "frame": "#0A1A33",
+      "frame_inactive": "#0D1F3A",
+      "tab_background_text": "#E6F4FF",
+      "toolbar": "#11294A",
+      "toolbar_text": "#E6F4FF",
+      "toolbar_field": "#0A1A33",
+      "toolbar_field_text": "#E6F4FF",
+      "toolbar_field_focus": "#06111F",
+      "toolbar_field_text_focus": "#E6F4FF",
+      "toolbar_field_border": "transparent",
+      "toolbar_field_border_focus": "#4FD1C5",
+      "toolbar_field_highlight": "#4FD1C566",
+      "tab_selected": "#16365E",
+      "tab_text": "#E6F4FF",
+      "tab_line": "#38BDF8",
+      "tab_loading": "#38BDF8",
+      "icons": "#E6F4FF",
+      "icons_attention": "#38BDF8",
+      "popup": "#11294A",
+      "popup_text": "#E6F4FF",
+      "popup_border": "#1E4470",
+      "popup_highlight": "#4FD1C5",
+      "popup_highlight_text": "#0B0B12",
+      "sidebar": "#11294A",
+      "sidebar_text": "#E6F4FF",
+      "sidebar_border": "#1E4470",
+      "ntp_background": "#071426",
+      "ntp_text": "#E6F4FF",
+      "toolbar_top_separator": "transparent",
+      "toolbar_bottom_separator": "transparent",
+      "toolbar_vertical_separator": "#1E4470",
+      "button_background_hover": "#FFFFFF14",
+      "button_background_active": "#FFFFFF24",
+      "bookmark_text": "#E6F4FF"
+    }
+  }
+}

@@ -147,3 +147,17 @@ try {
 } catch (e) {
   console.error("Comix page style failed:", e);
 }
+
+// Comix Downloads: "Show all downloads", Ctrl+Shift+Y and Library > Downloads open
+// about:comix-downloads (turn off with comix.downloads.enabled = false).
+try {
+  if (Services.prefs.getBoolPref("comix.downloads.enabled", true) && window.BrowserCommands) {
+    const firefoxDownloadsUI = BrowserCommands.downloadsUI.bind(BrowserCommands);
+    BrowserCommands.downloadsUI = function () {
+      if (!Services.prefs.getBoolPref("comix.downloads.enabled", true)) return firefoxDownloadsUI();
+      switchToTabHavingURI("about:comix-downloads", true, { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+    };
+  }
+} catch (e) {
+  console.error("Comix downloads hook failed:", e);
+}

@@ -33,11 +33,13 @@ setInterval(tick, 1000 * 15);
 /* Search */
 let engine = null;
 try {
-  // Services.search is not on the page's Services object, so get the service directly.
-  const searchService = Services.search || Cc["@mozilla.org/browser/search-service;1"].getService(Ci.nsISearchService);
+  // Firefox 161 moved the search service to a module (no Services.search).
+  const searchService = Services.search ||
+    ChromeUtils.importESModule("moz-src:///toolkit/components/search/SearchService.sys.mjs").SearchService;
   searchService.getDefault().then(e => {
     engine = e;
     $("engine").textContent = e ? e.name : "";
+    dump(`[comix] newtab search engine: ${e?.name}\n`);
   }).catch(console.error);
 } catch (e) {
   console.error("Comix new tab search:", e);

@@ -1,0 +1,73 @@
+{
+  "manifest_version": 2,
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "comix-sunset@rotexit.com"
+    }
+  },
+  "name": "Comix Sunset",
+  "description": "Warm coral and golden light.",
+  "author": "Rotexit",
+  "version": "1.0.0",
+  "icons": {
+    "32": "icon.svg"
+  },
+  "theme": {
+    "images": {
+      "additional_backgrounds": [
+        {
+          "linear-gradient": "to right, #FFD6C2 0%, #FFE1B8 55%, #FFF1D6 100%"
+        }
+      ]
+    },
+    "properties": {
+      "additional_backgrounds_alignment": [
+        "left top"
+      ],
+      "additional_backgrounds_tiling": [
+        "no-repeat"
+      ],
+      "additional_backgrounds_size": [
+        "100% 100%"
+      ],
+      "color_scheme": "light",
+      "content_color_scheme": "system"
+    },
+    "colors": {
+      "frame": "#FFDCC8",
+      "frame_inactive": "#FFE6D6",
+      "tab_background_text": "#3A1E14",
+      "toolbar": "#FFF8F2",
+      "toolbar_text": "#3A1E14",
+      "toolbar_field": "#FFEDE2",
+      "toolbar_field_text": "#3A1E14",
+      "toolbar_field_focus": "#FFFFFF",
+      "toolbar_field_text_focus": "#3A1E14",
+      "toolbar_field_border": "transparent",
+      "toolbar_field_border_focus": "#F0643C",
+      "toolbar_field_highlight": "#F0643C66",
+      "tab_selected": "#FFFFFF",
+      "tab_text": "#3A1E14",
+      "tab_line": "#E0457B",
+      "tab_loading": "#E0457B",
+      "icons": "#3A1E14",
+      "icons_attention": "#E0457B",
+      "popup": "#FFFFFF",
+      "popup_text": "#3A1E14",
+      "popup_border": "#F6CDB8",
+      "popup_highlight": "#F0643C",
+      "popup_highlight_text": "#FFFFFF",
+      "sidebar": "#FFFFFF",
+      "sidebar_text": "#3A1E14",
+      "sidebar_border": "#F6CDB8",
+      "ntp_background": "#FFF6EF",
+      "ntp_text": "#3A1E14",
+      "toolbar_top_separator": "transparent",
+      "toolbar_bottom_separator": "transparent",
+      "toolbar_vertical_separator": "#F6CDB8",
+      "button_background_hover": "#3A1E1414",
+      "button_background_active": "#3A1E1424",
+      "bookmark_text": "#3A1E14"
+    }
+  }
+}

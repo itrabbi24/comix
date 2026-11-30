@@ -88,3 +88,5 @@ pref("browser.startup.homepage", "about:comix-newtab");
 pref("identity.fxaccounts.enabled", false);
 // No Firefox View
 pref("browser.firefox-view.feature-tour", "{\"screen\":\"\",\"complete\":true}");
+// Comix Downloads page (src/browser/comix/downloads.*)
+pref("comix.downloads.enabled", true);

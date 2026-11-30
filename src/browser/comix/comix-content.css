@@ -70,5 +70,7 @@
   }
   /* Settings / Add-ons: hide Firefox Labs and Mozilla account entry points */
   #category-experimental, #category-more-from-mozilla, #category-sync,
-  #sidebar-footer moz-support-link[support-page="preferences"] { display: none !important; }
+  #sidebar-footer moz-support-link[support-page="preferences"],
+  setting-group[groupid="accountDisabled"], setting-group[groupid="account"],
+  setting-group[groupid="sync"] { display: none !important; }
 }

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- Comix Downloads (about:comix-downloads). Developed by Rotexit (rotexit.com) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src chrome: resource:; style-src chrome: 'unsafe-inline'; img-src chrome: resource: moz-icon: data:">
+<meta name="color-scheme" content="light dark">
+<title>Comix Downloads</title>
+<link rel="icon" href="chrome://branding/content/icon32.png">
+<link rel="stylesheet" href="chrome://browser/content/comix/downloads.css">
+</head>
+<body>
+<header class="top">
+  <img src="chrome://branding/content/about-logo.svg" alt="" class="logo">
+  <div class="titles">
+    <h1>Downloads</h1>
+    <p class="sub" id="summary">–</p>
+  </div>
+  <div class="speed" aria-live="polite"><b id="total-speed">0 KB/s</b><span>total speed</span></div>
+</header>
+
+<form id="add" class="add">
+  <input id="add-url" type="url" placeholder="Paste a link to download…" aria-label="Link to download" autocomplete="off" spellcheck="false">
+  <button type="submit" class="primary">Download</button>
+</form>
+<p class="note" id="add-msg" role="status"></p>
+
+<nav class="bar">
+  <div class="filters" role="tablist">
+    <button data-filter="all" class="on">All</button>
+    <button data-filter="active">In progress</button>
+    <button data-filter="video">Videos</button>
+    <button data-filter="audio">Music</button>
+    <button data-filter="image">Images</button>
+    <button data-filter="doc">Documents</button>
+    <button data-filter="archive">Archives</button>
+    <button data-filter="app">Programs</button>
+  </div>
+  <input id="find" type="search" placeholder="Search downloads" aria-label="Search downloads">
+</nav>
+
+<div class="actions-row">
+  <button id="pause-all" class="ghost">Pause all</button>
+  <button id="resume-all" class="ghost">Resume all</button>
+  <button id="open-folder" class="ghost">Open downloads folder</button>
+  <button id="clear" class="ghost">Clear finished</button>
+</div>
+
+<ul id="list" class="list"></ul>
+<div id="empty" class="empty" hidden>
+  <img src="chrome://browser/content/comix/comix-mascot.svg" alt="">
+  <p>No downloads here yet.</p>
+</div>
+
+<footer>Comix Downloads · Developed by <a href="https://rotexit.com/">Rotexit</a></footer>
+<script src="chrome://browser/content/comix/downloads.js"></script>
+</body>
+</html>

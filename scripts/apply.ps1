@@ -61,11 +61,11 @@ Add-Content -Path "$brand\pref\firefox-branding.js" -Value "pref(`"comix.version
 # 1b) No foxes: every Firefox fox/"Kit" mascot picture becomes Comi (the Comix mascot),
 #     small fox/Firefox icons become the Comix logo. Restored from git first (idempotent).
 $foxFiles = git -C $engine ls-files | Where-Object {
-  $_ -match '(kit-|fox|firefox-mascot|firefox-motion)[^/]*\.(svg|png)$' -and
+  $_ -match '(kit-|fox|firefox-mascot|firefox-motion|preferences/mozilla-logo)[^/]*\.(svg|png)$' -and
   $_ -notmatch 'test|stories|/docs/|third_party|devtools|flatpak|branding/(aurora|nightly|official|unofficial)/'
 }
 git -C $engine checkout -- $foxFiles
-$smallIcons = 'firefox-view\.svg$|window-firefox\.svg$|sidebar/firefox\.svg$|sidebar/foxy\.svg$|avatar-fox|smiling-fox-icon|newtab/data/content/assets/firefox\.svg$|share-firefox|firefox-enterprise'
+$smallIcons = 'mozilla-logo\.svg$|firefox-view\.svg$|window-firefox\.svg$|sidebar/firefox\.svg$|sidebar/foxy\.svg$|avatar-fox|smiling-fox-icon|newtab/data/content/assets/firefox\.svg$|share-firefox|firefox-enterprise'
 foreach ($f in $foxFiles) {
   $dst = Join-Path $engine $f
   if ($f -like "*.png") { Copy-Item -Force "$gen\comix-mascot.png" $dst }
@@ -117,6 +117,7 @@ Write-Utf8 $themeCfg $cfgText
 $ui = Join-Path $engine "browser\base\content\comix"
 if (Test-Path $ui) { Remove-Item -Recurse -Force $ui }
 Copy-Item -Recurse (Join-Path $root "src\browser\comix") $ui
+Copy-Item -Force (Join-Path $root "branding\logo\comix-mascot.svg") $ui
 $wjs = Join-Path $ui "welcome.js"
 Write-Utf8 $wjs ((Get-Content $wjs -Raw) -replace '@COMIX_VERSION@', $version)
 
@@ -148,13 +149,15 @@ $entry = @'
      nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},
     {"comix-newtab", "chrome://browser/content/comix/newtab.html",
      nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},
+    {"comix-downloads", "chrome://browser/content/comix/downloads.html",
+     nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},
 
 '@
 Write-Utf8 $cpp ($c.Replace($anchor, $entry.Replace("`r`n", "`n") + $anchor))
 $conf = Join-Path $engine "browser\components\about\components.conf"
 $c = Get-Content $conf -Raw
 if ($c -notmatch "    'policies',") { throw "Anchor not found in components.conf" }
-Write-Utf8 $conf ($c.Replace("    'policies',", "    'comix',`n    'comix-welcome',`n    'comix-newtab',`n    'policies',"))
+Write-Utf8 $conf ($c.Replace("    'policies',", "    'comix',`n    'comix-welcome',`n    'comix-newtab',`n    'comix-downloads',`n    'policies',"))
 
 # 5) Build config
 Copy-Item -Force (Join-Path $root "mozconfig") (Join-Path $engine "mozconfig")
