@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!-- Comix Focus Mode page (about:comix-focus). Developed by Rotexit (rotexit.com) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src chrome: resource:; style-src chrome: 'unsafe-inline'; img-src chrome: resource: data:">
+<meta name="color-scheme" content="light dark">
+<title>Focus Mode</title>
+<link rel="icon" href="chrome://branding/content/icon32.png">
+<link rel="stylesheet" href="chrome://browser/content/comix/focus.css">
+</head>
+<body>
+<main>
+  <img class="mascot" src="chrome://browser/content/comix/comix-mascot.svg" alt="">
+  <h1 id="title">Stay focused</h1>
+  <p id="msg">This site is paused while Focus Mode is on.</p>
+  <div class="timer" id="timer">--:--</div>
+
+  <section class="start" id="start" hidden>
+    <p>Start a focus session. These sites won't open until the time is up:</p>
+    <textarea id="sites" rows="3" spellcheck="false" aria-label="Sites to block, separated by commas"></textarea>
+    <div class="row">
+      <button data-min="25" class="primary">25 minutes</button>
+      <button data-min="50" class="primary">50 minutes</button>
+      <button data-min="90" class="primary">90 minutes</button>
+    </div>
+  </section>
+
+  <div class="row" id="running-actions">
+    <button id="stop">End focus now</button>
+    <a href="about:comix-newtab">Open a new tab page</a>
+  </div>
+</main>
+<script src="chrome://browser/content/comix/focus.js"></script>
+</body>
+</html>
