@@ -1,0 +1,72 @@
+/* Comix Updates — checks rotexit.com once a day for a newer Comix and offers it.
+ * Developed by Rotexit (rotexit.com)
+ *
+ * Fetches comix.update.url (default https://rotexit.com/comix/update.json), expected:
+ *   { "version": "1.5.0", "url": "https://rotexit.com/comix/Comix-1.5.0-Setup.exe",
+ *     "notes": "What's new…" }
+ * If "version" is newer than comix.version, a bar in the browser window offers the
+ * download (the user starts it; nothing is installed silently). Turn off with
+ * comix.update.enabled = false. Errors (no server yet, offline) are ignored. */
+
+const PREF_ON = "comix.update.enabled";
+const PREF_URL = "comix.update.url";
+const PREF_LAST = "comix.update.lastCheck";
+const DAY = 24 * 60 * 60;
+
+function newer(a, b) {
+  const pa = String(a).split(".").map(n => parseInt(n, 10) || 0);
+  const pb = String(b).split(".").map(n => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0);
+  }
+  return false;
+}
+
+export const ComixUpdate = {
+  _started: false,
+  latest: null,
+
+  init() {
+    if (this._started) return;
+    this._started = true;
+    if (!Services.prefs.getBoolPref(PREF_ON, true)) return;
+    const last = Services.prefs.getIntPref(PREF_LAST, 0);
+    const wait = Math.max(30, last + DAY - Date.now() / 1000); // first check 30s after start
+    const t = Cc["@mozilla.org/timer;1"].createInstance(Ci.nsITimer);
+    t.initWithCallback(() => this.check(), wait * 1000, Ci.nsITimer.TYPE_ONE_SHOT);
+    this._t = t;
+  },
+
+  get currentVersion() { return Services.prefs.getStringPref("comix.version", "0"); },
+
+  /** Returns {available, version, url, notes} or {available:false, error}. */
+  async check({ notify = true } = {}) {
+    Services.prefs.setIntPref(PREF_LAST, Math.floor(Date.now() / 1000));
+    try {
+      const url = Services.prefs.getStringPref(PREF_URL, "https://rotexit.com/comix/update.json");
+      const res = await fetch(url, { cache: "no-store", credentials: "omit" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const info = await res.json();
+      if (!info?.version || !/^https:\/\//.test(info.url || "")) throw new Error("bad update info");
+      const available = newer(info.version, this.currentVersion);
+      this.latest = { available, version: info.version, url: info.url, notes: info.notes || "" };
+      if (available && notify) this._notify();
+      return this.latest;
+    } catch (e) {
+      return { available: false, error: String(e.message || e) };
+    }
+  },
+
+  _notify() {
+    const win = Services.wm.getMostRecentWindow("navigator:browser");
+    if (!win?.gNotificationBox) return;
+    const { version, url } = this.latest;
+    win.gNotificationBox.appendNotification("comix-update", {
+      label: `Comix ${version} is available. You have ${this.currentVersion}.`,
+      priority: win.gNotificationBox.PRIORITY_INFO_MEDIUM,
+    }, [
+      { label: "Download update", callback: () => { win.openTrustedLinkIn(url, "tab"); } },
+      { label: "Later" },
+    ]);
+  },
+};
