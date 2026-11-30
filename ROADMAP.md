@@ -41,6 +41,10 @@ Rule: every feature can be turned on or off in `about:comix`, and must not raise
 - ✅ Done: 1–9, 11, 13–18 (Workspaces, Focus Mode, Dark pages, Privacy Report in v1.4–1.5).
 - ✅ 10 Bangla UI (v1.5.1): Comix Bangla language pack (tools/make-langpack.py, no Firefox/Mozilla text) + Bangla for Comix's own pages (comix-i18n.js); switch in about:comix → Language.
 - ⏳ 12 Updates (check is built; needs `rotexit.com/comix/update.json` and a signed installer).
+- 🧪 v1.6, written, waiting for the build + test: 19, 20, 22, 23, 26, 27, 28, 31 (colour picker), 32, 33, 34, 36, 38, 41, 43, 44, 46, 47, 48, 50, 53, 54, 55, 56, 57, 58, 59, 60 (block/redirect/header; no mocking yet), 62, 63 (data generator; no form filler yet), 65–70, 73, 80; also 25 Battery Saver, 29 Bangla fonts (Nirmala UI), 30 site permissions, 37 cookie viewer (view/copy/delete, about:comix-tools#cookies), 61 site CSS (user styles; no user scripts, for safety), 71 Bangla phonetic typing (Ctrl+Alt+B), 75 (engine Link Preview: long-press a link for key points made on the computer), 78 bookmark check, 21 clipboard history (session only), 49 mouse gestures, 74 browser lock (PIN), 35 Developer profile (Ctrl+K), 51 EasyList + EasyPrivacy domain rules (switch in about:comix).
+- 🆕 v1.6 extras (user requests): General / Developer mode (Welcome + about:comix), calm flat colours (no gradients, flat Comi mascot), Comi Run offline game (about:comix-game + card on the no-internet page), illustrations for empty/offline states, Comix Help & What's new (about:comix-help, replaces Mozilla help links), Dev Tools page (about:comix-tools) and JS playground (about:comix-play).
+- ✅ Also done in v1.6: 24 (Screenshot & draw in about:comix-tools), 40 (QR code, localhost → LAN IP), 52 (custom shortcuts in about:comix).
+- ⏭️ Still to do: 39, 42, 45, 64, 72, 76, 77, 79.
 
 ## v1.6+ — Next features (planned 2026-11-30)
 Priority order: 41 → 19 → 27 → 32 → 28 → 20 → 25 → 21, then the rest.

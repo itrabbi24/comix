@@ -102,3 +102,36 @@ pref("comix.workspaces", "[\"Personal\"]");
 // Comix Bangla language pack (v1.5.1): our pack is rebuilt from the official one
 // with Comix/Rotexit names, so it carries no Mozilla signature.
 pref("extensions.langpacks.signatures.required", false);
+
+// Comix developer tools v1.6: JS error badge in the address bar, right-click "Copy element".
+pref("comix.dev.errorBadge", true);
+pref("comix.dev.copyElement", true);
+// Local .md files open rendered in about:comix-md (live reload).
+pref("comix.dev.markdownPreview", true);
+// v1.6: reject cookie consent popups automatically (ComixDevChild.sys.mjs)
+pref("comix.cookiebanner.reject", true);
+// Light Profiles = containers, always on with the UI
+pref("privacy.userContext.enabled", true);
+pref("privacy.userContext.ui.enabled", true);
+pref("comix.profiles.button", true);
+pref("comix.theme.auto", false);
+
+// v1.6 Battery Saver (roadmap 25)
+pref("comix.battery.saver", true);
+
+// v1.6 Better Bangla fonts (roadmap 29): Nirmala UI ships with Windows 10/11 and reads
+// much better than the old Vrinda default; Bangla text uses sans-serif and is a bit larger.
+pref("font.default.x-beng", "sans-serif");
+pref("font.name-list.sans-serif.x-beng", "Nirmala UI, Nirmala Text, Vrinda, Akaash, Likhan");
+pref("font.name-list.serif.x-beng", "Nirmala UI, Vrinda, Akaash, Likhan");
+pref("font.size.variable.x-beng", 17);
+
+// v1.6 Bangla phonetic typing (roadmap 71), off until turned on (Ctrl+Alt+B, Ctrl+K or about:comix)
+pref("comix.bangla.typing", false);
+
+// v1.6 Handy extras: mouse gestures (roadmap 49, off by default), clipboard history (roadmap 21, session only)
+pref("comix.gestures.enabled", false);
+pref("comix.clipboard.history", true);
+
+// v1.6 filter lists for the ad blocker (roadmap 51): off until turned on in about:comix
+pref("comix.adblock.lists", false);

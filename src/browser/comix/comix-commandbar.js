@@ -55,7 +55,45 @@ var ComixCommandBar = {
   },
 
   /* ---------- keyboard ---------- */
+  // v1.6 custom shortcuts (roadmap 52): comix.keys = {"readLater": "Alt+Shift+R", …}; "" = no shortcut.
+  DEFAULT_KEYS: { commandBar: "Ctrl+K", readLater: "Alt+Shift+R", note: "Alt+Shift+N", lock: "", tools: "", annotate: "", focus: "", downloads: "" },
+  keys() { return { ...this.DEFAULT_KEYS, ...this._json("comix.keys", {}) }; },
+  comboOf(e) {
+    if (["Control", "Alt", "Shift", "Meta", "OS"].includes(e.key)) return "";
+    const k = /^Key[A-Z]$/.test(e.code) ? e.code.slice(3) : /^Digit\d$/.test(e.code) ? e.code.slice(5)
+      : /^F\d+$/.test(e.code) ? e.code : e.key.length === 1 ? e.key.toUpperCase() : e.key;
+    return [e.ctrlKey && "Ctrl", e.altKey && "Alt", e.shiftKey && "Shift", e.metaKey && "Meta", k].filter(Boolean).join("+");
+  },
+  _runKey(action) {
+    const mod = n => ChromeUtils.importESModule(`chrome://browser/content/comix/${n}.sys.mjs`)[n];
+    switch (action) {
+      case "commandBar": return this.isOpen ? this.close() : this.open();
+      case "readLater": return this.saveForLater();
+      case "note": return this.showNote(true);
+      case "lock": return mod("ComixLock").lockNow();
+      case "tools": return openTrustedLinkIn("about:comix-tools", "tab");
+      case "annotate": return window.ComixDevUI?.screenshot?.();
+      case "focus": { const f = mod("ComixFocus"); return f.active ? f.stop() : f.start(25); }
+      case "downloads": return BrowserCommands.downloadsUI();
+    }
+  },
+
   _onKey(e) {
+    // v1.6: custom shortcuts. Ctrl+K stays on Firefox's key_search element unless it was changed.
+    const combo = this.comboOf(e);
+    if (combo) {
+      const keys = this.keys();
+      const ks = document.getElementById("key_search");
+      if (ks) ks.toggleAttribute("disabled", keys.commandBar !== "Ctrl+K");
+      const action = Object.keys(keys).find(a => keys[a] && keys[a] === combo && !(a === "commandBar" && combo === "Ctrl+K" && ks));
+      if (action) {
+        e.preventDefault();
+        e.stopPropagation();
+        this._runKey(action);
+        return;
+      }
+      if (Object.values(keys).length) return; // the old fixed keys below are replaced by comix.keys
+    }
     const accel = AppConstants.platform === "macosx" ? e.metaKey : e.ctrlKey;
     if (accel && !e.shiftKey && !e.altKey && e.code === "KeyK" && !document.getElementById("key_search")) {
       e.preventDefault();
@@ -156,6 +194,56 @@ var ComixCommandBar = {
     if (focus.active) cmds.push(C(`End Focus Mode (${focus.minutesLeft} min left)`, () => focus.stop(), "Focus"));
     else for (const m of [25, 50, 90]) cmds.push(C(`Focus for ${m} minutes`, () => { focus.start(m); this._toast(`Focus Mode on for ${m} minutes`); }, "Focus"));
     cmds.push(C("Focus Mode settings", () => switchToTabHavingURI("about:comix-focus", true), "Focus"));
+    // v1.6: Bangla phonetic typing (roadmap 71)
+    const bnType = Services.prefs.getBoolPref("comix.bangla.typing", false);
+    cmds.push(C(bnType ? "Bangla typing off (বাংলা টাইপিং বন্ধ)" : "Bangla typing on — type ami, get আমি (Ctrl+Alt+B)",
+      () => { Services.prefs.setBoolPref("comix.bangla.typing", !bnType); this._toast(bnType ? "Bangla typing off" : "Bangla typing on — Ctrl+Alt+B to switch"); }, "Bangla"));
+    // v1.6: QR code for this page (roadmap 40) — the engine's QR dialog (with the Comix logo).
+    // For localhost pages the computer's network address is used, so a phone on the same Wi-Fi can open it.
+    if (/^https?:/.test(gBrowser.selectedBrowser.currentURI?.spec || "")) {
+      cmds.push(C("QR code for this page (open it on your phone)", async () => {
+        const browser = gBrowser.selectedBrowser;
+        const uri = browser.currentURI;
+        let url = uri.spec;
+        if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(uri.host)) {
+          try {
+            const dns = Cc["@mozilla.org/network/dns-service;1"].getService(Ci.nsIDNSService);
+            const rec = await new Promise((res, rej) => dns.asyncResolve(dns.myHostName, Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+              Ci.nsIDNSService.RESOLVE_DISABLE_IPV6, null, { onLookupComplete: (r, record, status) => (Components.isSuccessCode(status) ? res(record) : rej(status)) },
+              Services.tm.mainThread, {}));
+            rec.QueryInterface(Ci.nsIDNSAddrRecord);
+            let ip = "";
+            while (rec.hasMore()) { const a = rec.getNextAddrAsString(); if (!a.startsWith("127.") && !a.startsWith("169.254.")) { ip = a; break; } }
+            if (ip) {
+              url = uri.mutate().setHost(ip).finalize().spec;
+              this._toast("Using your computer's address " + ip + " — start the dev server with --host so phones can reach it");
+            }
+          } catch (e) { console.error("Comix QR LAN address:", e); }
+        }
+        const SharingUtils = window.SharingUtils ?? ChromeUtils.importESModule("moz-src:///browser/components/sharing/SharingUtils.sys.mjs").SharingUtils;
+        SharingUtils.showQRCodePanel(window, browser, url);
+      }, "Share"));
+    }
+    // v1.6: Screenshot & draw (roadmap 24) — for everyone, not only developers
+    if (window.ComixDevUI) cmds.push(C("Screenshot and draw on it (arrows, boxes, text, blur)", () => ComixDevUI.screenshot(), "Share"));
+    // v1.6: Browser lock (roadmap 74)
+    const lockMod = mod("ComixLock");
+    cmds.push(lockMod.enabled ? C("Lock Comix now", () => lockMod.lockNow(), "Privacy")
+      : C("Set up a browser lock (PIN)", () => switchToTabHavingURI("about:comix#lock", true), "Privacy"));
+    // v1.6: Clipboard history (roadmap 21), from ComixType (this session only)
+    const typeMod = mod("ComixType");
+    for (const h of typeMod.history) {
+      const one = h.text.replace(/\s+/g, " ");
+      cmds.push(C(`Copy again: ${one.length > 70 ? one.slice(0, 70) + "…" : one}`, () => {
+        Cc["@mozilla.org/widget/clipboardhelper;1"].getService(Ci.nsIClipboardHelper).copyString(h.text);
+        this._toast("Copied — paste with Ctrl+V");
+      }, "Clipboard"));
+    }
+    if (typeMod.history.length) cmds.push(C("Clear clipboard history", () => typeMod.clearHistory(), "Clipboard"));
+    // v1.6: Help, What's new and the offline game
+    cmds.push(C("Comix Help (shortcuts and tips)", () => switchToTabHavingURI("about:comix-help", true), "Help"));
+    cmds.push(C("What's new in Comix", () => switchToTabHavingURI("about:comix-help#new", true), "Help"));
+    cmds.push(C("Play Comi Run (game)", () => openTrustedLinkIn("about:comix-game", "tab"), "Fun"));
     const dark = mod("ComixDark");
     cmds.push(C(dark.enabled ? "Dark pages off" : "Dark pages on", () => Services.prefs.setBoolPref("comix.dark.enabled", !dark.enabled), "Look"));
     const host = this._currentHost();
@@ -213,11 +301,207 @@ var ComixCommandBar = {
       }),
       clipTool("Unix timestamp to date", s => { const n = Number(s); return new Date(n < 1e12 ? n * 1000 : n).toISOString(); }),
       clipTool("New UUID", () => crypto.randomUUID()),
+      // v1.6 (roadmap 67): converters
+      ...["MD5", "SHA1", "SHA256", "SHA512"].map(alg => clipTool(`${alg} hash`, s => {
+        const h = Cc["@mozilla.org/security/hash;1"].createInstance(Ci.nsICryptoHash);
+        h.init(Ci.nsICryptoHash[alg]);
+        const bytes = new TextEncoder().encode(s);
+        h.update(bytes, bytes.length);
+        return [...h.finish(false)].map(c => c.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+      })),
+      clipTool("Number to hex / binary / octal / decimal", s => {
+        const t = s.replace(/[_\s]/g, "").toLowerCase();
+        const n = BigInt(t); // BigInt understands 0x…, 0b… and 0o… prefixes itself
+        return `dec ${n.toString(10)}\nhex 0x${n.toString(16)}\nbin 0b${n.toString(2)}\noct 0o${n.toString(8)}`;
+      }),
+      clipTool("Colour to hex / rgb / hsl", s => {
+        const c = document.createElement("canvas").getContext("2d");
+        c.fillStyle = "#010203"; c.fillStyle = s;
+        if (c.fillStyle === "#010203" && !/010203/.test(s)) throw new Error("not a colour");
+        c.fillRect(0, 0, 1, 1);
+        const [r, g, b, a] = c.getImageData(0, 0, 1, 1).data;
+        const hex = "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("") + (a < 255 ? a.toString(16).padStart(2, "0") : "");
+        const R = r / 255, G = g / 255, B = b / 255, mx = Math.max(R, G, B), mn = Math.min(R, G, B), l = (mx + mn) / 2, d = mx - mn;
+        const sat = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+        const hue = !d ? 0 : mx === R ? 60 * (((G - B) / d) % 6) : mx === G ? 60 * ((B - R) / d + 2) : 60 * ((R - G) / d + 4);
+        const al = a < 255 ? ` / ${(a / 255).toFixed(2)}` : "";
+        return `${hex}\nrgb(${r} ${g} ${b}${al})\nhsl(${Math.round((hue + 360) % 360)} ${Math.round(sat * 100)}% ${Math.round(l * 100)}%${al})`;
+      }),
+      clipTool("Date to Unix timestamp", s => {
+        const t = Date.parse(s);
+        if (isNaN(t)) throw new Error("not a date");
+        return `${Math.floor(t / 1000)}\n${t} (ms)`;
+      }),
+      clipTool("Unix timestamp in time zones", s => {
+        const n = Number(s), d = new Date(n < 1e12 ? n * 1000 : n);
+        return ["UTC", "Asia/Dhaka", "Asia/Kolkata", "Europe/London", "America/New_York", "America/Los_Angeles", "Asia/Tokyo"]
+          .map(z => `${z.padEnd(20)} ${d.toLocaleString("en-GB", { timeZone: z })}`).join("\n");
+      }),
+      clipTool("Explain cron expression", s => {
+        const f = s.split(/\s+/);
+        if (f.length < 5) throw new Error("needs 5 fields");
+        const [mi, h, dom, mo, dow] = f;
+        const part = (v, unit, names) => v === "*" ? `every ${unit}` : v.startsWith("*/") ? `every ${v.slice(2)} ${unit}s`
+          : `${unit} ${v.split(",").map(x => names?.[x] ?? x).join(", ")}`;
+        const days = { 0: "Sun", 1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri", 6: "Sat", 7: "Sun" };
+        const months = { 1: "Jan", 2: "Feb", 3: "Mar", 4: "Apr", 5: "May", 6: "Jun", 7: "Jul", 8: "Aug", 9: "Sep", 10: "Oct", 11: "Nov", 12: "Dec" };
+        return `${s}\n→ ${[part(mi, "minute"), part(h, "hour"), part(dom, "day-of-month"), part(mo, "month", months), part(dow, "weekday", days)].join("; ")}`;
+      }),
       D("Copy page as cURL command", () => {
         copy(`curl '${gBrowser.selectedBrowser.currentURI.spec.replace(/'/g, "'\\''")}' -H 'User-Agent: ${navigator.userAgent}'`);
         this._toast("Copied cURL command");
       }),
     );
+    // v1.6 developer tools (comix-devtools-ui.js): Web Vitals HUD, network log (HAR)
+    if (window.ComixDevUI) {
+      cmds.push(
+        D(ComixDevUI.hudIsOn() ? "Web Vitals HUD off" : "Web Vitals HUD on (LCP, CLS, INP, FPS)", () => ComixDevUI.toggleHud()),
+        ComixDevUI.harIsOn()
+          ? D("Save network log (HAR)", () => ComixDevUI.harSave())
+          : D("Record network (HAR) — reloads this tab", () => ComixDevUI.harStart(true)),
+        D("Open the console (JavaScript errors)", () => ComixDevUI.openConsole()),
+        D("Device preview (phone, tablet, laptop frames)", () => {
+          const u = gBrowser.selectedBrowser.currentURI;
+          openTrustedLinkIn("about:comix-devices" + (/^(https?|file)$/.test(u?.scheme) ? "?url=" + encodeURIComponent(u.spec) : ""), "tab");
+        }),
+        D("Markdown preview (open a .md file)", () => openTrustedLinkIn("about:comix-md", "tab")),
+        D("API tester (send GET/POST requests)", () => openTrustedLinkIn("about:comix-api", "tab")),
+        D("Page report: tech stack, SEO and accessibility", () => ComixDevUI.inspect()),
+        D("Dev tools page (JSON, regex, JS playground, fake data, diff)", () => openTrustedLinkIn("about:comix-tools", "tab")),
+        D("Localhost dashboard (running dev servers)", () => openTrustedLinkIn("about:comix-tools#localhost", "tab")),
+        D("Developer profile (separate profile with dev settings)", () => ComixDevUI.createDevProfile()),
+        ...(this._currentHost() ? [
+          D(`Custom CSS for ${this._currentHost()}`, () => openTrustedLinkIn(`about:comix-tools?host=${encodeURIComponent(this._currentHost())}#styles`, "tab")),
+          D(`Cookies of ${this._currentHost()} (view, delete)`, () => openTrustedLinkIn(`about:comix-tools?host=${encodeURIComponent(this._currentHost())}#cookies`, "tab")),
+        ] : []),
+      );
+    }
+    // Video speed (roadmap 48)
+    for (const r of [0.5, 1, 1.25, 1.5, 1.75, 2, 3]) {
+      cmds.push(C(`Video speed ${r}×`, async () => {
+        const actor = gBrowser.selectedBrowser.browsingContext?.currentWindowGlobal?.getActor?.("ComixDev");
+        const n = actor ? await actor.sendQuery("ComixDev:speed", { rate: r }).catch(() => 0) : 0;
+        this._toast(n ? `Video speed ${r}×` : `Speed set to ${r}× — it applies when a video plays on this page`);
+      }, "Video"));
+    }
+    // Sessions (roadmap 46): save all tabs of this window under a name, reopen later
+    const sessions = this._json("comix.sessions", {});
+    cmds.push(C("Save these tabs as a session…", () => {
+      const out = { value: "" };
+      if (!Services.prompt.prompt(window, "Comix Sessions", "Name for this session (for example Office or Project X):", out, null, {})) return;
+      const name = (out.value || "").trim().slice(0, 40);
+      if (!name) return;
+      const urls = gBrowser.visibleTabs.map(t => t.linkedBrowser.currentURI.spec).filter(u => /^(https?|file|about:comix)/.test(u));
+      const all = this._json("comix.sessions", {});
+      all[name] = { urls, saved: Date.now() };
+      this._setJson("comix.sessions", all);
+      this._toast(`Saved ${urls.length} tabs as “${name}”`);
+    }, "Session"));
+    for (const [name, sess] of Object.entries(sessions)) {
+      cmds.push(C(`Open session: ${name} (${sess.urls.length} tabs)`, () => {
+        const win = OpenBrowserWindow();
+        win.addEventListener("load", () => {
+          const sp = Services.scriptSecurityManager.getSystemPrincipal();
+          sess.urls.forEach((u, i) => {
+            if (i === 0) win.gBrowser.fixupAndLoadURIString(u, { triggeringPrincipal: sp });
+            else win.gBrowser.addTab(u, { triggeringPrincipal: sp });
+          });
+        }, { once: true });
+      }, "Session"));
+      cmds.push(C(`Delete session: ${name}`, () => {
+        const all = this._json("comix.sessions", {});
+        delete all[name];
+        this._setJson("comix.sessions", all);
+        this._toast(`Session “${name}” deleted`);
+      }, "Session"));
+    }
+    // Auto dark by time (roadmap 53)
+    cmds.push(C(Services.prefs.getBoolPref("comix.theme.auto", false) ? "Auto day/night theme off" : "Auto day/night theme on (light by day, dark at night)",
+      () => Services.prefs.setBoolPref("comix.theme.auto", !Services.prefs.getBoolPref("comix.theme.auto", false)), "Look"));
+
+    // ---- v1.6 roadmap batch: engine features made easy to reach ----
+    const sel = gBrowser.selectedTab;
+    const others = gBrowser.visibleTabs.filter(t => t !== sel && !t.pinned && !t.splitview);
+    // 20 Split View: this tab + the next one side by side
+    if (gBrowser.addTabSplitView && !sel.splitview) {
+      cmds.push(C("Split view: this tab with the next tab", () => {
+        const i = gBrowser.visibleTabs.indexOf(sel);
+        const next = gBrowser.visibleTabs[i + 1] && !gBrowser.visibleTabs[i + 1].pinned ? gBrowser.visibleTabs[i + 1]
+          : gBrowser.addTrustedTab(AboutNewTab.newTabURL || "about:newtab");
+        gBrowser.addTabSplitView([sel, next], { trigger: "menu_add" });
+      }, "Tabs"));
+      cmds.push(C("Split view: this tab with a new tab", () => {
+        const t = gBrowser.addTrustedTab(AboutNewTab.newTabURL || "about:newtab");
+        gBrowser.addTabSplitView([sel, t], { trigger: "menu_add" });
+      }, "Tabs"));
+    }
+    if (sel.splitview?.unsplitTabs) cmds.push(C("Close split view", () => sel.splitview.unsplitTabs("comix_command"), "Tabs"));
+    // 22 / 80 Tab groups
+    if (gBrowser.addTabGroup) {
+      cmds.push(C("Group tabs by site", () => {
+        const bySite = new Map();
+        for (const t of gBrowser.visibleTabs) {
+          if (t.pinned || t.group || t.splitview) continue;
+          let host = "";
+          try { host = t.linkedBrowser.currentURI.host.replace(/^www\./, ""); } catch {}
+          if (!host) continue;
+          (bySite.get(host) || bySite.set(host, []).get(host)).push(t);
+        }
+        let n = 0;
+        const colors = ["blue", "purple", "cyan", "orange", "pink", "green", "yellow", "red"];
+        for (const [host, tabs] of bySite) {
+          if (tabs.length < 2) continue;
+          gBrowser.addTabGroup(tabs, { label: host, color: colors[n++ % colors.length] });
+        }
+        this._toast(n ? `Made ${n} group${n > 1 ? "s" : ""} of tabs by site` : "No site has two or more tabs open");
+      }, "Tabs"));
+      if (others.length) cmds.push(C("Put this tab in a new group", () => gBrowser.addTabGroup([sel], { label: "" }), "Tabs"));
+    }
+    cmds.push(C("List all tabs", () => gTabsPanel?.showAllTabsPanel?.(), "Tabs"));
+    // 73 Install site as app (Windows taskbar)
+    if (/^https?$/.test(sel.linkedBrowser.currentURI.scheme) && AppConstants.platform == "win") {
+      cmds.push(C("Install this site as an app (taskbar window)", async () => {
+        try {
+          const { TaskbarTabs } = ChromeUtils.importESModule("resource:///modules/taskbartabs/TaskbarTabs.sys.mjs");
+          await TaskbarTabs.moveTabIntoTaskbarTab(sel);
+        } catch (e) { console.error("Comix site app:", e); this._toast("Couldn't make an app from this site"); }
+      }, "Apps"));
+    }
+    // 28 Translate the page (on this computer)
+    cmds.push(C("Translate this page", async () => {
+      try { await FullPageTranslationsPanel.open(new CustomEvent("comix")); }
+      catch (e) { console.error(e); this._toast("Translation isn't available for this page"); }
+    }, "Page"));
+    // 47 Read aloud (Reader View + Narrate)
+    cmds.push(C("Read this page aloud (Reader View)", () => {
+      AboutReaderParent.toggleReaderMode(new CustomEvent("comix"));
+      this._toast("In Reader View, press the headphones button to listen");
+    }, "Page"));
+    // 23 Auto Picture-in-Picture
+    const pipPref = "media.videocontrols.picture-in-picture.enable-when-switching-tabs.enabled";
+    cmds.push(C(Services.prefs.getBoolPref(pipPref, false) ? "Auto Picture-in-Picture off" : "Auto Picture-in-Picture on (video pops out when you switch tabs)",
+      () => Services.prefs.setBoolPref(pipPref, !Services.prefs.getBoolPref(pipPref, false)), "Video"));
+    // 31 Colour picker (eyedropper)
+    cmds.push(D("Colour picker (eyedropper) — click any colour on the page", () => {
+      const m = document.getElementById("menu_eyedropper");
+      if (m) m.doCommand(); else this._toast("Open DevTools once, then try again");
+    }));
+    // 36 Offline mode (network throttling lives in DevTools → Network)
+    cmds.push(D(Services.io.offline ? "Go back online" : "Go offline (test without internet)", () => BrowserOffline.toggleOfflineStatus()));
+    cmds.push(D("Network throttling (Slow 3G, 4G…) — opens DevTools Network", key("key_netmonitor")));
+    // 54 Proxy switcher
+    const ptype = Services.prefs.getIntPref("network.proxy.type", 5);
+    const PROX = [["No proxy", () => Services.prefs.setIntPref("network.proxy.type", 0)],
+      ["System proxy", () => Services.prefs.setIntPref("network.proxy.type", 5)],
+      ["Debug proxy localhost:8080 (HTTP/HTTPS)", () => { for (const k of ["http", "ssl"]) { Services.prefs.setStringPref(`network.proxy.${k}`, "127.0.0.1"); Services.prefs.setIntPref(`network.proxy.${k}_port`, 8080); } Services.prefs.setIntPref("network.proxy.type", 1); }],
+      ["SOCKS5 proxy localhost:1080", () => { Services.prefs.setStringPref("network.proxy.socks", "127.0.0.1"); Services.prefs.setIntPref("network.proxy.socks_port", 1080); Services.prefs.setIntPref("network.proxy.socks_version", 5); Services.prefs.setBoolPref("network.proxy.socks_remote_dns", true); for (const k of ["http", "ssl"]) Services.prefs.setStringPref(`network.proxy.${k}`, ""); Services.prefs.setIntPref("network.proxy.type", 1); }]];
+    for (const [label, fn] of PROX) cmds.push(D(`Proxy: ${label}`, () => { fn(); this._toast(`Proxy: ${label}`); }));
+    void ptype;
+    // 34 Auto-reload a local file when it changes
+    if (sel.linkedBrowser.currentURI.schemeIs("file") && window.ComixDevUI) {
+      cmds.push(D(ComixDevUI.watchIsOn?.() ? "Stop auto-reload on file change" : "Auto-reload this file when it changes", () => ComixDevUI.toggleWatch()));
+    }
+
     // Localhost launcher: common dev-server ports
     for (const port of [3000, 5173, 8000, 8080, 4200]) {
       cmds.push(D(`Open localhost:${port}`, () => openTrustedLinkIn(`http://localhost:${port}/`, "tab")));
@@ -255,6 +539,15 @@ var ComixCommandBar = {
         (await AddonManager.getAddonByID(`comix-${id}@rotexit.com`))?.enable();
       }, "Theme"));
     }
+    // v1.6 General / Developer mode: General hides the developer commands (and the
+    // docs prefixes below) so the list stays short; one command switches modes.
+    const modeMod = mod("ComixMode");
+    if (!modeMod.isDev) {
+      const general = cmds.filter(c => c.kind !== "Developer");
+      general.push(C("Switch to Developer mode (show dev tools)", () => { modeMod.set("developer"); this._toast("Developer mode on"); }, "Mode"));
+      return general;
+    }
+    cmds.push(C("Switch to General mode (hide dev tools)", () => { modeMod.set("general"); this._toast("General mode on"); }, "Mode"));
     return cmds;
   },
 
@@ -293,6 +586,33 @@ var ComixCommandBar = {
       if (has(r.title) || has(r.url)) items.push({ kind: "Read later", label: r.title || r.url, detail: r.url, url: r.url, readLater: true });
     }
     for (const c of this._commands()) if (has(c.label)) items.push(c);
+
+    // v1.6 (roadmap 68): docs shortcuts — "mdn flex", "npm react", "gh vite", "so <error>",
+    // "caniuse dialog"… The docs row goes first so Enter opens it.
+    const DOCS = {
+      mdn: ["MDN", "https://developer.mozilla.org/search?q="],
+      npm: ["npm", "https://www.npmjs.com/search?q="],
+      gh: ["GitHub", "https://github.com/search?type=repositories&q="],
+      so: ["Stack Overflow", "https://stackoverflow.com/search?q="],
+      caniuse: ["Can I use", "https://caniuse.com/?search="],
+      py: ["Python docs", "https://docs.python.org/3/search.html?q="],
+      php: ["PHP manual", "https://www.php.net/manual-lookup.php?pattern="],
+      laravel: ["Laravel docs", "https://laravel.com/docs/search?q="],
+      react: ["React docs", "https://react.dev/?search="],
+      tw: ["Tailwind docs", "https://tailwindcss.com/docs?q="],
+      dart: ["Dart/Flutter API", "https://api.flutter.dev/?search="],
+      crates: ["crates.io", "https://crates.io/search?q="],
+      pkg: ["Go packages", "https://pkg.go.dev/search?q="],
+    };
+    const dm = /^([a-z]+)\s+(.+)$/i.exec(q);
+    const devMode = ChromeUtils.importESModule("chrome://browser/content/comix/ComixMode.sys.mjs").ComixMode.isDev;
+    if (!devMode) { /* General mode: no docs prefixes */ }
+    else if (dm && DOCS[dm[1].toLowerCase()]) {
+      const [name, base] = DOCS[dm[1].toLowerCase()];
+      items.unshift({ kind: "Docs", label: `${name}: ${dm[2]}`, detail: base + encodeURIComponent(dm[2]), url: base + encodeURIComponent(dm[2]) });
+    } else if (!q || "docs".startsWith(ql)) {
+      if (q) items.push({ kind: "Docs", label: "Docs search: type mdn, npm, gh, so, caniuse, py, php, laravel, react, tw, dart, crates or pkg, then your words", detail: "" , run: () => {} });
+    }
 
     this._items = items.slice(0, q ? 12 : 9);
     if (q) {

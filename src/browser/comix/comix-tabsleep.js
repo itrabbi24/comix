@@ -94,7 +94,10 @@ var ComixTabSleep = {
     if (!Services.prefs.getBoolPref("comix.tabs.sleep.enabled", true)) {
       return;
     }
-    const minutes = Math.max(1, Services.prefs.getIntPref("comix.tabs.sleep.afterMinutes", 30));
+    // v1.6 Battery Saver: shorter wait while on battery (ComixBattery.sys.mjs)
+    // const minutes = Math.max(1, Services.prefs.getIntPref("comix.tabs.sleep.afterMinutes", 30));
+    const minutes = Math.max(1, ChromeUtils.importESModule("chrome://browser/content/comix/ComixBattery.sys.mjs")
+      .ComixBattery.sleepMinutes(Services.prefs.getIntPref("comix.tabs.sleep.afterMinutes", 30)));
     const cutoff = Date.now() - minutes * 60 * 1000;
     for (const tab of gBrowser.tabs) {
       if (
@@ -169,10 +172,142 @@ ChromeUtils.importESModule("resource:///modules/BuiltInThemes.sys.mjs")
   .catch(e => console.error("Comix themes install failed:", e));
 
 // Comix Focus Mode, Dark Pages and Updates: app-wide module singletons.
-for (const name of ["ComixFocus", "ComixDark", "ComixUpdate"]) {
+// v1.6: + ComixAutoTheme (day/night theme), ComixNet (data meter, request rules), ComixType (Bangla typing)
+for (const name of ["ComixFocus", "ComixDark", "ComixUpdate", "ComixAutoTheme", "ComixNet", "ComixType"]) {
   try {
     ChromeUtils.importESModule(`chrome://browser/content/comix/${name}.sys.mjs`)[name].init();
   } catch (e) {
     console.error(`${name} failed to start:`, e);
   }
+}
+
+// v1.6: Comix Help (about:comix-help) instead of the old support website.
+//  - Help → Get Help opens it; Mozilla-only items (share ideas, switch device,
+//    refer a friend) are hidden by comix-ui.css.
+//  - After an update, a small bar offers "What's new" once per version.
+try {
+  const openFirefoxHelp = window.openHelpLink;
+  window.openHelpLink = function (topic, ...rest) {
+    if (topic === "firefox-help" || topic === "get-help") {
+      return switchToTabHavingURI("about:comix-help", true, { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+    }
+    return openFirefoxHelp(topic, ...rest);
+  };
+  const helpPopup = document.getElementById("menu_HelpPopup");
+  if (helpPopup && !document.getElementById("comix-whatsnew-item")) {
+    const item = document.createXULElement("menuitem");
+    item.id = "comix-whatsnew-item";
+    item.setAttribute("label", "What's new in Comix");
+    item.addEventListener("command", () => switchToTabHavingURI("about:comix-help#new", true, { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() }));
+    document.getElementById("menu_openHelp")?.after(item);
+  }
+  const version = Services.prefs.getStringPref("comix.version", "");
+  const seen = Services.prefs.getStringPref("comix.whatsnew.seen", "");
+  if (!seen) {
+    // brand-new install: the Welcome screen covers it
+    Services.prefs.setStringPref("comix.whatsnew.seen", version);
+  } else if (version && seen !== version && version.split(".").slice(0, 2).join(".") !== seen.split(".").slice(0, 2).join(".")) {
+    Services.prefs.setStringPref("comix.whatsnew.seen", version); // only the first window shows the bar
+    window.addEventListener("load", () => setTimeout(() => {
+      gNotificationBox.appendNotification("comix-whatsnew", {
+        label: `Comix is now version ${version}.`,
+        priority: gNotificationBox.PRIORITY_INFO_MEDIUM,
+      }, [{ label: "See what's new", callback: () => { switchToTabHavingURI("about:comix-help#new", true, { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() }); } }]);
+    }, 2500), { once: true });
+  }
+} catch (e) {
+  console.error("Comix help hook failed:", e);
+}
+
+// v1.6 Battery Saver (roadmap 25): needs a window for navigator.getBattery(); starts once.
+try {
+  ChromeUtils.importESModule("chrome://browser/content/comix/ComixBattery.sys.mjs").ComixBattery.init(window);
+} catch (e) {
+  console.error("Comix battery saver failed:", e);
+}
+
+// v1.6 Bangla phonetic typing (roadmap 71): "বাং" in the address bar while it is on; click to turn off.
+try {
+  const anchor = document.getElementById("page-action-buttons");
+  if (anchor && !document.getElementById("comix-bangla-typing")) {
+    const b = document.createXULElement("hbox");
+    b.id = "comix-bangla-typing";
+    b.className = "urlbar-page-action";
+    b.setAttribute("role", "button");
+    b.setAttribute("tooltiptext", "Bangla typing is on: English letters become Bangla (Ctrl+Alt+B to turn off)");
+    const l = document.createXULElement("label");
+    l.setAttribute("value", "বাং");
+    b.append(l);
+    b.addEventListener("click", e => { if (e.button === 0) Services.prefs.setBoolPref("comix.bangla.typing", false); });
+    anchor.prepend(b);
+    const paint = () => { b.hidden = !Services.prefs.getBoolPref("comix.bangla.typing", false); };
+    Services.prefs.addObserver("comix.bangla.typing", paint);
+    window.addEventListener("unload", () => Services.prefs.removeObserver("comix.bangla.typing", paint), { once: true });
+    paint();
+  }
+} catch (e) {
+  console.error("Comix Bangla typing badge failed:", e);
+}
+
+// v1.6 Browser lock (roadmap 74): a full-window lock screen until the PIN is typed.
+try {
+  const { ComixLock } = ChromeUtils.importESModule("chrome://browser/content/comix/ComixLock.sys.mjs");
+  const NS = "http://www.w3.org/1999/xhtml";
+  let screen = null;
+  const blockKeys = e => {
+    if (!screen) return;
+    if (e.target?.id === "comix-lock-pin" && !(e.ctrlKey || e.altKey || e.metaKey) || e.key === "Tab") return;
+    if (e.target?.id === "comix-lock-pin" && e.ctrlKey && /^[acvxz]$/i.test(e.key)) return; // edit keys in the box
+    e.stopPropagation();
+    e.preventDefault();
+  };
+  const showLock = () => {
+    if (screen || !ComixLock.enabled || ComixLock.unlocked) return;
+    screen = document.createElementNS(NS, "div");
+    screen.id = "comix-lock";
+    const box = document.createElementNS(NS, "form");
+    const img = document.createElementNS(NS, "img");
+    img.src = "chrome://browser/content/comix/comix-mascot.svg";
+    img.alt = "";
+    const h = document.createElementNS(NS, "h1");
+    h.textContent = "Comix is locked";
+    const input = document.createElementNS(NS, "input");
+    input.id = "comix-lock-pin";
+    input.type = "password";
+    input.placeholder = "PIN or password";
+    input.autocomplete = "off";
+    const btn = document.createElementNS(NS, "button");
+    btn.textContent = "Unlock";
+    const msg = document.createElementNS(NS, "p");
+    msg.setAttribute("role", "status");
+    box.append(img, h, input, btn, msg);
+    box.addEventListener("submit", async e => {
+      e.preventDefault();
+      const r = await ComixLock.unlock(input.value);
+      if (!r.ok) {
+        input.value = "";
+        msg.textContent = r.wait ? `Too many tries. Wait ${r.wait} seconds.` : "That's not right. Try again.";
+        input.focus();
+      }
+    });
+    screen.append(box);
+    document.documentElement.append(screen);
+    gBrowser.selectedBrowser.docShellIsActive = false; // stop painting the page behind
+    setTimeout(() => input.focus(), 50);
+  };
+  const hideLock = () => {
+    if (!screen) return;
+    screen.remove();
+    screen = null;
+    gBrowser.selectedBrowser.docShellIsActive = true;
+  };
+  window.addEventListener("keydown", blockKeys, true);
+  window.addEventListener("keypress", blockKeys, true);
+  const onLock = (s, t, data) => (data === "locked" ? showLock() : hideLock());
+  Services.obs.addObserver(onLock, "comix-lock-changed");
+  window.addEventListener("unload", () => Services.obs.removeObserver(onLock, "comix-lock-changed"), { once: true });
+  if (document.readyState === "complete") showLock();
+  else window.addEventListener("load", showLock, { once: true });
+} catch (e) {
+  console.error("Comix browser lock failed:", e);
 }

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src chrome: resource:; style-src chrome: 'unsafe-inline'; img-src chrome: resource: data:">
+<meta http-equiv="Content-Security-Policy" content="default-src chrome: resource:; style-src chrome: 'unsafe-inline'; img-src chrome: resource: data:; connect-src https: http:">
 <meta name="color-scheme" content="light dark">
 <title>Comix Settings</title>
 <link rel="icon" href="chrome://branding/content/icon32.png">
@@ -19,6 +19,15 @@
 </header>
 
 <main>
+  <!-- v1.6: General / Developer mode -->
+  <section class="card" id="mode">
+    <h2>How you use Comix</h2>
+    <div class="mode-choices" role="radiogroup" aria-label="How you use Comix">
+      <button class="mode-card" data-mode="general" role="radio"><strong>General</strong><span>A simple, clean browser.</span></button>
+      <button class="mode-card" data-mode="developer" role="radio"><strong>Developer</strong><span>Dev tools, API tester, error badge, full URLs.</span></button>
+    </div>
+  </section>
+
   <section class="card" id="memory">
     <h2>Memory</h2>
     <div class="stats">
@@ -60,6 +69,11 @@
       <span><strong>Block ads</strong><small>Stops ads from known ad networks before they load, so pages open faster and use less data and memory.</small></span>
       <input type="checkbox" data-pref="comix.adblock.enabled">
     </label>
+    <!-- v1.6 filter lists (roadmap 51) -->
+    <label class="switch-row">
+      <span><strong>Stronger blocking (EasyList + EasyPrivacy)</strong><small id="lists-note">Adds the ad and tracker domains from the two most used public lists. Updated once a week.</small></span>
+      <input type="checkbox" data-pref="comix.adblock.lists">
+    </label>
     <div class="field-row allow">
       <span><strong>Allowed sites</strong><small>Ads are not blocked on these sites. Add a site you want to support, or one that doesn't work with ads blocked.</small></span>
     </div>
@@ -85,6 +99,11 @@
         <option value="60">1 hour</option>
         <option value="120">2 hours</option>
       </select>
+    </label>
+    <!-- v1.6 Battery Saver (roadmap 25) -->
+    <label class="switch-row">
+      <span><strong>Battery Saver</strong><small>On laptop battery, tabs sleep after 10 minutes and animations are reduced. Back to normal when you plug in.</small></span>
+      <input type="checkbox" data-pref="comix.battery.saver">
     </label>
   </section>
 
@@ -129,6 +148,10 @@
       <span><strong>Comix themes</strong><small>Aurora, Daylight and Mint. Pick one in <a href="about:addons">Add-ons → Themes</a>.</small></span>
     </label>
     <label class="switch-row">
+      <span><strong>Light by day, dark at night</strong><small>Switches to Daylight at 7:00 and to Aurora at 18:30 by itself.</small></span>
+      <input type="checkbox" data-pref="comix.theme.auto">
+    </label>
+    <label class="switch-row">
       <span><strong>Vertical tabs</strong><small>Show tabs in a sidebar on the left.</small></span>
       <input type="checkbox" data-pref="sidebar.verticalTabs">
     </label>
@@ -146,6 +169,11 @@
       <button data-lang="bn">বাংলা</button>
       <button id="lang-restart" class="primary" hidden>Restart Comix now</button>
     </div>
+    <!-- v1.6 Bangla phonetic typing (roadmap 71) -->
+    <label class="switch-row">
+      <span><strong>Bangla typing (phonetic)</strong><small>Type Bangla with English letters on any website: “ami tomake” becomes “আমি তোমাকে” when you press space. Ctrl+Alt+B turns it on and off.</small></span>
+      <input type="checkbox" data-pref="comix.bangla.typing">
+    </label>
   </section>
 
   <section class="card">
@@ -158,6 +186,38 @@
       <span><strong>Tell websites not to sell or share my data</strong><small>Sends the Global Privacy Control signal.</small></span>
       <input type="checkbox" data-pref="privacy.globalprivacycontrol.enabled">
     </label>
+  </section>
+
+  <section class="card">
+    <h2>Cookie popups</h2>
+    <label class="switch-row">
+      <span><strong>Reject cookie popups for me</strong><small>When a site asks about cookies, Comix clicks "Reject all" or "Only necessary" for you. It never clicks "Accept".</small></span>
+      <input type="checkbox" data-pref="comix.cookiebanner.reject">
+    </label>
+  </section>
+
+  <section class="card">
+    <h2>Secure DNS</h2>
+    <p class="note">Encrypts the website names you visit, so your network or ISP can't see or change them. If the service is down, Comix falls back to normal DNS.</p>
+    <label class="field-row">
+      <span><strong>DNS service</strong></span>
+      <select id="dns">
+        <option value="off">Off (use the system's DNS)</option>
+        <option value="cloudflare">Cloudflare — fast</option>
+        <option value="quad9">Quad9 — blocks harmful sites</option>
+        <option value="adguard">AdGuard — also blocks ads</option>
+      </select>
+    </label>
+  </section>
+
+  <section class="card">
+    <h2>Light Profiles</h2>
+    <p class="note">Separate identities in the same window — each has its own cookies and logins, so you can be signed in to two accounts of the same site. Uses almost no extra memory (unlike full profiles).</p>
+    <ul class="profiles" id="containers"></ul>
+    <form id="ct-form" class="row">
+      <input id="ct-name" type="text" placeholder="New light profile name" aria-label="New light profile name">
+      <button type="submit">Add</button>
+    </form>
   </section>
 
   <section class="card">
@@ -196,7 +256,7 @@
     <input id="dark-except" class="wide" type="text" spellcheck="false" aria-label="Sites to leave as they are">
   </section>
 
-  <section class="card">
+  <section class="card dev-only" id="dev">
     <h2>For developers</h2>
     <label class="switch-row">
       <span><strong>Browser Toolbox and remote debugging</strong><small>Debug Comix itself and connect editors like VS Code. Only turn on if you need it.</small></span>
@@ -220,6 +280,114 @@
       <input type="checkbox" data-pref="comix.update.enabled">
     </label>
     <div class="row"><button id="update-check">Check now</button><span class="note" id="update-result"></span></div>
+  </section>
+
+  <!-- v1.6 Handy extras: mouse gestures (49), clipboard history (21) -->
+  <section class="card" id="extras">
+    <h2>Handy extras</h2>
+    <label class="switch-row">
+      <span><strong>Mouse gestures</strong><small>Hold the right mouse button and move: ← back, → forward, ↑ new tab, ↓ reload.</small></span>
+      <input type="checkbox" data-pref="comix.gestures.enabled">
+    </label>
+    <label class="switch-row">
+      <span><strong>Clipboard history</strong><small>Remembers text you copy on websites until Comix closes. Find it in Ctrl+K. Passwords are never kept.</small></span>
+      <input type="checkbox" data-pref="comix.clipboard.history">
+    </label>
+  </section>
+
+  <!-- v1.6 Custom shortcuts (roadmap 52) -->
+  <section class="card" id="keys">
+    <h2>Keyboard shortcuts</h2>
+    <p class="note">Click a box and press the keys you want. Backspace removes a shortcut.</p>
+    <div id="key-list" class="key-list"></div>
+    <div class="row"><button id="keys-reset">Reset all</button><span class="note" id="keys-status" role="status"></span></div>
+  </section>
+
+  <!-- v1.6 Browser lock (roadmap 74) -->
+  <section class="card" id="lock">
+    <h2>Browser lock</h2>
+    <p class="note">Ask for a PIN or password when Comix opens — useful on a shared computer. Lock any time with Ctrl+K → “Lock Comix now”.</p>
+    <form class="rule-form" id="lock-form">
+      <input id="lock-old" type="password" placeholder="Current PIN" autocomplete="off" hidden>
+      <input id="lock-new" type="password" placeholder="New PIN or password (4+ characters)" autocomplete="new-password" minlength="4">
+      <button class="primary" id="lock-set">Turn on lock</button>
+      <button type="button" id="lock-off" hidden>Turn off lock</button>
+      <button type="button" id="lock-now" hidden>Lock now</button>
+    </form>
+    <p class="note" id="lock-status" role="status"></p>
+  </section>
+
+  <!-- v1.6 Site permissions (roadmap 30) -->
+  <section class="card" id="perms">
+    <h2>Site permissions</h2>
+    <p class="note">Camera, microphone, location, notifications and more — every site you allowed or blocked, in one place.</p>
+    <div class="row"><select id="perm-filter" aria-label="Show">
+      <option value="">All permissions</option>
+      <option value="camera">Camera</option><option value="microphone">Microphone</option>
+      <option value="geo">Location</option><option value="desktop-notification">Notifications</option>
+      <option value="screen">Screen sharing</option><option value="popup">Pop-ups</option>
+      <option value="autoplay-media">Autoplay</option>
+    </select></div>
+    <ul class="allow-list" id="perm-list"></ul>
+  </section>
+
+  <!-- v1.6 Dead bookmark check (roadmap 78) -->
+  <section class="card" id="bmcheck">
+    <h2>Bookmark check</h2>
+    <p class="note">Finds bookmarks whose sites no longer open (gone, moved or not found). Nothing is removed unless you click Remove.</p>
+    <div class="row"><button id="bm-check" class="primary">Check my bookmarks</button><span class="note" id="bm-status" role="status"></span></div>
+    <ul class="allow-list" id="bm-list"></ul>
+  </section>
+
+  <section class="card" id="data">
+    <h2>Data use</h2>
+    <div class="stats">
+      <div class="stat"><span class="num" id="data-month">–</span><span class="lbl" id="data-month-lbl">Used this month</span></div>
+      <div class="stat"><span class="num" id="data-left">–</span><span class="lbl">Left of your limit</span></div>
+    </div>
+    <label class="field-row">
+      <span><strong>Monthly data limit</strong><small class="note">Comix warns you at 80% and 100%. Good for mobile data and hotspots.</small></span>
+      <select id="data-limit">
+        <option value="0">No limit</option>
+        <option value="1">1 GB</option><option value="2">2 GB</option><option value="5">5 GB</option>
+        <option value="10">10 GB</option><option value="20">20 GB</option><option value="30">30 GB</option>
+        <option value="50">50 GB</option><option value="100">100 GB</option>
+      </select>
+    </label>
+    <h3 class="sub3">Sites that used the most data</h3>
+    <ul class="allow-list" id="data-sites"></ul>
+    <div class="row"><button id="data-reset">Reset counter</button></div>
+  </section>
+
+  <section class="card dev-only" id="rules">
+    <h2>Request rules</h2>
+    <p class="note">Block, redirect or add a header to requests whose address matches. Use <code>*</code> as a wildcard, for example <code>*://api.example.com/*</code>. For developers: point a live API to <code>localhost</code>, or send a test header.</p>
+    <ul class="allow-list" id="rule-list"></ul>
+    <form id="rule-form" class="rule-form">
+      <input id="rule-match" placeholder="Address contains… or pattern with *" required>
+      <select id="rule-action">
+        <option value="block">Block</option>
+        <option value="redirect">Redirect to</option>
+        <option value="header">Add header</option>
+      </select>
+      <input id="rule-header" placeholder="Header name" hidden>
+      <input id="rule-value" placeholder="New address" hidden>
+      <button class="primary">Add rule</button>
+    </form>
+  </section>
+
+  <section class="card" id="backup">
+    <h2>Backup &amp; restore</h2>
+    <p class="note">Save your bookmarks, Comix settings, theme, New Tab shortcuts, Sessions, Read Later and Site Notes in one file. Restore it on a new computer or after a reinstall. Passwords are not included — export them from <a href="about:logins">Passwords</a>.</p>
+    <div class="row">
+      <button id="backup-save" class="primary">Save backup…</button>
+      <button id="backup-load">Restore from backup…</button>
+    </div>
+    <label class="switch-row">
+      <span><strong>Replace my bookmarks when restoring</strong><small>Off: bookmarks from the backup are added next to yours.</small></span>
+      <input type="checkbox" id="backup-replace">
+    </label>
+    <p class="note" id="backup-result" role="status"></p>
   </section>
 
   <section class="card about">

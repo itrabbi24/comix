@@ -86,6 +86,11 @@ export const ComixAdBlock = {
     Services.obs.addObserver(() => this._flush(), "quit-application-granted");
     this._readAllow();
     this._sync();
+    // v1.6 filter lists: load a little after start-up so it doesn't slow the first window
+    Services.prefs.addObserver("comix.adblock.lists", () => this._loadLists());
+    const t = Cc["@mozilla.org/timer;1"].createInstance(Ci.nsITimer);
+    t.initWithCallback(() => this._loadLists(), 15000, Ci.nsITimer.TYPE_ONE_SHOT);
+    this._listTimer = t;
   },
 
   get enabled() { return this._enabled; },
@@ -110,11 +115,48 @@ export const ComixAdBlock = {
     }
   },
 
+  /* ---------- v1.6 filter lists (roadmap 51) ----------
+   * With comix.adblock.lists on, the domain rules ("||ads.example.com^") of EasyList and
+   * EasyPrivacy are added to Comix's own list. Downloaded at most once a week into
+   * comix-filters.txt in the profile; rules with paths or options are skipped (Comix
+   * only blocks whole third-party hosts), and "@@||host^" exceptions are respected. */
+  _extra: new Set(),
+  LISTS: ["https://easylist.to/easylist/easylist.txt", "https://easylist.to/easylist/easyprivacy.txt"],
+  get _listFile() { return PathUtils.join(PathUtils.profileDir, "comix-filters.txt"); },
+  async _loadLists(force = false) {
+    if (!Services.prefs.getBoolPref("comix.adblock.lists", false)) { this._extra = new Set(); return 0; }
+    let text = "";
+    try {
+      const st = await IOUtils.stat(this._listFile);
+      if (!force && Date.now() - st.lastModified < 7 * 864e5) text = await IOUtils.readUTF8(this._listFile);
+    } catch {}
+    if (!text) {
+      const domains = new Set(), except = new Set();
+      for (const url of this.LISTS) {
+        try {
+          const res = await fetch(url, { cache: "no-store", credentials: "omit" });
+          if (!res.ok) continue;
+          for (const line of (await res.text()).split("\n")) {
+            const m = /^(@@)?\|\|([a-z0-9.-]+\.[a-z]{2,})\^(\$third-party)?\s*$/.exec(line.trim());
+            if (m) (m[1] ? except : domains).add(m[2]);
+          }
+        } catch (e) { console.error("Comix filter list:", url, e); }
+      }
+      for (const d of except) domains.delete(d);
+      if (!domains.size) return this._extra.size; // offline: keep what we have
+      text = [...domains].join("\n");
+      await IOUtils.writeUTF8(this._listFile, text);
+    }
+    this._extra = new Set(text.split("\n").filter(Boolean));
+    Services.prefs.setIntPref("comix.adblock.listCount", this._extra.size);
+    return this._extra.size;
+  },
+
   /** True when host is an ad domain (or a subdomain of one). */
   isAdHost(host) {
     let h = host.toLowerCase();
     while (h) {
-      if (this._domains.has(h)) return true;
+      if (this._domains.has(h) || this._extra.has(h)) return true;
       const dot = h.indexOf(".");
       if (dot < 0) return false;
       h = h.slice(dot + 1);

@@ -303,6 +303,436 @@ for (const b of document.querySelectorAll("[data-lang]")) b.addEventListener("cl
 $("lang-restart").addEventListener("click", () => Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit | Ci.nsIAppStartup.eRestart));
 paintLang();
 
+// Secure DNS (roadmap 50): DNS over HTTPS with fallback (network.trr.mode 2)
+const DNS = {
+  cloudflare: "https://cloudflare-dns.com/dns-query",
+  quad9: "https://dns.quad9.net/dns-query",
+  adguard: "https://dns.adguard-dns.com/dns-query",
+};
+{
+  const sel = $("dns");
+  const mode = Services.prefs.getIntPref("network.trr.mode", 0);
+  const uri = Services.prefs.getStringPref("network.trr.uri", "");
+  sel.value = mode === 2 || mode === 3 ? (Object.keys(DNS).find(k => DNS[k] === uri) || "cloudflare") : "off";
+  sel.addEventListener("change", () => {
+    if (sel.value === "off") {
+      Services.prefs.setIntPref("network.trr.mode", 5); // 5 = off by choice
+    } else {
+      Services.prefs.setStringPref("network.trr.uri", DNS[sel.value]);
+      Services.prefs.setStringPref("network.trr.custom_uri", DNS[sel.value]);
+      Services.prefs.setIntPref("network.trr.mode", 2);
+    }
+  });
+}
+
+// Light Profiles (roadmap 27): Gecko containers (contextual identities)
+const { ContextualIdentityService } = ChromeUtils.importESModule("resource://gre/modules/ContextualIdentityService.sys.mjs");
+const CT_COLORS = ["blue", "turquoise", "green", "yellow", "orange", "red", "pink", "purple"];
+function paintContainers() {
+  const ul = $("containers");
+  ul.textContent = "";
+  for (const id of ContextualIdentityService.getPublicIdentities()) {
+    const name = ContextualIdentityService.getUserContextLabel(id.userContextId);
+    const li = document.createElement("li");
+    const dot = document.createElement("span");
+    dot.className = "ct-dot";
+    dot.style.background = `var(--ct-${id.color}, ${id.color})`;
+    const label = document.createElement("strong");
+    label.textContent = name;
+    const open = document.createElement("button");
+    open.textContent = "New tab";
+    open.addEventListener("click", () => {
+      const win = Services.wm.getMostRecentWindow("navigator:browser");
+      win.gBrowser.selectedTab = win.gBrowser.addTab("about:newtab", {
+        userContextId: id.userContextId, triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+    });
+    const del = document.createElement("button");
+    del.textContent = "Remove";
+    del.addEventListener("click", () => { ContextualIdentityService.remove(id.userContextId); paintContainers(); });
+    li.append(dot, label, open, del);
+    ul.append(li);
+  }
+}
+$("ct-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("ct-name").value.trim().slice(0, 30);
+  if (!name) return;
+  const n = ContextualIdentityService.getPublicIdentities().length;
+  ContextualIdentityService.create(name, "fingerprint", CT_COLORS[n % CT_COLORS.length]);
+  $("ct-name").value = "";
+  paintContainers();
+});
+paintContainers();
+
+// Backup & restore (roadmap 43): bookmarks + comix.* prefs + theme in one JSON file
+const BACKUP_PREFS = /^(comix\.|extensions\.activeThemeID$|browser\.startup\.homepage$|privacy\.globalprivacycontrol\.enabled$|network\.trr\.(mode|uri|custom_uri)$|sidebar\.verticalTabs$)/;
+// v1.6: data counters are per computer, not restored
+const BACKUP_SKIP = /^comix\.(update\.lastCheck|focus\.until|adblock\.blockedTotal|data\.(bytes|sites|month|warned))$/;
+async function pickFile(save) {
+  const fp = Cc["@mozilla.org/filepicker;1"].createInstance(Ci.nsIFilePicker);
+  fp.init(window.browsingContext, save ? "Save Comix backup" : "Restore Comix backup", save ? Ci.nsIFilePicker.modeSave : Ci.nsIFilePicker.modeOpen);
+  fp.appendFilter("Comix backup", "*.comixbackup;*.json");
+  if (save) fp.defaultString = `Comix-backup-${new Date().toISOString().slice(0, 10)}.comixbackup`;
+  const r = await new Promise(res => fp.open(res));
+  return r === Ci.nsIFilePicker.returnCancel ? null : fp.file.path;
+}
+$("backup-save").addEventListener("click", async () => {
+  const path = await pickFile(true);
+  if (!path) return;
+  try {
+    const { PlacesBackups } = ChromeUtils.importESModule("resource://gre/modules/PlacesBackups.sys.mjs");
+    const [bookmarks, count] = await PlacesBackups.getBookmarksTree();
+    const prefs = {};
+    for (const name of Services.prefs.getChildList("")) {
+      if (!BACKUP_PREFS.test(name) || BACKUP_SKIP.test(name) || !Services.prefs.prefHasUserValue(name)) continue;
+      const t = Services.prefs.getPrefType(name);
+      prefs[name] = t === Services.prefs.PREF_BOOL ? { b: Services.prefs.getBoolPref(name) }
+        : t === Services.prefs.PREF_INT ? { i: Services.prefs.getIntPref(name) } : { s: Services.prefs.getStringPref(name) };
+    }
+    const data = { format: "comix-backup", version: 1, created: new Date().toISOString(),
+      comix: Services.prefs.getStringPref("comix.version", ""), prefs, bookmarks };
+    await IOUtils.writeUTF8(path, JSON.stringify(data));
+    $("backup-result").textContent = `Saved ${count} bookmarks and ${Object.keys(prefs).length} settings to ${PathUtils.filename(path)}.`;
+  } catch (e) {
+    console.error("Comix backup:", e);
+    $("backup-result").textContent = "Couldn't save the backup: " + e.message;
+  }
+});
+$("backup-load").addEventListener("click", async () => {
+  const path = await pickFile(false);
+  if (!path) return;
+  try {
+    const data = JSON.parse(await IOUtils.readUTF8(path));
+    if (data?.format !== "comix-backup") throw new Error("this is not a Comix backup file");
+    let n = 0;
+    for (const [name, v] of Object.entries(data.prefs || {})) {
+      if (!BACKUP_PREFS.test(name)) continue; // only Comix-owned settings are restored
+      if ("b" in v) Services.prefs.setBoolPref(name, !!v.b);
+      else if ("i" in v) Services.prefs.setIntPref(name, v.i | 0);
+      else if ("s" in v) Services.prefs.setStringPref(name, String(v.s));
+      n++;
+    }
+    let bm = 0;
+    if (data.bookmarks) {
+      const tmp = PathUtils.join(PathUtils.tempDir, "comix-restore-bookmarks.json");
+      await IOUtils.writeUTF8(tmp, JSON.stringify(data.bookmarks));
+      const { BookmarkJSONUtils } = ChromeUtils.importESModule("resource://gre/modules/BookmarkJSONUtils.sys.mjs");
+      bm = await BookmarkJSONUtils.importFromFile(tmp, { replace: $("backup-replace").checked });
+      await IOUtils.remove(tmp, { ignoreAbsent: true });
+    }
+    const theme = data.prefs?.["extensions.activeThemeID"]?.s;
+    if (theme) {
+      const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
+      (await AddonManager.getAddonByID(theme))?.enable();
+    }
+    $("backup-result").textContent = `Restored ${bm} bookmarks and ${n} settings. Some changes show after a restart.`;
+  } catch (e) {
+    console.error("Comix restore:", e);
+    $("backup-result").textContent = "Couldn't restore: " + e.message;
+  }
+});
+
+/* ---------- Filter lists (roadmap 51) ---------- */
+function paintLists() {
+  const n = Services.prefs.getIntPref("comix.adblock.listCount", 0);
+  if (Services.prefs.getBoolPref("comix.adblock.lists", false) && n) {
+    $("lists-note").textContent = `${n.toLocaleString()} extra ad and tracker domains are blocked. Updated once a week.`;
+  }
+}
+Services.prefs.addObserver("comix.adblock.listCount", paintLists);
+addEventListener("unload", () => Services.prefs.removeObserver("comix.adblock.listCount", paintLists));
+paintLists();
+
+/* ---------- Custom shortcuts (roadmap 52) ---------- */
+const KEY_NAMES = { commandBar: "Command Bar", readLater: "Save page for later", note: "Note for this site", lock: "Lock Comix",
+  tools: "Dev Tools page", annotate: "Screenshot and draw", focus: "Focus Mode (25 min)", downloads: "Downloads" };
+const KEY_DEFAULTS = { commandBar: "Ctrl+K", readLater: "Alt+Shift+R", note: "Alt+Shift+N", lock: "", tools: "", annotate: "", focus: "", downloads: "" };
+function readKeys() { try { return { ...KEY_DEFAULTS, ...JSON.parse(Services.prefs.getStringPref("comix.keys", "{}")) }; } catch { return { ...KEY_DEFAULTS }; } }
+function comboOf(e) {
+  if (["Control", "Alt", "Shift", "Meta", "OS"].includes(e.key)) return "";
+  const k = /^Key[A-Z]$/.test(e.code) ? e.code.slice(3) : /^Digit\d$/.test(e.code) ? e.code.slice(5)
+    : /^F\d+$/.test(e.code) ? e.code : e.key.length === 1 ? e.key.toUpperCase() : e.key;
+  return [e.ctrlKey && "Ctrl", e.altKey && "Alt", e.shiftKey && "Shift", e.metaKey && "Meta", k].filter(Boolean).join("+");
+}
+function paintKeys() {
+  const keys = readKeys();
+  $("key-list").replaceChildren(...Object.keys(KEY_NAMES).map(a => {
+    const row = document.createElement("label");
+    row.className = "field-row";
+    const name = document.createElement("span");
+    name.textContent = KEY_NAMES[a];
+    const box = document.createElement("input");
+    box.className = "key-box";
+    box.readOnly = true;
+    box.value = keys[a] || "";
+    box.placeholder = "None";
+    box.addEventListener("keydown", e => {
+      if (e.key === "Tab") return;
+      e.preventDefault();
+      const all = readKeys();
+      if (e.key === "Backspace" || e.key === "Delete") all[a] = "";
+      else {
+        const c = comboOf(e);
+        if (!c) return;
+        if (!/^(Ctrl|Alt|Meta)\+|^F\d+$/.test(c)) { $("keys-status").textContent = "Use Ctrl or Alt with a key (or an F key)."; return; }
+        const clash = Object.keys(all).find(x => x !== a && all[x] === c);
+        if (clash) { $("keys-status").textContent = `${c} is already used for ${KEY_NAMES[clash]}.`; return; }
+        all[a] = c;
+      }
+      Services.prefs.setStringPref("comix.keys", JSON.stringify(all));
+      $("keys-status").textContent = "Saved.";
+      paintKeys();
+    });
+    row.append(name, box);
+    return row;
+  }));
+}
+$("keys-reset").addEventListener("click", () => { Services.prefs.clearUserPref("comix.keys"); $("keys-status").textContent = "Back to the default shortcuts."; paintKeys(); });
+paintKeys();
+
+/* ---------- Browser lock (roadmap 74) ---------- */
+const ComixLock = comixMod("ComixLock");
+function paintLock(msg = "") {
+  const on = ComixLock.enabled;
+  $("lock-old").hidden = !on;
+  $("lock-off").hidden = $("lock-now").hidden = !on;
+  $("lock-set").textContent = on ? "Change PIN" : "Turn on lock";
+  $("lock-new").required = !on;
+  $("lock-status").textContent = msg || (on ? "Lock is on." : "Lock is off.");
+}
+$("lock-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const pin = $("lock-new").value;
+  if (pin.length < 4) return paintLock("Use at least 4 characters.");
+  if (ComixLock.enabled && !(await ComixLock.check($("lock-old").value)).ok) return paintLock("The current PIN is wrong.");
+  await ComixLock.setPin(pin);
+  $("lock-form").reset();
+  paintLock("Saved. Comix will ask for it next time it opens.");
+});
+$("lock-off").addEventListener("click", async () => {
+  if (!(await ComixLock.remove($("lock-old").value))) return paintLock("Type your current PIN first.");
+  $("lock-form").reset();
+  paintLock("Lock is off.");
+});
+$("lock-now").addEventListener("click", () => ComixLock.lockNow());
+paintLock();
+
+/* ---------- Site permissions (roadmap 30) ---------- */
+const PERM_NAMES = { camera: "Camera", microphone: "Microphone", geo: "Location", "desktop-notification": "Notifications",
+  screen: "Screen sharing", popup: "Pop-ups", "autoplay-media": "Autoplay", xr: "VR", "persistent-storage": "Storage",
+  "open-protocol-handler": "Open apps", install: "Install add-ons", "midi-sysex": "MIDI", "storage-access": "Cross-site cookies" };
+function paintPerms() {
+  const ul = $("perm-list");
+  const f = $("perm-filter").value;
+  ul.textContent = "";
+  const list = Services.perms.all.filter(p => PERM_NAMES[p.type] && (!f || p.type === f) &&
+    /^https?:/.test(p.principal.origin) && (p.capability === 1 || p.capability === 2))
+    .sort((a, b) => a.principal.origin.localeCompare(b.principal.origin));
+  if (!list.length) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = "No sites have special permissions.";
+    ul.append(li);
+    return;
+  }
+  for (const p of list) {
+    const li = document.createElement("li");
+    const site = document.createElement("span");
+    site.className = "rule-text";
+    site.textContent = p.principal.origin.replace(/^https?:\/\//, "");
+    const what = document.createElement("span");
+    what.textContent = PERM_NAMES[p.type];
+    const sel = document.createElement("select");
+    for (const [v, l] of [[1, "Allow"], [2, "Block"]]) sel.append(new Option(l, v, false, p.capability === v));
+    sel.addEventListener("change", () => {
+      Services.perms.addFromPrincipal(p.principal, p.type, Number(sel.value), Ci.nsIPermissionManager.EXPIRE_NEVER);
+    });
+    const del = document.createElement("button");
+    del.textContent = "Remove";
+    del.addEventListener("click", () => { Services.perms.removePermission(p); paintPerms(); });
+    li.append(site, what, sel, del);
+    ul.append(li);
+  }
+}
+$("perm-filter").addEventListener("change", paintPerms);
+paintPerms();
+
+/* ---------- Dead bookmark check (roadmap 78) ---------- */
+$("bm-check").addEventListener("click", async () => {
+  const btn = $("bm-check");
+  btn.disabled = true;
+  const ul = $("bm-list");
+  ul.textContent = "";
+  try {
+    const { PlacesUtils } = ChromeUtils.importESModule("resource://gre/modules/PlacesUtils.sys.mjs");
+    const marks = [];
+    const db = await PlacesUtils.promiseDBConnection();
+    const rows = await db.execute(`SELECT b.guid, b.title, h.url FROM moz_bookmarks b JOIN moz_places h ON h.id = b.fk
+      WHERE b.type = 1 AND (h.url LIKE 'http://%' OR h.url LIKE 'https://%')`);
+    for (const r of rows) marks.push({ guid: r.getResultByName("guid"), title: r.getResultByName("title"), url: r.getResultByName("url") });
+    let done = 0, dead = 0;
+    $("bm-status").textContent = `Checking ${marks.length} bookmarks…`;
+    const check = async m => {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 10000);
+      let bad = "";
+      try {
+        let res = await fetch(m.url, { method: "HEAD", signal: ctl.signal, redirect: "follow", credentials: "omit", cache: "no-store" });
+        if (res.status === 405 || res.status === 403) res = await fetch(m.url, { signal: ctl.signal, redirect: "follow", credentials: "omit", cache: "no-store" });
+        if (res.status === 404 || res.status === 410) bad = `Not found (${res.status})`;
+        else if (res.status >= 500) bad = `Server error (${res.status})`;
+      } catch (e) {
+        bad = e.name === "AbortError" ? "Too slow — no answer in 10 s" : "Site can't be reached";
+      } finally { clearTimeout(t); }
+      done++;
+      $("bm-status").textContent = `Checked ${done} of ${marks.length}…`;
+      if (!bad) return;
+      dead++;
+      const li = document.createElement("li");
+      const tx = document.createElement("span");
+      tx.className = "rule-text";
+      tx.textContent = `${m.title || m.url} — ${bad}`;
+      tx.title = m.url;
+      const open = document.createElement("a");
+      open.href = m.url;
+      open.target = "_blank";
+      open.textContent = "Open";
+      const del = document.createElement("button");
+      del.textContent = "Remove";
+      del.addEventListener("click", async () => { await PlacesUtils.bookmarks.remove(m.guid); li.remove(); });
+      li.append(tx, open, del);
+      ul.append(li);
+    };
+    // 6 at a time, so the network isn't flooded
+    const queue = [...marks];
+    await Promise.all(Array.from({ length: 6 }, async () => { while (queue.length) await check(queue.shift()); }));
+    $("bm-status").textContent = dead ? `${dead} of ${marks.length} bookmarks look broken.` : `All ${marks.length} bookmarks work.`;
+  } catch (e) {
+    console.error("Comix bookmark check:", e);
+    $("bm-status").textContent = "Couldn't check: " + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+/* ---------- Data use (roadmap 26/44) ---------- */
+const ComixNet = comixMod("ComixNet");
+function gb(b) {
+  if (!b) return "0 MB";
+  const mb = b / 1048576;
+  return mb >= 1024 ? (mb / 1024).toFixed(2) + " GB" : mb >= 10 ? Math.round(mb) + " MB" : mb.toFixed(1) + " MB";
+}
+function paintData() {
+  const u = ComixNet.usage;
+  const limit = Services.prefs.getIntPref("comix.data.limitGB", 0);
+  $("data-month").textContent = gb(u.bytes);
+  $("data-left").textContent = limit ? gb(Math.max(0, limit * 1073741824 - u.bytes)) : "No limit";
+  $("data-limit").value = String(limit);
+  const ul = $("data-sites");
+  ul.textContent = "";
+  const top = Object.entries(u.sites).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  if (!top.length) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = "Nothing yet this month.";
+    ul.append(li);
+  }
+  for (const [site, bytes] of top) {
+    const li = document.createElement("li");
+    const a = document.createElement("span");
+    a.textContent = site;
+    const b = document.createElement("strong");
+    b.textContent = gb(bytes);
+    li.append(a, b);
+    ul.append(li);
+  }
+}
+$("data-limit").addEventListener("change", e => {
+  Services.prefs.setIntPref("comix.data.limitGB", Number(e.target.value) || 0);
+  Services.prefs.setIntPref("comix.data.warned", 0);
+  paintData();
+});
+$("data-reset").addEventListener("click", () => { ComixNet.reset(); paintData(); });
+paintData();
+setInterval(paintData, 5000);
+
+/* ---------- Request rules (roadmap 60) ---------- */
+function readRules() {
+  try { const r = JSON.parse(Services.prefs.getStringPref("comix.rules", "[]")); return Array.isArray(r) ? r : []; } catch { return []; }
+}
+function writeRules(list) { Services.prefs.setStringPref("comix.rules", JSON.stringify(list)); paintRules(); }
+function paintRules() {
+  const ul = $("rule-list");
+  ul.textContent = "";
+  const list = readRules();
+  if (!list.length) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = "No rules yet.";
+    ul.append(li);
+  }
+  list.forEach((r, i) => {
+    const li = document.createElement("li");
+    const t = document.createElement("span");
+    t.className = "rule-text";
+    t.textContent = r.action === "block" ? `Block ${r.match}`
+      : r.action === "redirect" ? `${r.match} → ${r.value}` : `${r.match} + ${r.header}: ${r.value}`;
+    const on = document.createElement("input");
+    on.type = "checkbox";
+    on.checked = !!r.on;
+    on.title = "On / off";
+    on.addEventListener("change", () => { const l = readRules(); l[i].on = on.checked; writeRules(l); });
+    const del = document.createElement("button");
+    del.textContent = "Remove";
+    del.addEventListener("click", () => { const l = readRules(); l.splice(i, 1); writeRules(l); });
+    li.append(t, on, del);
+    ul.append(li);
+  });
+}
+function paintRuleForm() {
+  const a = $("rule-action").value;
+  $("rule-header").hidden = a !== "header";
+  $("rule-value").hidden = a === "block";
+  $("rule-value").placeholder = a === "redirect" ? "New address (https://…)" : "Header value";
+  $("rule-header").required = a === "header";
+  $("rule-value").required = a === "redirect";
+}
+$("rule-action").addEventListener("change", paintRuleForm);
+$("rule-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const action = $("rule-action").value;
+  const value = $("rule-value").value.trim();
+  if (action === "redirect" && !/^https?:\/\//i.test(value)) { $("rule-value").focus(); return; }
+  const l = readRules();
+  l.push({ on: true, match: $("rule-match").value.trim(), action, value, header: $("rule-header").value.trim() });
+  writeRules(l);
+  $("rule-form").reset();
+  paintRuleForm();
+});
+paintRuleForm();
+paintRules();
+
+/* ---------- General / Developer mode (v1.6) ---------- */
+const ComixMode = comixMod("ComixMode");
+function paintMode() {
+  const dev = ComixMode.isDev;
+  for (const c of document.querySelectorAll(".mode-card")) {
+    const on = c.dataset.mode === (ComixMode.chosen ? ComixMode.mode : "developer");
+    c.classList.toggle("on", on);
+    c.setAttribute("aria-checked", String(on));
+  }
+  for (const el of document.querySelectorAll(".dev-only")) el.hidden = !dev;
+}
+for (const c of document.querySelectorAll(".mode-card")) {
+  c.addEventListener("click", () => {
+    ComixMode.set(c.dataset.mode);
+    // the switches above read these prefs once; refresh them
+    for (const el of document.querySelectorAll("input[data-pref]")) el.checked = Services.prefs.getBoolPref(el.dataset.pref, false);
+    paintMode();
+  });
+}
+paintMode();
+
 $("v-comix").textContent = Services.prefs.getStringPref("comix.version", "dev");
 $("v-engine").textContent = "Gecko " + Services.appinfo.platformVersion;
 

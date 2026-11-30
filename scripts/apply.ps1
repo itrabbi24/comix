@@ -13,7 +13,8 @@ function Write-Utf8($path, $text) { [IO.File]::WriteAllText($path, $text, $utf8)
 $patched = @("browser/base/jar.mn", "browser/base/content/browser.xhtml",
   "browser/components/about/AboutRedirector.cpp", "browser/components/about/components.conf",
   "browser/moz.configure", "browser/app/module.ver", "browser/app/pbproxy/module.ver",
-  "browser/themes/addons/jar.mn", "browser/themes/BuiltInThemeConfig.sys.mjs")
+  "browser/themes/addons/jar.mn", "browser/themes/BuiltInThemeConfig.sys.mjs",
+  "toolkit/content/aboutNetError.mjs")
 git -C $engine checkout -- $patched
 
 # 0b) Vendor = Rotexit in comix.exe file properties and application.ini.
@@ -154,7 +155,7 @@ $xhtml = Join-Path $engine "browser\base\content\browser.xhtml"
 $x = Get-Content $xhtml -Raw
 $anchor = '<script src="chrome://browser/content/browser-main.js"></script>'
 if (-not $x.Contains($anchor)) { throw "Anchor not found in browser.xhtml" }
-$x = $x.Replace($anchor, $anchor + "`n  <link rel=`"stylesheet`" href=`"chrome://browser/content/comix/comix-ui.css`" />`n  <script src=`"chrome://browser/content/comix/comix-tabsleep.js`"></script>`n  <script src=`"chrome://browser/content/comix/comix-commandbar.js`"></script>`n  <script src=`"chrome://browser/content/comix/comix-workspaces.js`"></script>`n  <script src=`"chrome://browser/content/comix/comix-adblock-ui.js`"></script>")
+$x = $x.Replace($anchor, $anchor + "`n  <link rel=`"stylesheet`" href=`"chrome://browser/content/comix/comix-ui.css`" />`n  <script src=`"chrome://browser/content/comix/comix-tabsleep.js`"></script>`n  <script src=`"chrome://browser/content/comix/comix-commandbar.js`"></script>`n  <script src=`"chrome://browser/content/comix/comix-workspaces.js`"></script>`n  <script src=`"chrome://browser/content/comix/comix-adblock-ui.js`"></script>`n  <script src=`"chrome://browser/content/comix/comix-devtools-ui.js`"></script>`n  <script src=`"chrome://browser/content/comix/comix-profiles-ui.js`"></script>")
 Write-Utf8 $xhtml $x
 
 # 4) Register about:comix (settings) and about:comix-welcome (first-run page)
@@ -173,13 +174,39 @@ $entry = @'
      nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},
     {"comix-focus", "chrome://browser/content/comix/focus.html",
      nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},
+    {"comix-md", "chrome://browser/content/comix/markdown.html",
+     nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},
+    {"comix-api", "chrome://browser/content/comix/api.html",
+     nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},
+    // device preview frames other sites, so it is a normal unprivileged content page
+    {"comix-devices", "chrome://browser/content/comix/devices.html",
+     nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT | nsIAboutModule::ALLOW_SCRIPT |
+         nsIAboutModule::URI_MUST_LOAD_IN_CHILD},
+    {"comix-help", "chrome://browser/content/comix/help.html",
+     nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},
+    {"comix-tools", "chrome://browser/content/comix/tools.html",
+     nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},
+    // JS playground runs user code, so it is a plain content page (never privileged)
+    {"comix-play", "chrome://browser/content/comix/play.html",
+     nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT | nsIAboutModule::ALLOW_SCRIPT |
+         nsIAboutModule::URI_MUST_LOAD_IN_CHILD},
+    // Comi Run, the offline game: a plain content page so the network error page can link to it
+    {"comix-game", "chrome://browser/content/comix/game.html",
+     nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT | nsIAboutModule::ALLOW_SCRIPT |
+         nsIAboutModule::URI_MUST_LOAD_IN_CHILD},
 
 '@
 Write-Utf8 $cpp ($c.Replace($anchor, $entry.Replace("`r`n", "`n") + $anchor))
 $conf = Join-Path $engine "browser\components\about\components.conf"
 $c = Get-Content $conf -Raw
 if ($c -notmatch "    'policies',") { throw "Anchor not found in components.conf" }
-Write-Utf8 $conf ($c.Replace("    'policies',", "    'comix',`n    'comix-welcome',`n    'comix-newtab',`n    'comix-downloads',`n    'comix-focus',`n    'policies',"))
+Write-Utf8 $conf ($c.Replace("    'policies',", "    'comix',`n    'comix-welcome',`n    'comix-newtab',`n    'comix-downloads',`n    'comix-focus',`n    'comix-md',`n    'comix-api',`n    'comix-devices',`n    'comix-game',`n    'comix-help',`n    'comix-tools',`n    'comix-play',`n    'policies',"))
+
+# 4b) (v1.6) Network error page: load comix-neterror.mjs ("No internet? Play Comi Run" card)
+$ne = Join-Path $engine "toolkit\content\aboutNetError.mjs"
+$n = Get-Content $ne -Raw
+if (-not $n.Contains("main();")) { throw "Anchor not found in aboutNetError.mjs" }
+Write-Utf8 $ne ($n.TrimEnd() + "`n`n// Comix: offline game card`nimport(`"chrome://browser/content/comix/comix-neterror.mjs`").catch(() => {});`n")
 
 # 5) Build config
 Copy-Item -Force (Join-Path $root "mozconfig") (Join-Path $engine "mozconfig")
