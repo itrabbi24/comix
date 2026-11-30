@@ -25,8 +25,8 @@ foreach ($mv in "browser\app\module.ver", "browser\app\pbproxy\module.ver") {
   $f = Join-Path $engine $mv
   $t = Get-Content $f -Raw -Encoding Default
   $t = $t -replace 'WIN32_MODULE_COMPANYNAME=[^\r\n]*', 'WIN32_MODULE_COMPANYNAME=Rotexit'
-  $t = $t -replace 'WIN32_MODULE_COPYRIGHT=[^\r\n]*', 'WIN32_MODULE_COPYRIGHT=Comix by Rotexit. Based on Mozilla Firefox source code, MPL 2.0.'
-  $t = $t -replace 'WIN32_MODULE_TRADEMARKS=[^\r\n]*', 'WIN32_MODULE_TRADEMARKS=Comix is developed by Rotexit.'
+  $t = $t -replace 'WIN32_MODULE_COPYRIGHT=[^\r\n]*', 'WIN32_MODULE_COPYRIGHT=Comix by rotexit. Based on Mozilla Firefox source code, MPL 2.0.'
+  $t = $t -replace 'WIN32_MODULE_TRADEMARKS=[^\r\n]*', 'WIN32_MODULE_TRADEMARKS=Comix is developed by rotexit.'
   Write-Utf8 $f $t
 }
 
@@ -49,11 +49,11 @@ Copy-Item -Force "$root\branding\logo\comix-wordmark.svg" "$brand\content\firefo
 $nsi = Get-Content "$brand\branding.nsi" -Raw
 $nsi = $nsi -replace '!define BrandFullNameInternal "[^"]*"', '!define BrandFullNameInternal "Comix"'
 $nsi = $nsi -replace '!define BrandFullName\s+"[^"]*"', '!define BrandFullName         "Comix"'
-$nsi = $nsi -replace '!define CompanyName\s+"[^"]*"', '!define CompanyName           "Rotexit"'
+$nsi = $nsi -replace '!define CompanyName\s+"[^"]*"', '!define CompanyName           "rotexit"'
 $nsi = $nsi -replace '!define URLInfoAbout\s+"[^"]*"', '!define URLInfoAbout          "https://rotexit.com/"'
 $nsi = $nsi -replace '!define HelpLink\s+"[^"]*"', '!define HelpLink              "https://rotexit.com/"'
 $nsi = $nsi -replace '!define Channel "[^"]*"', '!define Channel "release"'
-$nsi = $nsi -replace '!define CertNameDownload\s+"[^"]*"', '!define CertNameDownload   "Rotexit"'
+$nsi = $nsi -replace '!define CertNameDownload\s+"[^"]*"', '!define CertNameDownload   "rotexit"'
 Write-Utf8 "$brand\branding.nsi" $nsi
 
 # Version pref so Comix's own version is visible in about:config / welcome page
@@ -62,17 +62,30 @@ Add-Content -Path "$brand\pref\firefox-branding.js" -Value "pref(`"comix.version
 # 1b) No foxes: every Firefox fox/"Kit" mascot picture becomes Comi (the Comix mascot),
 #     small fox/Firefox icons become the Comix logo. Restored from git first (idempotent).
 $foxFiles = git -C $engine ls-files | Where-Object {
-  $_ -match '(kit-|fox|firefox-mascot|firefox-motion|preferences/mozilla-logo)[^/]*\.(svg|png)$' -and
+  # v1.7: also kit.svg/kit.png/kit.gif, *-kit.svg and .gif doodles (Kit looked like a cat to the user)
+  # $_ -match '(kit-|fox|firefox-mascot|firefox-motion|preferences/mozilla-logo)[^/]*\.(svg|png)$' -and
+  $_ -match '(kit-|[/-]kit|fox|firefox-mascot|firefox-motion|preferences/mozilla-logo)[^/]*\.(svg|png|gif)$' -and
   $_ -notmatch 'test|stories|/docs/|third_party|devtools|flatpak|branding/(aurora|nightly|official|unofficial)/'
 }
 git -C $engine checkout -- $foxFiles
 $smallIcons = 'mozilla-logo\.svg$|firefox-view\.svg$|window-firefox\.svg$|sidebar/firefox\.svg$|sidebar/foxy\.svg$|avatar-fox|smiling-fox-icon|newtab/data/content/assets/firefox\.svg$|share-firefox|firefox-enterprise'
 foreach ($f in $foxFiles) {
   $dst = Join-Path $engine $f
-  if ($f -like "*.png") { Copy-Item -Force "$gen\comix-mascot.png" $dst }
+  if ($f -like "*.png" -or $f -like "*.gif") { Copy-Item -Force "$gen\comix-mascot.png" $dst }
   elseif ($f -match $smallIcons) { Copy-Item -Force "$root\branding\logo\comix-logo.svg" $dst }
   else { Copy-Item -Force "$root\branding\logo\comix-mascot.svg" $dst }
 }
+
+# 1b1) v1.7: Firefox-style scene illustrations become Comix ones (Comi offline / empty).
+$swap = @{
+  "toolkit/themes/shared/illustrations/no-connection.svg" = "src\browser\comix\comix-offline.svg";
+  "browser/extensions/newtab/data/content/assets/lists-empty-state-light.svg" = "src\browser\comix\comix-empty.svg";
+  "browser/extensions/newtab/data/content/assets/lists-empty-state-dark.svg" = "src\browser\comix\comix-empty.svg";
+  "browser/themes/shared/addons/extensions-panel-empty-onboarding.svg" = "src\browser\comix\comix-empty.svg";
+  "browser/themes/shared/illustrations/tab-groups.svg" = "src\browser\comix\comix-empty.svg"
+}
+git -C $engine checkout -- @($swap.Keys)
+foreach ($k in $swap.Keys) { Copy-Item -Force (Join-Path $root $swap[$k]) (Join-Path $engine $k) }
 
 # 1b2) No "Firefox" in visible text: English UI strings (.ftl/.properties/.dtd) say Comix.
 #      Case-sensitive whole word, so ids like "-firefox-home" or "shareFirefoxLink" stay intact.
@@ -90,7 +103,7 @@ foreach ($f in $l10nFiles) {
   for ($i = 0; $i -lt $lines.Count; $i++) {
     if ($lines[$i] -match '^\s*#') { continue }
     $lines[$i] = $lines[$i] -creplace '\bMozilla Firefox\b', 'Comix' -creplace '\bFirefox\b', 'Comix' `
-      -creplace '\bMozilla(?! Public License)\b', 'Rotexit'
+      -creplace '\bMozilla(?! Public License)\b', 'rotexit'
   }
   [IO.File]::WriteAllText($f, ($lines -join "`n") + "`n", $utf8)
 }
@@ -108,7 +121,7 @@ foreach ($rel in $helpPages) {
     if ($lines[$i] -match '<!--') { $inComment = $true }
     if (-not $inComment) {
       $lines[$i] = $lines[$i] -creplace '\bMozilla Firefox\b', 'Comix' -creplace '\bFirefox\b', 'Comix' `
-        -creplace '\bMozilla(?! Public License)\b', 'Rotexit'
+        -creplace '\bMozilla(?! Public License)\b', 'rotexit'
     }
     if ($lines[$i] -match '-->') { $inComment = $false }
   }

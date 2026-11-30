@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!-- Comix update page — Developed by rotexit (rotexit.com) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src chrome:; img-src chrome: data:; style-src chrome: 'unsafe-inline'">
+<meta name="color-scheme" content="light dark">
+<title>Update Comix</title>
+<link rel="icon" href="chrome://branding/content/icon32.png">
+<link rel="stylesheet" href="chrome://browser/content/comix/update.css">
+</head>
+<body>
+<main class="card">
+  <div class="sky" aria-hidden="true">
+    <span class="star s1"></span><span class="star s2"></span><span class="star s3"></span><span class="star s4"></span>
+    <img class="comi" src="chrome://browser/content/comix/comix-mascot.svg" alt="">
+  </div>
+  <h1 id="title">Checking for updates…</h1>
+  <p class="sub" id="sub">You have Comix <b id="cur"></b>.</p>
+  <section id="notes-box" hidden>
+    <h2>What's new</h2>
+    <p id="notes"></p>
+  </section>
+  <div id="bar-box" hidden>
+    <div class="bar"><div id="bar"></div></div>
+    <p class="status" id="status" role="status"></p>
+  </div>
+  <div class="actions">
+    <button id="go" class="primary" hidden>Download update</button>
+    <button id="install" class="primary" hidden>Restart and install</button>
+    <button id="later">Later</button>
+  </div>
+  <p class="foot">Updates come from rotexit · nothing is installed without your click</p>
+</main>
+<script src="chrome://browser/content/comix/update.js"></script>
+</body>
+</html>

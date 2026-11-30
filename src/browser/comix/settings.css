@@ -1,4 +1,4 @@
-/* about:comix — Developed by Rotexit (rotexit.com) */
+/* about:comix — Developed by rotexit (rotexit.com) */
 :root {
   --bg: #F6F4FF; --card: #FFFFFF; --ink: #1B1530; --muted: #5E5878; --line: rgba(27, 21, 48, 0.10);
   --accent: #6D5BFF; --accent2: #C447E0;
@@ -113,3 +113,28 @@ button.primary:hover { background: color-mix(in srgb, var(--accent) 88%, black);
   border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
 .key-box:focus { outline: 2px solid var(--accent); }
 .key-list .field-row:first-child { border-top: 0; }
+
+/* v1.7 profile manager */
+.profiles li.profile { background: color-mix(in srgb, currentColor 4%, transparent); border: 1px solid color-mix(in srgb, currentColor 8%, transparent); }
+.profiles li.profile.current { border-color: color-mix(in srgb, var(--accent, #6D5BFF) 55%, transparent); }
+.profiles .avatar { flex: none !important; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 15px; }
+.profiles .pinfo { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.profiles .pinfo small { opacity: .65; font-size: 12.5px; }
+.profiles li button { padding: 5px 14px; font-size: 13px; }
+.profiles li button.danger { color: #D64545; }
+.profile-add input { flex: 1; min-width: 180px; }
+.presets { gap: 6px; align-items: center; }
+.presets button { padding: 4px 12px; font-size: 13px; }
+
+/* v1.7 Backup & restore redesign */
+.backup-what { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 4px 0 14px; }
+.backup-what li { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent, #6D5BFF) 12%, transparent); }
+.backup-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+@media (max-width: 640px) { .backup-tiles { grid-template-columns: 1fr; } }
+.backup-tile { display: flex; align-items: center; gap: 12px; text-align: start; padding: 14px 16px !important; border-radius: 14px !important; }
+.backup-tile b { display: block; font-size: 15px; }
+.backup-tile small { display: block; font-weight: 400; opacity: .75; font-size: 12.5px; margin-top: 2px; }
+.backup-tile .bt-icon { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; font-weight: 700;
+  background: color-mix(in srgb, currentColor 14%, transparent); }
+#backup-last { margin: 4px 0 8px; }
+.backup-result:empty { display: none; }

@@ -1,4 +1,4 @@
-/* Comix developer tools — window UI (v1.6). Developed by Rotexit (rotexit.com)
+/* Comix developer tools — window UI (v1.6). Developed by rotexit (rotexit.com)
  *  - JS error badge in the address bar (roadmap 56): red count, click opens the console
  *  - Web Vitals HUD toggle (roadmap 55) — Ctrl+K "Web Vitals"
  *  - Right-click "Copy element" → as image / HTML / CSS (roadmap 66)

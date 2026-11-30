@@ -1,4 +1,4 @@
-/* Comix Tab Sleep — Developed by Rotexit (rotexit.com)
+/* Comix Tab Sleep — Developed by rotexit (rotexit.com)
  * Loaded in every browser window (browser.xhtml). Every minute, unloads ("discards")
  * background tabs that have not been used for comix.tabs.sleep.afterMinutes, which
  * frees their RAM. A sleeping tab reloads when clicked.

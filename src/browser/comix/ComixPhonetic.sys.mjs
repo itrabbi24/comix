@@ -1,4 +1,4 @@
-/* Comix Bangla phonetic typing (roadmap 71). Developed by Rotexit (rotexit.com)
+/* Comix Bangla phonetic typing (roadmap 71). Developed by rotexit (rotexit.com)
  * Avro-style English-letters-to-Bangla rules, written for Comix: "ami tomake bhalobashi"
  * becomes "আমি তোমাকে ভালোবাসি". A word is converted when you type a space, Enter or
  * punctuation after it. Capital letters matter only where they change the sound

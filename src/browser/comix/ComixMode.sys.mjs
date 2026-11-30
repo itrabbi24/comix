@@ -1,4 +1,4 @@
-/* Comix usage mode: General or Developer. Developed by Rotexit (rotexit.com)
+/* Comix usage mode: General or Developer. Developed by rotexit (rotexit.com)
  * Asked once on the Welcome screen (and switchable in about:comix).
  *  - General: a clean browser. Developer commands, the JS error badge, "Copy element"
  *    and the developer cards in about:comix are hidden.

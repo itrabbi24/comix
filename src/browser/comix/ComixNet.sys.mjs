@@ -1,4 +1,4 @@
-/* Comix network features. Developed by Rotexit (rotexit.com)
+/* Comix network features. Developed by rotexit (rotexit.com)
  *  - Data meter (roadmap 26/44): bytes downloaded this month, in total and per site;
  *    optional monthly limit (comix.data.limitGB) with a warning at 80% and 100%.
  *  - Request rules (roadmap 60): block, redirect or add a header for matching URLs.
@@ -37,6 +37,8 @@ export const ComixNet = {
     this._month = Services.prefs.getStringPref("comix.data.month", MONTH());
     this._bytes = Number(Services.prefs.getStringPref("comix.data.bytes", "0")) || 0;
     try { this._sites = JSON.parse(Services.prefs.getStringPref("comix.data.sites", "{}")); } catch { this._sites = {}; }
+    // v1.7: drop engine background hosts saved by older versions
+    for (const h of Object.keys(this._sites)) if (/(^|\.)(mozilla\.(com|org|net)|firefox[a-z-]*\.com|mozaws\.net|openh264\.org)$/.test(h)) delete this._sites[h];
     this._rollMonth();
   },
   _rollMonth() {
@@ -79,6 +81,8 @@ export const ComixNet = {
       site = top?.host || ch.URI.host;
       site = Services.eTLD.getBaseDomainFromHost(site);
     } catch {}
+    // v1.7: the engine's own background traffic is not "your" data use per site
+    if (site && /(^|\.)(mozilla\.(com|org|net)|firefox[a-z-]*\.com|mozaws\.net|openh264\.org|services\.mozilla\.com)$/.test(site)) site = "";
     if (site) this._sites[site] = (this._sites[site] || 0) + size;
     this._dirty = true;
     this._checkLimit();

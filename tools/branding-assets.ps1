@@ -32,7 +32,7 @@ $sf = New-Object Drawing.StringFormat; $sf.Alignment = "Center"
 $g.DrawString("Comix", $f1, $white, (New-Object Drawing.RectangleF 0,180,164,40), $sf)
 $g.DrawString("Fast, light & private", $f2, $muted, (New-Object Drawing.RectangleF 0,216,164,20), $sf)
 $g.DrawImage($rx, 46, 272, 18, 18)
-$g.DrawString("by Rotexit", $f2, $muted, 66, 273)
+$g.DrawString("by rotexit", $f2, $muted, 66, 273)
 $b.Save((Join-Path $gen "wizWatermark.bmp"), [Drawing.Imaging.ImageFormat]::Bmp); $g.Dispose(); $b.Dispose()
 
 # Installer header 150x57 (white)

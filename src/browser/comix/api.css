@@ -1,4 +1,4 @@
-/* about:comix-api — Developed by Rotexit (rotexit.com) */
+/* about:comix-api — Developed by rotexit (rotexit.com) */
 :root { --bg: #F6F4FF; --card: #FFFFFF; --fg: #1B1530; --muted: #5E5878; --line: #DDD8F0; --accent: #6D5BFF;
   --ok: #1FAD7A; --warn: #E0A100; --bad: #E0476B; --mono: ui-monospace, "Cascadia Mono", Consolas, monospace; color-scheme: light dark; }
 @media (prefers-color-scheme: dark) {

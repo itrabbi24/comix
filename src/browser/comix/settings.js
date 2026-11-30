@@ -1,5 +1,5 @@
 /* about:comix logic — runs with chrome privileges (IS_SECURE_CHROME_UI).
- * Developed by Rotexit (rotexit.com) */
+ * Developed by rotexit (rotexit.com) */
 "use strict";
 
 // Diagnostics: only printed when browser.dom.window.dump.enabled is true.
@@ -180,6 +180,7 @@ renderThemes().catch(console.error);
 
 // Profiles (Gecko's selectable profiles)
 const { SelectableProfileService: Profiles } = ChromeUtils.importESModule("resource:///modules/profiles/SelectableProfileService.sys.mjs");
+/* v1.7: the old simple list (no names, no rename/delete) is kept below, commented out.
 async function renderProfiles() {
   const box = $("profiles");
   box.textContent = "";
@@ -214,6 +215,72 @@ $("profile-new").addEventListener("click", async () => {
   setTimeout(renderProfiles, 1500);
 });
 renderProfiles();
+*/
+// v1.7 Comix profile manager: named profiles (e.g. "Office", "Personal"), each with
+// its own Gmail login, history and passwords; open, rename, delete; quick presets.
+const COLORS = ["#6D5BFF", "#C447E0", "#FF8A3D", "#1FAD7A", "#2F8CFF", "#E0476B", "#8A55FF", "#00A3B4"];
+const colorOf = name => { let h = 0; for (const ch of name) h = (h * 31 + ch.codePointAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
+async function renderProfiles() {
+  const box = $("profiles");
+  box.textContent = "";
+  let list = [];
+  try { list = await Profiles.getAllProfiles(); } catch (e) { console.error(e); }
+  const current = Profiles.currentProfile;
+  if (!list.length) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = "You are using one profile. Add one for each account you want to keep apart — for example Office and Personal.";
+    box.append(li);
+  }
+  for (const p of list) {
+    const isCur = !!current && p.id === current.id;
+    const li = document.createElement("li");
+    li.className = "profile" + (isCur ? " current" : "");
+    const av = document.createElement("span");
+    av.className = "avatar";
+    av.textContent = (p.name.trim()[0] || "P").toUpperCase();
+    av.style.background = colorOf(p.name);
+    const info = document.createElement("div");
+    info.className = "pinfo";
+    const nm = document.createElement("b");
+    nm.textContent = p.name;
+    const sub = document.createElement("small");
+    sub.textContent = isCur ? "This window" : "Opens in its own window";
+    info.append(nm, sub);
+    li.append(av, info);
+    const btn = (label, fn, cls = "") => { const b = document.createElement("button"); b.textContent = label; if (cls) b.className = cls; b.addEventListener("click", fn); li.append(b); };
+    if (!isCur) btn("Open", () => Profiles.launchInstance(p), "primary");
+    btn("Rename", async () => {
+      const name = prompt("New name for this profile:", p.name);
+      if (name && name.trim()) { await p.setNameAsync(name.trim()); renderProfiles(); }
+    });
+    if (!isCur) btn("Delete", async () => {
+      if (!confirm(`Delete the profile "${p.name}"? Its history, logins and settings are removed from this computer. This can't be undone.`)) return;
+      try { await Profiles.deleteProfile(p); }
+      catch (e) { alert("Close that profile's window first, then try again."); }
+      renderProfiles();
+    }, "danger");
+    box.append(li);
+  }
+}
+async function addProfile(name) {
+  name = (name || "").trim();
+  if (!name) { $("profile-name").focus(); return; }
+  $("profile-new").disabled = true;
+  try {
+    const p = await Profiles.createNewProfile(false);
+    await p.setNameAsync(name);
+    $("profile-name").value = "";
+    await renderProfiles();
+    if (confirm(`Profile "${name}" is ready. Open it now? Sign in to that account's Gmail there.`)) Profiles.launchInstance(p);
+  } catch (e) { console.error(e); alert("Couldn't create the profile: " + e.message); }
+  $("profile-new").disabled = false;
+}
+$("profile-new").addEventListener("click", () => addProfile($("profile-name").value));
+$("profile-name").addEventListener("keydown", e => { if (e.key === "Enter") addProfile(e.target.value); });
+for (const b of document.querySelectorAll("[data-profile-preset]")) b.addEventListener("click", () => addProfile(b.dataset.profilePreset));
+renderProfiles();
+if (location.hash === "#profiles-add") setTimeout(() => $("profile-name").focus(), 300);
 
 // Privacy Report: last 7 days from the tracking database
 const comixMod = n => ChromeUtils.importESModule(`chrome://browser/content/comix/${n}.sys.mjs`)[n];
@@ -326,7 +393,7 @@ const DNS = {
 }
 
 // Light Profiles (roadmap 27): Gecko containers (contextual identities)
-const { ContextualIdentityService } = ChromeUtils.importESModule("resource://gre/modules/ContextualIdentityService.sys.mjs");
+const { ContextualIdentityService } = ChromeUtils.importESModule("moz-src:///toolkit/components/contextualidentity/ContextualIdentityService.sys.mjs") /* v1.7: was resource://gre/modules/… (moved in Fx161, it broke the rest of settings.js) */;
 const CT_COLORS = ["blue", "turquoise", "green", "yellow", "orange", "red", "pink", "purple"];
 function paintContainers() {
   const ul = $("containers");
@@ -393,6 +460,8 @@ $("backup-save").addEventListener("click", async () => {
       comix: Services.prefs.getStringPref("comix.version", ""), prefs, bookmarks };
     await IOUtils.writeUTF8(path, JSON.stringify(data));
     $("backup-result").textContent = `Saved ${count} bookmarks and ${Object.keys(prefs).length} settings to ${PathUtils.filename(path)}.`;
+    Services.prefs.setStringPref("comix.backup.last", new Date().toISOString());
+    showLastBackup();
   } catch (e) {
     console.error("Comix backup:", e);
     $("backup-result").textContent = "Couldn't save the backup: " + e.message;
@@ -744,3 +813,12 @@ refreshMemory().then(() => {
        `adblock=${ComixAdBlock.enabled} adsBlocked=${ComixAdBlock.sessionBlocked}\n`);
 });
 setInterval(refreshMemory, 3000);
+
+// v1.7: show when the last backup was saved
+function showLastBackup() {
+  const last = Services.prefs.getStringPref("comix.backup.last", "");
+  $("backup-last").textContent = last
+    ? "Last backup: " + new Date(last).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
+    : "No backup saved yet.";
+}
+showLastBackup();

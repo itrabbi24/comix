@@ -1,5 +1,5 @@
 /* Comix developer tools — content side (JSWindowActorChild "ComixDev").
- * Developed by Rotexit (rotexit.com)
+ * Developed by rotexit (rotexit.com)
  *
  * Runs in the page's process (top-level http/https/file pages only):
  *  - counts JavaScript errors and unhandled promise rejections (roadmap 56)

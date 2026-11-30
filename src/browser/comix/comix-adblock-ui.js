@@ -1,5 +1,5 @@
 /* Comix ad-blocker shield in the address bar (v1.5.1).
- * Developed by Rotexit (rotexit.com)
+ * Developed by rotexit (rotexit.com)
  *
  * Shows how many ads were blocked on the current page. Click to turn ad
  * blocking off/on for this site (comix.adblock.allowlist) and reload. */

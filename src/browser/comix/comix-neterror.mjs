@@ -1,4 +1,4 @@
-/* Comix additions to the network error page (about:neterror). Developed by Rotexit (rotexit.com)
+/* Comix additions to the network error page (about:neterror). Developed by rotexit (rotexit.com)
  * Loaded from aboutNetError.mjs by a one-line patch in scripts/apply.ps1.
  * When the page could not load because there is no connection, shows a small card with
  * the Comi illustration and a button for the offline game, Comi Run (about:comix-game). */

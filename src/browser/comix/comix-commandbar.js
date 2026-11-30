@@ -1,5 +1,5 @@
 /* Comix Command Bar (Ctrl+K), Read Later and Site Notes.
- * Loaded in every browser window (browser.xhtml). Developed by Rotexit (rotexit.com)
+ * Loaded in every browser window (browser.xhtml). Developed by rotexit (rotexit.com)
  *
  *  - Ctrl+K: one box to jump to an open tab, a page from history/bookmarks, a Comix
  *    command (themes, sleep tabs, ad blocker, downloads...), a Read Later page, or search.
@@ -228,10 +228,12 @@ var ComixCommandBar = {
     cmds.push(C(dark.enabled ? "Dark pages off" : "Dark pages on", () => Services.prefs.setBoolPref("comix.dark.enabled", !dark.enabled), "Look"));
     const host = this._currentHost();
     if (host && dark.enabled) cmds.push(C(dark.isException(host) ? `Dark pages on for ${host}` : `Dark pages off for ${host}`, () => dark.toggleSite(host), "Look"));
-    cmds.push(C("Check for Comix updates", async () => {
-      const r = await mod("ComixUpdate").check();
-      this._toast(r.available ? `Comix ${r.version} is available` : r.error ? "Couldn't check for updates right now" : "Comix is up to date");
-    }));
+    // v1.7: opens the Comix update page (checks, downloads with progress, installs)
+    // cmds.push(C("Check for Comix updates", async () => {
+    //   const r = await mod("ComixUpdate").check();
+    //   this._toast(r.available ? `Comix ${r.version} is available` : r.error ? "Couldn't check for updates right now" : "Comix is up to date");
+    // }));
+    cmds.push(C("Check for Comix updates", () => switchToTabHavingURI("chrome://browser/content/comix/update.html", true), "Help"));
     // Workspaces
     if (window.ComixWorkspaces) {
       for (const n of ComixWorkspaces.names) if (n !== ComixWorkspaces.current) cmds.push(C(`Workspace: ${n}`, () => ComixWorkspaces.show(n), "Workspace"));
@@ -442,7 +444,7 @@ var ComixCommandBar = {
     if (/^https?$/.test(sel.linkedBrowser.currentURI.scheme) && AppConstants.platform == "win") {
       cmds.push(C("Install this site as an app (taskbar window)", async () => {
         try {
-          const { TaskbarTabs } = ChromeUtils.importESModule("resource:///modules/taskbartabs/TaskbarTabs.sys.mjs");
+          const { TaskbarTabs } = ChromeUtils.importESModule("moz-src:///browser/components/taskbartabs/TaskbarTabs.sys.mjs") /* v1.7: moved in Fx161 */;
           await TaskbarTabs.moveTabIntoTaskbarTab(sel);
         } catch (e) { console.error("Comix site app:", e); this._toast("Couldn't make an app from this site"); }
       }, "Apps"));

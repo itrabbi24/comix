@@ -1,4 +1,4 @@
-/* Comix auto day/night theme (roadmap 53). Developed by Rotexit (rotexit.com)
+/* Comix auto day/night theme (roadmap 53). Developed by rotexit (rotexit.com)
  * When comix.theme.auto is on: the day theme (comix.theme.day, default Daylight)
  * from comix.theme.dayStart (07:00) and the night theme (comix.theme.night,
  * default Aurora) from comix.theme.nightStart (18:30). Checked every 5 minutes. */

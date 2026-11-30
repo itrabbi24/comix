@@ -1,4 +1,4 @@
-/* Comi Run — the Comix offline game. Developed by Rotexit (rotexit.com)
+/* Comi Run — the Comix offline game. Developed by rotexit (rotexit.com)
  * Comi the comet looks for the lost signal. Hold Space / ↑ / mouse / touch to rise,
  * let go to drift down. Rocks and old satellites end the run; stars give +10;
  * a signal icon gives a short shield. Every 500 points the game gets faster and

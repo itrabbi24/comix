@@ -1,5 +1,5 @@
 /* about:comix-devices — site preview in device frames (roadmap 70).
- * Developed by Rotexit (rotexit.com). about:comix-devices?url=<address>
+ * Developed by rotexit (rotexit.com). about:comix-devices?url=<address>
  * Each device is a real iframe at the device's CSS size, scaled down to fit. */
 "use strict";
 

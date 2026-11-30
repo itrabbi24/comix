@@ -1,5 +1,5 @@
 /* Comix Bangla phonetic typing — content side (JSWindowActorChild "ComixType", roadmap 71).
- * Developed by Rotexit (rotexit.com)
+ * Developed by rotexit (rotexit.com)
  * When comix.bangla.typing is on, the English-letter word before the caret is turned into
  * Bangla when you type a space, Enter, Tab or punctuation ("." becomes "।").
  * Works in text boxes, text areas and rich editors (contenteditable). Ctrl+Alt+B turns it on/off.

@@ -1,5 +1,5 @@
 # Rewrites the VERSIONINFO (file properties) of the 7-Zip installer stub so the
-# outer Comix-x.y.z-Setup.exe says Comix / Rotexit instead of Firefox / Mozilla.
+# outer Comix-x.y.z-Setup.exe says Comix / rotexit instead of Firefox / Mozilla.
 # With -Icon it also replaces the stub icon (stock one is a Firefox-style gift box).
 # Usage: patch-sfx-version.ps1 -In <7zSD.Win32.sfx> -Out <copy.sfx> -Version 1.0.0 [-Icon comix.ico]
 param([Parameter(Mandatory)] [string]$In, [Parameter(Mandatory)] [string]$Out, [Parameter(Mandatory)] [string]$Version, [string]$Icon)
@@ -22,11 +22,11 @@ BEGIN
   BEGIN
     BLOCK "040904b0"
     BEGIN
-      VALUE "CompanyName", "Rotexit"
+      VALUE "CompanyName", "rotexit"
       VALUE "FileDescription", "Comix Setup"
       VALUE "FileVersion", "$Version"
       VALUE "InternalName", "Comix Setup"
-      VALUE "LegalCopyright", "Comix by Rotexit (rotexit.com). Based on Mozilla Firefox source code, MPL 2.0."
+      VALUE "LegalCopyright", "Comix by rotexit (rotexit.com). Based on Mozilla Firefox source code, MPL 2.0."
       VALUE "OriginalFilename", "Comix-$Version-Setup.exe"
       VALUE "ProductName", "Comix"
       VALUE "ProductVersion", "$Version"

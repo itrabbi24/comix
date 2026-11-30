@@ -13,7 +13,7 @@ Low on memory, no ads, no tracking — with handy tools for everyone and real to
 
 **[⬇ Download Comix](https://github.com/itrabbi24/comix/releases/latest)** · [What's new](#whats-new-in-16) · [Build it yourself](#build-from-source)
 
-Developed by **[Rotexit](https://rotexit.com/)**
+Developed by **[rotexit](https://rotexit.com/)**
 
 </div>
 
@@ -96,6 +96,6 @@ powershell scripts/package.ps1        # makes the installer and zip in dist/
 
 ## License
 Comix code is available under the [Mozilla Public License 2.0](https://www.mozilla.org/MPL/2.0/).
-The Comix name, logo and Comi mascot are by Rotexit.
+The Comix name, logo and Comi mascot are by rotexit.
 
-<div align="center"><sub>Made with care by <a href="https://rotexit.com/">Rotexit</a></sub></div>
+<div align="center"><sub>Made with care by <a href="https://rotexit.com/">rotexit</a></sub></div>

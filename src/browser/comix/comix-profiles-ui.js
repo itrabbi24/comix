@@ -1,4 +1,4 @@
-/* Comix Chrome-style profile button (roadmap 41). Developed by Rotexit (rotexit.com)
+/* Comix Chrome-style profile button (roadmap 41). Developed by rotexit (rotexit.com)
  *
  * A round avatar (first letter of the profile name, in the profile's colour) at
  * the end of the toolbar. Its menu lists every profile — click one to open it in
@@ -67,14 +67,23 @@ var ComixProfiles = {
       m.classList.add("comix-profile-item");
     }
     popup.append(document.createXULElement("menuseparator"));
-    item("Add profile…", () => this.svc.createNewProfile());
+    // v1.7: add / manage go to the Comix profile manager (names, rename, delete)
+    // item("Add profile…", () => this.svc.createNewProfile());
+    // item("Manage profiles", () => switchToTabHavingURI("about:profilemanager", true));
+    // item("Comix profile settings", () => switchToTabHavingURI("about:comix#profiles", true));
+    item("Add profile (e.g. Office, Personal)…", () => switchToTabHavingURI("about:comix#profiles-add", true));
+    item("Manage profiles", () => switchToTabHavingURI("about:comix#profiles", true));
     item("Guest window (nothing is saved)", () => OpenBrowserWindow({ private: true }));
-    item("Manage profiles", () => switchToTabHavingURI("about:profilemanager", true));
-    item("Comix profile settings", () => switchToTabHavingURI("about:comix#profiles", true));
     this._paint();
   },
 };
 
 window.addEventListener("load", () => {
-  try { ComixProfiles.init(); } catch (e) { console.error("Comix profile button failed:", e); }
+  try {
+    ComixProfiles.init();
+    dump(`[comix] profile button ${!!document.getElementById("comix-profile-button")} enabled=${ComixProfiles.svc.isEnabled}\n`);
+  } catch (e) {
+    console.error("Comix profile button failed:", e);
+    dump(`[comix] profile button failed: ${e}\n`);
+  }
 }, { once: true });

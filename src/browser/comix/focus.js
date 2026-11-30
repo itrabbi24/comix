@@ -1,4 +1,4 @@
-/* Comix Focus Mode page logic — chrome privileges. Developed by Rotexit (rotexit.com) */
+/* Comix Focus Mode page logic — chrome privileges. Developed by rotexit (rotexit.com) */
 "use strict";
 const $ = id => document.getElementById(id);
 const { ComixFocus } = ChromeUtils.importESModule("chrome://browser/content/comix/ComixFocus.sys.mjs");

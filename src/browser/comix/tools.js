@@ -1,4 +1,4 @@
-/* about:comix-tools — runs with chrome privileges. Developed by Rotexit (rotexit.com) */
+/* about:comix-tools — runs with chrome privileges. Developed by rotexit (rotexit.com) */
 "use strict";
 const $ = id => document.getElementById(id);
 const copy = s => Cc["@mozilla.org/widget/clipboardhelper;1"].getService(Ci.nsIClipboardHelper).copyString(s);

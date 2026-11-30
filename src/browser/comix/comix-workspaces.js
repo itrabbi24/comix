@@ -1,5 +1,5 @@
 /* Comix Workspaces — named sets of tabs (Personal, Work, Study…) in one window.
- * Loaded in every browser window (browser.xhtml). Developed by Rotexit (rotexit.com)
+ * Loaded in every browser window (browser.xhtml). Developed by rotexit (rotexit.com)
  *
  * Each tab remembers its workspace (SessionStore custom value "comix-ws", so it
  * survives restarts). Switching hides the other workspaces' tabs (gBrowser.hideTab)

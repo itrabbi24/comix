@@ -1,5 +1,5 @@
 /* Comix Focus Mode — block chosen sites for a while (25 / 50 minutes…).
- * Developed by Rotexit (rotexit.com)
+ * Developed by rotexit (rotexit.com)
  *
  * While comix.focus.until (seconds since epoch) is in the future, opening a page on
  * a site from comix.focus.sites shows about:comix-focus instead. Pages already open

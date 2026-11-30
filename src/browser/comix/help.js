@@ -1,4 +1,4 @@
-/* about:comix-help — Developed by Rotexit (rotexit.com) */
+/* about:comix-help — Developed by rotexit (rotexit.com) */
 "use strict";
 document.getElementById("ver").textContent = Services.prefs.getStringPref("comix.version", "");
 try {

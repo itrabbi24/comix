@@ -1,4 +1,4 @@
-/* Comix Browser lock (roadmap 74). Developed by Rotexit (rotexit.com)
+/* Comix Browser lock (roadmap 74). Developed by rotexit (rotexit.com)
  * A PIN or password that has to be typed when Comix starts (and after "Lock now").
  * Keeps people out on a shared computer; it is not disk encryption — someone with
  * full access to the Windows account could still read the profile folder.

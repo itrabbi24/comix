@@ -1,5 +1,5 @@
 /* Comix Updates — checks rotexit.com once a day for a newer Comix and offers it.
- * Developed by Rotexit (rotexit.com)
+ * Developed by rotexit (rotexit.com)
  *
  * Fetches comix.update.url (default https://rotexit.com/comix/update.json), expected:
  *   { "version": "1.5.0", "url": "https://rotexit.com/comix/Comix-1.5.0-Setup.exe",
@@ -22,7 +22,33 @@ function newer(a, b) {
   return false;
 }
 
+const UPDATE_PAGE = "chrome://browser/content/comix/update.html";
+
 export const ComixUpdate = {
+  /* v1.7 in-browser update: download the installer with progress, then install. */
+  download: null,
+  file: "",
+  async startDownload(onProgress) {
+    const { Downloads } = ChromeUtils.importESModule("resource://gre/modules/Downloads.sys.mjs");
+    const info = this.latest;
+    if (!info?.available) throw new Error("No update to download");
+    const name = info.url.split("/").pop().replace(/[^\w.-]/g, "") || `Comix-${info.version}-Setup.exe`;
+    this.file = PathUtils.join(PathUtils.tempDir, name);
+    if (this.download && !this.download.stopped) return this.download;
+    this.download = await Downloads.createDownload({ source: info.url, target: this.file });
+    this.download.onchange = () => onProgress?.(this.download);
+    this.download.start().catch(() => onProgress?.(this.download));
+    return this.download;
+  },
+  /** Starts the installer and closes Comix so it can replace the files. */
+  install() {
+    const f = Cc["@mozilla.org/file/local;1"].createInstance(Ci.nsIFile);
+    f.initWithPath(this.file);
+    if (!f.exists()) throw new Error("The update file is missing. Download it again.");
+    f.launch();
+    Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit);
+  },
+
   _started: false,
   latest: null,
 
@@ -65,7 +91,9 @@ export const ComixUpdate = {
       label: `Comix ${version} is available. You have ${this.currentVersion}.`,
       priority: win.gNotificationBox.PRIORITY_INFO_MEDIUM,
     }, [
-      { label: "Download update", callback: () => { win.openTrustedLinkIn(url, "tab"); } },
+      // v1.7: open the Comix update page (download with progress, then install)
+      // { label: "Download update", callback: () => { win.openTrustedLinkIn(url, "tab"); } },
+      { label: "See update", callback: () => { win.switchToTabHavingURI(UPDATE_PAGE, true); } },
       { label: "Later" },
     ]);
   },

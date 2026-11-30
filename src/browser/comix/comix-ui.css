@@ -1,4 +1,4 @@
-/* Comix browser UI skin — Developed by Rotexit (rotexit.com)
+/* Comix browser UI skin — Developed by rotexit (rotexit.com)
  * Loaded into browser.xhtml after Firefox's own styles. Only tweaks Firefox's
  * public CSS variables and a few selectors, so engine updates rarely break it. */
 
@@ -695,3 +695,7 @@ menupopup, panel { --panel-item-hover-bgcolor: color-mix(in srgb, var(--comix-ac
 /* AI chatbot + mini window (also off by pref) */
 #context-ask-chat, #context-use-mini-window { display: none !important; }
 #comix-menu-button { -moz-context-properties: fill; fill: currentColor; }
+
+/* v1.7.3: Fx161 already shows its own search-mode button at the start of the
+ * address bar, so our extra magnifier (v1.6) made two search icons. */
+#urlbar .urlbar-input-container::before { display: none !important; }

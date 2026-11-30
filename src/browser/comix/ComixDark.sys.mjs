@@ -1,5 +1,5 @@
 /* Comix Dark Pages — makes any website dark with one switch.
- * Developed by Rotexit (rotexit.com)
+ * Developed by rotexit (rotexit.com)
  *
  * A user stylesheet inverts page colours (and inverts pictures and videos back, so
  * they look normal). It only applies to http(s) pages, and never to sites listed in

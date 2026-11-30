@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- about:comix — Comix settings & memory dashboard. Developed by Rotexit (rotexit.com) -->
+<!-- about:comix — Comix settings & memory dashboard. Developed by rotexit (rotexit.com) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -53,10 +53,22 @@
     <h2>Profiles</h2>
     <p class="note">Keep work, home and other people separate. Each profile has its own tabs, history, passwords and theme, and opens in its own window.</p>
     <ul class="profiles" id="profiles"></ul>
+    <!-- v1.7: replaced by the add form below
     <div class="row">
       <button id="profile-new" class="primary">New profile</button>
       <a href="about:profilemanager">Manage profiles</a>
+    </div> -->
+    <div class="row profile-add" id="profiles-add">
+      <input id="profile-name" type="text" placeholder="Profile name, e.g. Office" maxlength="40" aria-label="New profile name">
+      <button id="profile-new" class="primary">Add profile</button>
     </div>
+    <div class="row presets">
+      <span class="note">Quick add:</span>
+      <button data-profile-preset="Office">Office</button>
+      <button data-profile-preset="Personal">Personal</button>
+      <button data-profile-preset="Family">Family</button>
+    </div>
+    <p class="note">Two Gmail accounts? Make one profile for each. Or keep both in one window with <a href="#light">Light profiles</a> below.</p>
   </section>
 
   <section class="card">
@@ -210,7 +222,7 @@
     </label>
   </section>
 
-  <section class="card">
+  <section class="card" id="light">
     <h2>Light Profiles</h2>
     <p class="note">Separate identities in the same window — each has its own cookies and logins, so you can be signed in to two accounts of the same site. Uses almost no extra memory (unlike full profiles).</p>
     <ul class="profiles" id="containers"></ul>
@@ -379,15 +391,26 @@
   <section class="card" id="backup">
     <h2>Backup &amp; restore</h2>
     <p class="note">Save your bookmarks, Comix settings, theme, New Tab shortcuts, Sessions, Read Later and Site Notes in one file. Restore it on a new computer or after a reinstall. Passwords are not included — export them from <a href="about:logins">Passwords</a>.</p>
-    <div class="row">
-      <button id="backup-save" class="primary">Save backup…</button>
-      <button id="backup-load">Restore from backup…</button>
+    <!-- v1.7 redesign: two clear action tiles, what's included, last backup date -->
+    <ul class="chips backup-what">
+      <li>Bookmarks</li><li>Comix settings</li><li>Theme</li><li>New Tab shortcuts</li><li>Sessions</li><li>Read Later</li><li>Site Notes</li>
+    </ul>
+    <div class="backup-tiles">
+      <button id="backup-save" class="backup-tile primary">
+        <span class="bt-icon" aria-hidden="true">↓</span>
+        <span><b>Save a backup</b><small>Make one file you can keep on a USB stick or in the cloud</small></span>
+      </button>
+      <button id="backup-load" class="backup-tile">
+        <span class="bt-icon" aria-hidden="true">↑</span>
+        <span><b>Restore a backup</b><small>Bring everything back from a Comix backup file</small></span>
+      </button>
     </div>
+    <p class="note" id="backup-last"></p>
     <label class="switch-row">
       <span><strong>Replace my bookmarks when restoring</strong><small>Off: bookmarks from the backup are added next to yours.</small></span>
       <input type="checkbox" id="backup-replace">
     </label>
-    <p class="note" id="backup-result" role="status"></p>
+    <p class="note backup-result" id="backup-result" role="status"></p>
   </section>
 
   <section class="card about">
@@ -401,8 +424,8 @@
       <a href="https://rotexit.com/">rotexit.com</a>
     </div>
     <p class="credit">Developed by
-      <img class="rx-light" src="chrome://browser/content/comix/rotexit-logo-light.svg" alt="Rotexit">
-      <img class="rx-dark" src="chrome://browser/content/comix/rotexit-logo-dark.svg" alt="Rotexit">
+      <img class="rx-light" src="chrome://browser/content/comix/rotexit-logo-light.svg" alt="rotexit">
+      <img class="rx-dark" src="chrome://browser/content/comix/rotexit-logo-dark.svg" alt="rotexit">
     </p>
   </section>
 </main>

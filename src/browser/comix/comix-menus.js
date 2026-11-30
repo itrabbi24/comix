@@ -1,4 +1,4 @@
-/* Comix menus (v1.7) — Developed by Rotexit (rotexit.com)
+/* Comix menus (v1.7) — Developed by rotexit (rotexit.com)
  *
  * 1) Right-click menu: a "Comix" group (Read later, Note for this site, QR code,
  *    Screenshot & draw) right under the back/forward row. Firefox's own
@@ -144,8 +144,9 @@ var ComixMenus = {
         H("button", { class: "cm-icon", title: "Zoom in", onclick: () => FullZoom.enlarge(), text: "+" })),
       H("div", { class: "cm-list" },
         row("Help and what's new", () => this.open("about:comix-help")),
+        row("Check for updates", () => this.open("chrome://browser/content/comix/update.html")),
         row("All browser options", () => PanelUI.show())),
-      H("div", { class: "cm-foot", text: `Comix ${ver} · Developed by Rotexit` })));
+      H("div", { class: "cm-foot", text: `Comix ${ver} · Developed by rotexit` })));
   },
 };
 
@@ -158,4 +159,23 @@ window.addEventListener("load", () => {
 window.addEventListener("load", () => {
   if (!Services.prefs.getBoolPref("comix.test.openMenu", false)) return;
   setTimeout(() => document.getElementById("comix-menu-button")?.doCommand(), 7000);
+}, { once: true });
+window.addEventListener("load", () => {
+  if (!Services.prefs.getBoolPref("comix.test.openCmd", false)) return;
+  setTimeout(() => window.ComixCommandBar?.open(), 7000);
+}, { once: true });
+
+// v1.7: make sure the profile button is there even on builds whose browser.xhtml
+// doesn't list comix-profiles-ui.js yet (its own load listener has already fired).
+window.addEventListener("load", () => {
+  if (window.ComixProfiles) return;
+  try {
+    Services.scriptloader.loadSubScript("chrome://browser/content/comix/comix-profiles-ui.js", window);
+    window.ComixProfiles?.init();
+  } catch (e) { console.error("Comix profiles:", e); }
+}, { once: true });
+// test hook: comix.test.click = "<element id>" clicks that toolbar button after start
+window.addEventListener("load", () => {
+  const id = Services.prefs.getStringPref("comix.test.click", "");
+  if (id) setTimeout(() => { const b = document.getElementById(id); b?.open !== undefined ? (b.open = true) : b?.click(); }, 8000);
 }, { once: true });

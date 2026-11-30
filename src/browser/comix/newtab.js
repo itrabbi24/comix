@@ -1,5 +1,5 @@
 /* Comix New Tab logic — runs with chrome privileges (IS_SECURE_CHROME_UI).
- * Developed by Rotexit (rotexit.com) */
+ * Developed by rotexit (rotexit.com) */
 "use strict";
 
 const $ = id => document.getElementById(id);
@@ -10,7 +10,7 @@ const DEFAULT_SHORTCUTS = [
   { name: "Facebook", url: "https://www.facebook.com/" },
   { name: "Gmail", url: "https://mail.google.com/" },
   { name: "Wikipedia", url: "https://www.wikipedia.org/" },
-  { name: "Rotexit", url: "https://rotexit.com/" },
+  { name: "rotexit", url: "https://rotexit.com/" },
 ];
 
 function openUrl(url) {

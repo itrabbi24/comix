@@ -1,4 +1,4 @@
-/* Comix developer tools — parent side. Developed by Rotexit (rotexit.com)
+/* Comix developer tools — parent side. Developed by rotexit (rotexit.com)
  *
  *  - registers the "ComixDev" window actor (ComixDevChild.sys.mjs) for web pages
  *  - ComixDevParent forwards error counts to the window (JS error badge, roadmap 56)

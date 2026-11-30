@@ -1,5 +1,5 @@
 /* Comix page translations — Bangla for Comix's own pages (about:comix, New Tab,
- * Welcome, Downloads, Focus). Developed by Rotexit (rotexit.com)
+ * Welcome, Downloads, Focus). Developed by rotexit (rotexit.com)
  *
  * When the app language is Bangla, text nodes and placeholder/aria-label/title
  * attributes whose English text is in the table below are swapped for Bangla.

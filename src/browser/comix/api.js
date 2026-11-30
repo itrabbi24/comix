@@ -1,4 +1,4 @@
-/* about:comix-api — API tester (roadmap 32). Developed by Rotexit (rotexit.com)
+/* about:comix-api — API tester (roadmap 32). Developed by rotexit (rotexit.com)
  * Sends requests from the browser itself (no CORS limits, like Postman), shows
  * status, time, size, headers and pretty JSON. Last 30 requests are kept in
  * pref comix.api.history (auth values are never stored). */

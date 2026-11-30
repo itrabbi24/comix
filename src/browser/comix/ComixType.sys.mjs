@@ -1,4 +1,4 @@
-/* Comix Bangla phonetic typing — parent side (roadmap 71). Developed by Rotexit (rotexit.com) */
+/* Comix Bangla phonetic typing — parent side (roadmap 71). Developed by rotexit (rotexit.com) */
 
 export class ComixTypeParent extends JSWindowActorParent {
   receiveMessage(msg) {

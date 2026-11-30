@@ -1,4 +1,4 @@
-/* about:comix-md — Markdown preview (roadmap 65). Developed by Rotexit (rotexit.com)
+/* about:comix-md — Markdown preview (roadmap 65). Developed by rotexit (rotexit.com)
  * about:comix-md?file=<absolute path>. Reads the file with IOUtils, renders it
  * GitHub-style and re-renders when the file changes (checks once a second).
  * Everything from the file is HTML-escaped: raw HTML in Markdown is shown as

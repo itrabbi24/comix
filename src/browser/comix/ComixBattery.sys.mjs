@@ -1,4 +1,4 @@
-/* Comix Battery Saver (roadmap 25). Developed by Rotexit (rotexit.com)
+/* Comix Battery Saver (roadmap 25). Developed by rotexit (rotexit.com)
  * When the laptop runs on battery (and comix.battery.saver is on):
  *  - background tabs sleep after 10 minutes instead of 30 (comix-tabsleep.js asks sleepMinutes()),
  *  - animations are reduced (ui.prefersReducedMotion), unless the person set that pref themselves.

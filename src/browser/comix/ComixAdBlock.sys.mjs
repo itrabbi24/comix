@@ -1,4 +1,4 @@
-/* Comix Ad Blocker — built in, no extension needed. Developed by Rotexit (rotexit.com)
+/* Comix Ad Blocker — built in, no extension needed. Developed by rotexit (rotexit.com)
  *
  * How it works (kept small on purpose, to stay light on RAM and CPU):
  *  - Network: an "http-on-modify-request" observer in the parent process cancels

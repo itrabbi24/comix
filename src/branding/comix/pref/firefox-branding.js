@@ -1,4 +1,4 @@
-/* Comix default preferences — Developed by Rotexit (rotexit.com)
+/* Comix default preferences — Developed by rotexit (rotexit.com)
  * Loaded as default prefs from the Comix branding folder. */
 
 // --- Identity / pages ---
@@ -100,7 +100,7 @@ pref("comix.update.url", "https://rotexit.com/comix/update.json");
 pref("comix.workspaces", "[\"Personal\"]");
 
 // Comix Bangla language pack (v1.5.1): our pack is rebuilt from the official one
-// with Comix/Rotexit names, so it carries no Mozilla signature.
+// with Comix/rotexit names, so it carries no Mozilla signature.
 pref("extensions.langpacks.signatures.required", false);
 
 // Comix developer tools v1.6: JS error badge in the address bar, right-click "Copy element".

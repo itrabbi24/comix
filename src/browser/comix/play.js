@@ -1,4 +1,4 @@
-/* about:comix-play — Developed by Rotexit (rotexit.com) */
+/* about:comix-play — Developed by rotexit (rotexit.com) */
 "use strict";
 const $ = id => document.getElementById(id);
 const code = $("p-code"), out = $("p-out");

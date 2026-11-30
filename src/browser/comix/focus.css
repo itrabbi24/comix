@@ -1,4 +1,4 @@
-/* Comix Focus Mode page — Developed by Rotexit (rotexit.com) */
+/* Comix Focus Mode page — Developed by rotexit (rotexit.com) */
 :root { --bg: #F6F4FF; --ink: #1B1230; --muted: #6A6188; --card: #fff; --line: #E2DDF7;
   --accent: #6D5BFF; --accent2: #C447E0; --accent3: #FF8A3D; color-scheme: light; }
 @media (prefers-color-scheme: dark) {

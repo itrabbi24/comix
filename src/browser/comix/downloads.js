@@ -1,5 +1,5 @@
 /* Comix Downloads — a full download manager page on top of Gecko's Downloads API.
- * Runs with chrome privileges (IS_SECURE_CHROME_UI). Developed by Rotexit (rotexit.com) */
+ * Runs with chrome privileges (IS_SECURE_CHROME_UI). Developed by rotexit (rotexit.com) */
 "use strict";
 
 const { Downloads } = ChromeUtils.importESModule("resource://gre/modules/Downloads.sys.mjs");

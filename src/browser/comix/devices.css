@@ -1,4 +1,4 @@
-/* about:comix-devices — device frames. Developed by Rotexit (rotexit.com) */
+/* about:comix-devices — device frames. Developed by rotexit (rotexit.com) */
 :root { --bg: #EEEBFA; --fg: #1B1530; --bar: #FFFFFF; --line: #D8D3EE; --accent: #6D5BFF; color-scheme: light dark; }
 @media (prefers-color-scheme: dark) { :root { --bg: #0E0B1A; --fg: #F3F0FF; --bar: #15112A; --line: #2E2848; --accent: #8F82FF; } }
 * { box-sizing: border-box; }
