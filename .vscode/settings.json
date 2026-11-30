@@ -1,6 +1,6 @@
 {
   // The Firefox source in engine/ is only used for building (gitignored). Don't show its git changes.
-  "git.ignoredRepositories": ["e:\Development\Personal\Comix\engine", "E:/Development/Personal/Comix/engine"],
+  "git.ignoredRepositories": ["e:/Development/Personal/Comix/engine", "E:/Development/Personal/Comix/engine", "engine"],
   "git.repositoryScanIgnoredFolders": ["engine", "node_modules"],
   "files.watcherExclude": { "**/engine/**": true },
   "search.exclude": { "engine/**": true }
