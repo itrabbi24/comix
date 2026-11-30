@@ -58,7 +58,22 @@ export const ComixDark = {
     const sss = Cc["@mozilla.org/content/style-sheet-service;1"].getService(Ci.nsIStyleSheetService);
     if (this._uri && sss.sheetRegistered(this._uri, sss.USER_SHEET)) sss.unregisterSheet(this._uri, sss.USER_SHEET);
     this._uri = null;
-    if (!this.enabled) return;
+    // v1.5.1: with a dark Comix theme, sites that support prefers-color-scheme
+    // already render dark, and inverting them gave dark text on a dark page.
+    // While Dark pages is on, ask every site for its light look (1 = light) so the
+    // inversion always ends up dark; restore the browser default when it is off.
+    const SCHEME = "layout.css.prefers-color-scheme.content-override";
+    if (!this.enabled) {
+      if (Services.prefs.getIntPref("comix.dark.setScheme", 0)) {
+        Services.prefs.clearUserPref(SCHEME);
+        Services.prefs.clearUserPref("comix.dark.setScheme");
+      }
+      return;
+    }
+    if (!Services.prefs.prefHasUserValue(SCHEME)) {
+      Services.prefs.setIntPref(SCHEME, 1);
+      Services.prefs.setIntPref("comix.dark.setScheme", 1);
+    }
     this._uri = Services.io.newURI("data:text/css;charset=utf-8," + encodeURIComponent(this._css()));
     sss.loadAndRegisterSheet(this._uri, sss.USER_SHEET);
   },
