@@ -134,7 +134,7 @@ $xhtml = Join-Path $engine "browser\base\content\browser.xhtml"
 $x = Get-Content $xhtml -Raw
 $anchor = '<script src="chrome://browser/content/browser-main.js"></script>'
 if (-not $x.Contains($anchor)) { throw "Anchor not found in browser.xhtml" }
-$x = $x.Replace($anchor, $anchor + "`n  <link rel=`"stylesheet`" href=`"chrome://browser/content/comix/comix-ui.css`" />`n  <script src=`"chrome://browser/content/comix/comix-tabsleep.js`"></script>`n  <script src=`"chrome://browser/content/comix/comix-commandbar.js`"></script>")
+$x = $x.Replace($anchor, $anchor + "`n  <link rel=`"stylesheet`" href=`"chrome://browser/content/comix/comix-ui.css`" />`n  <script src=`"chrome://browser/content/comix/comix-tabsleep.js`"></script>`n  <script src=`"chrome://browser/content/comix/comix-commandbar.js`"></script>`n  <script src=`"chrome://browser/content/comix/comix-workspaces.js`"></script>")
 Write-Utf8 $xhtml $x
 
 # 4) Register about:comix (settings) and about:comix-welcome (first-run page)
@@ -151,13 +151,15 @@ $entry = @'
      nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},
     {"comix-downloads", "chrome://browser/content/comix/downloads.html",
      nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},
+    {"comix-focus", "chrome://browser/content/comix/focus.html",
+     nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},
 
 '@
 Write-Utf8 $cpp ($c.Replace($anchor, $entry.Replace("`r`n", "`n") + $anchor))
 $conf = Join-Path $engine "browser\components\about\components.conf"
 $c = Get-Content $conf -Raw
 if ($c -notmatch "    'policies',") { throw "Anchor not found in components.conf" }
-Write-Utf8 $conf ($c.Replace("    'policies',", "    'comix',`n    'comix-welcome',`n    'comix-newtab',`n    'comix-downloads',`n    'policies',"))
+Write-Utf8 $conf ($c.Replace("    'policies',", "    'comix',`n    'comix-welcome',`n    'comix-newtab',`n    'comix-downloads',`n    'comix-focus',`n    'policies',"))
 
 # 5) Build config
 Copy-Item -Force (Join-Path $root "mozconfig") (Join-Path $engine "mozconfig")
