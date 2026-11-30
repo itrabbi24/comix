@@ -64,3 +64,10 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .empty img { width: 180px; opacity: .9; }
 footer { text-align: center; color: var(--muted); font-size: 12px; padding: 16px 0 28px; }
 @media (max-width: 600px) { .item { grid-template-columns: 32px 1fr; } .item .btns { grid-column: 1 / -1; } .speed { display: none; } }
+
+/* v1.6 calm colors (user: no gradients, simple and easy on the eye).
+ * Overrides the gradient rules above; the originals are kept for reference. */
+body { background-image: none; }
+.speed b { background: none; color: var(--accent); }
+.primary { background: var(--accent); }
+.bar-fill { background: var(--accent); }

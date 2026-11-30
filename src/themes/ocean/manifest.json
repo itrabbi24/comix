@@ -16,7 +16,7 @@
     "images": {
       "additional_backgrounds": [
         {
-          "linear-gradient": "to right, #0B2447 0%, #0E3B57 55%, #0F4C5C 100%"
+          "linear-gradient": "to right, #0A1A33 0%, #0A1A33 100%"
         }
       ]
     },

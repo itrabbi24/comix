@@ -102,3 +102,11 @@ footer a:hover { text-decoration: underline; }
 @media (prefers-color-scheme: dark) { .by a { color: #9ff0c9; } }
 
 @media (max-width: 520px) { main { padding-top: 6vh; } .engine { display: none; } }
+
+/* v1.6 calm colors (user: no gradients, simple and easy on the eye).
+ * Overrides the gradient rules above; the originals are kept for reference. */
+.clock { background: none; color: var(--ink); }
+.tile .icon { background: color-mix(in srgb, var(--accent) 14%, var(--card)); }
+.add button { background: var(--accent); }
+.g2, .g3 { background: var(--accent); }
+.g1, .g2, .g3 { opacity: .10; }

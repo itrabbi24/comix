@@ -274,3 +274,113 @@ menupopup, panel { --panel-item-hover-bgcolor: color-mix(in srgb, var(--comix-ac
 #comix-adshield[allowed] #comix-adshield-icon { fill: currentColor; opacity: .45; }
 #comix-adshield-count { margin: 0; font-size: 11px; font-weight: 700; color: #8A55FF; }
 #comix-adshield-count[value=""] { display: none; }
+
+/* ===== v1.6 top bar refresh (user: "the address bar doesn't look like an address bar") =====
+ * Overrides the 1.2 island rules above instead of deleting them. */
+
+/* Address bar: a clear field with its own background, border and search icon,
+ * filling the toolbar instead of floating in the middle. */
+#urlbar-container {
+  max-width: none !important;
+  margin-inline: 6px !important;
+  flex: 1 1 auto !important;
+}
+:root #urlbar { --urlbar-min-height: 38px !important; }
+:root #urlbar:not([focused]) > #urlbar-background {
+  background-color: color-mix(in srgb, currentColor 9%, var(--toolbar-bgcolor, transparent)) !important;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18) !important;
+}
+:root #urlbar:not([focused]):hover > #urlbar-background {
+  background-color: color-mix(in srgb, currentColor 13%, var(--toolbar-bgcolor, transparent)) !important;
+  border-color: color-mix(in srgb, currentColor 28%, transparent) !important;
+}
+:root #urlbar[focused] > #urlbar-background {
+  background-color: var(--toolbar-field-focus-background-color, var(--toolbar-bgcolor)) !important;
+}
+/* placeholder ("Search or enter address") clearly readable */
+#urlbar-input::placeholder { opacity: .75 !important; }
+/* a small magnifier at the start of the field */
+#urlbar .urlbar-input-container::before {
+  content: "";
+  flex: none;
+  width: 16px; height: 16px;
+  margin-inline: 10px 2px;
+  align-self: center;
+  background: currentColor;
+  opacity: .55;
+  mask: url("chrome://global/skin/icons/search-glass.svg") center / 16px no-repeat;
+}
+#urlbar[focused] .urlbar-input-container::before { opacity: .85; background: var(--comix-accent); }
+
+/* Nav bar island: calmer — keep the rounded card, drop the heavy glow */
+:root #navigator-toolbox > #nav-bar {
+  box-shadow: 0 4px 16px rgba(10, 6, 30, 0.22) !important;
+  border-color: color-mix(in srgb, currentColor 12%, transparent) !important;
+}
+
+/* Tabs: the selected tab is a clear bright pill; the tiny gradient dash under
+ * it looked like a glitch, so it is hidden. */
+.tabbrowser-tab[selected] .tab-background::after { display: none !important; }
+.tabbrowser-tab[selected] .tab-background {
+  background: color-mix(in srgb, var(--comix-accent) 30%, var(--tab-selected-bgcolor, #2A2446)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--comix-accent) 60%, transparent),
+              0 3px 10px color-mix(in srgb, var(--comix-accent) 22%, transparent) !important;
+}
+.tabbrowser-tab[selected] .tab-label { font-weight: 600; }
+.tabbrowser-tab:not([selected]) .tab-label { opacity: .8; }
+
+/* Tab strip: no empty gap at the start and no divider line before the tabs */
+.titlebar-spacer[type="pre-tabs"] { display: none !important; }
+#tabbrowser-tabs { border-inline-start: none !important; padding-inline-start: 0 !important; }
+
+/* Page area: full width, so the theme background no longer shows as coloured
+ * strips at the left and right edges of the page. */
+:root #tabbrowser-tabbox { margin-inline: 0 !important; border-radius: 12px 12px 0 0 !important; }
+
+/* ---------- JS error badge in the address bar (v1.6) ---------- */
+#comix-jserrors { align-items: center; padding-inline: 8px !important; border-radius: 999px; cursor: pointer; }
+#comix-jserrors > label {
+  margin: 0; font-size: 11px; font-weight: 700; color: #FF7A8A;
+  padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, #FF5A6E 16%, transparent);
+}
+
+/* ---------- Chrome-style profile button (v1.6) ---------- */
+#comix-profile-button > .toolbarbutton-icon,
+#comix-profile-button > .toolbarbutton-menu-dropmarker { display: none !important; }
+#comix-profile-button::before {
+  content: attr(comix-initial);
+  display: flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; margin: 3px;
+  border-radius: 50%;
+  background: var(--comix-avatar, #6D5BFF);
+  color: #fff; font-weight: 700; font-size: 13px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--comix-avatar, #6D5BFF) 35%, transparent);
+}
+#comix-profile-button:hover::before { box-shadow: 0 0 0 3px color-mix(in srgb, var(--comix-avatar, #6D5BFF) 55%, transparent); }
+.comix-profile-current { font-weight: 700; opacity: 1 !important; }
+
+/* ---------- v1.6 calm colors (user: no gradients, simple and easy on the eye) ----------
+ * Overrides the gradient rules above; the originals are kept for reference. */
+.tabbrowser-tab[selected] .tab-background::after { background: var(--comix-accent) !important; }
+.comix-toast { background: #2A2446; border: 1px solid rgba(255, 255, 255, 0.10); box-shadow: 0 8px 24px rgba(10, 6, 30, 0.30); }
+
+/* v1.6: Help menu — items that only lead to Mozilla services are hidden (Comix Help replaces them) */
+#feedbackPage, #helpSwitchDevice, #menu_referralsPage,
+#appMenu_feedbackPage, #appMenu_helpSwitchDevice, #appMenu_menu_referralsPage { display: none !important; }
+
+/* v1.6 Bangla typing indicator */
+#comix-bangla-typing label { margin: 0; padding: 1px 7px; border-radius: 6px; font-weight: 700; font-size: 12px;
+  background: color-mix(in srgb, var(--comix-accent) 22%, transparent); color: inherit; }
+
+/* v1.6 Browser lock screen */
+#comix-lock { position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center;
+  background: #0E0B1A; color: #F3F0FF; font: menu; font-size: 15px; -moz-window-dragging: drag; }
+#comix-lock form { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(320px, 90vw); -moz-window-dragging: no-drag; }
+#comix-lock img { width: 140px; }
+#comix-lock h1 { margin: 0; font-size: 22px; font-weight: 700; }
+#comix-lock input { width: 100%; box-sizing: border-box; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .18);
+  background: #1C1830; color: inherit; font-size: 16px; text-align: center; }
+#comix-lock input:focus-visible { outline: 2px solid #8F82FF; }
+#comix-lock button { width: 100%; padding: 10px; border-radius: 999px; border: 0; background: #8F82FF; color: #0E0B1A; font-weight: 700; font-size: 15px; cursor: pointer; }
+#comix-lock p { margin: 0; min-height: 1.4em; color: #FF9FAA; font-size: 13.5px; }

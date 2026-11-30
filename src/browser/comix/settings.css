@@ -69,3 +69,47 @@ dd { margin: 0; font-variant-numeric: tabular-nums; }
 
 input.wide { width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 10px;
   border: 1px solid color-mix(in srgb, currentColor 25%, transparent); background: transparent; color: inherit; font: inherit; }
+/* Light Profiles list (v1.6) */
+#containers li { display: flex; align-items: center; gap: 10px; }
+#containers li strong { flex: 1; }
+.ct-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+:root { --ct-blue: #37ADFF; --ct-turquoise: #00C79A; --ct-green: #51CD00; --ct-yellow: #FFCB00;
+  --ct-orange: #FF9F00; --ct-red: #FF613D; --ct-pink: #FF4BDA; --ct-purple: #AF51F5; }
+
+/* Data use + Request rules (v1.6) */
+.sub3 { margin: 16px 0 6px; font-size: 14px; color: var(--muted); font-weight: 600; }
+#data .stats { grid-template-columns: repeat(2, 1fr); }
+.rule-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+.rule-form input { flex: 1 1 180px; min-width: 0; padding: 8px 12px; border-radius: 10px;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent); background: transparent; color: inherit; font: inherit; }
+.rule-form input[hidden] { display: none; }
+#rule-list li { gap: 10px; }
+.rule-text { flex: 1; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; overflow-wrap: anywhere; }
+#rule-list button { padding: 5px 12px; font-size: 13px; }
+code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .92em; }
+
+/* v1.6 calm colors (user: no gradients, simple and easy on the eye).
+ * Overrides the gradient rules above; the originals are kept for reference. */
+button.primary { background: var(--accent); }
+button.primary:hover { background: color-mix(in srgb, var(--accent) 88%, black); }
+
+/* General / Developer mode (v1.6) */
+.mode-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mode-card { display: flex; flex-direction: column; gap: 2px; text-align: left; border-radius: 14px; padding: 12px 16px; border-width: 1.5px; }
+.mode-card span { color: var(--muted); font-weight: 400; font-size: 13px; }
+.mode-card.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
+.mode-card.on strong::after { content: "  ✓"; color: var(--accent); }
+.card[hidden] { display: none; }
+@media (max-width: 640px) { .mode-choices { grid-template-columns: 1fr; } }
+
+/* Site permissions + bookmark check (v1.6) */
+#perm-list li, #bm-list li { gap: 10px; }
+#perm-list button, #bm-list button { padding: 5px 12px; font-size: 13px; }
+#perm-list select { padding: 4px 8px; }
+#bm-list a { font-size: 13px; }
+
+/* Keyboard shortcuts (v1.6) */
+.key-box { width: 170px; text-align: center; font: 600 13px ui-monospace, Consolas, monospace; padding: 7px 10px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.key-box:focus { outline: 2px solid var(--accent); }
+.key-list .field-row:first-child { border-top: 0; }

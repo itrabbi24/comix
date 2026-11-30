@@ -74,3 +74,30 @@
   setting-group[groupid="accountDisabled"], setting-group[groupid="account"],
   setting-group[groupid="sync"] { display: none !important; }
 }
+
+/* v1.6 calm colors (user: no gradients, simple and easy on the eye).
+ * Overrides the gradient rules above; the originals are kept for reference. */
+@-moz-document url-prefix("about:preferences"), url-prefix("about:settings"), url-prefix("about:addons"),
+  url-prefix("about:downloads"), url-prefix("about:logins"), url-prefix("about:protections"),
+  url-prefix("about:processes"), url-prefix("about:privatebrowsing"), url-prefix("about:certerror"),
+  url-prefix("about:neterror"), url-prefix("about:sessionrestore"), url-prefix("about:profiles"),
+  url-prefix("about:support"), url-prefix("about:policies"), url-prefix("about:restartrequired"),
+  url-prefix("about:tabcrashed"), url-prefix("about:blocked"), url-prefix("about:httpsonlyerror") {
+  body { background-image: none !important; }
+}
+
+/* v1.6: "No internet? Play Comi Run" card on network error pages (comix-neterror.mjs) */
+@-moz-document url-prefix("about:neterror") {
+  #comix-offline-game { position: fixed; right: 24px; bottom: 24px; z-index: 10; display: flex; align-items: center; gap: 14px;
+    padding: 10px 16px 10px 10px; border-radius: 16px; max-width: calc(100% - 48px);
+    background: var(--in-content-box-background, #fff); border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); font: menu; font-size: 14px; }
+  #comix-offline-game img { width: 92px; height: auto; flex: none; }
+  #comix-offline-game div { display: flex; flex-direction: column; }
+  #comix-offline-game span { opacity: .75; }
+  #comix-offline-game .comix-play { padding: 8px 18px; border-radius: 999px; background: #6D5BFF; color: #fff !important;
+    text-decoration: none; font-weight: 600; white-space: nowrap; }
+  #comix-offline-game .comix-play:hover { background: #5B4AE8; }
+  @media (prefers-color-scheme: dark) { #comix-offline-game .comix-play { background: #8F82FF; color: #0E0B1A !important; } }
+  @media (max-width: 560px) { #comix-offline-game { left: 16px; right: 16px; bottom: 16px; } #comix-offline-game img { width: 64px; } }
+}

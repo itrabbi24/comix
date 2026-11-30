@@ -1,0 +1,31 @@
+/* Comi Run — Developed by Rotexit (rotexit.com). Flat, calm colours, no gradients. */
+:root {
+  --bg: #F4F3FA; --card: #FFFFFF; --ink: #1B1530; --muted: #5E5878; --line: rgba(27, 21, 48, 0.10);
+  --accent: #6D5BFF;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0E0B1A; --card: #17132A; --ink: #F3F0FF; --muted: #A9A3C4; --line: rgba(255, 255, 255, 0.10); --accent: #8F82FF; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  display: grid; place-items: center; min-height: 100vh; }
+main { width: min(960px, 100% - 32px); padding: 24px 0; }
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+h1 { margin: 0; font-size: 24px; letter-spacing: -0.01em; }
+.hint { margin: 0; color: var(--muted); font-size: 14px; }
+kbd { font: 600 12px/1 ui-monospace, Consolas, monospace; padding: 3px 6px; border-radius: 6px;
+  border: 1px solid var(--line); background: var(--card); }
+.stage { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: var(--card); }
+canvas { display: block; width: 100%; height: auto; cursor: pointer; touch-action: none; }
+.overlay { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; }
+.overlay[hidden] { display: none; }
+.overlay p { margin: 0; color: #F3F0FF; text-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+.overlay .big { font-size: 30px; font-weight: 700; margin-bottom: 4px; }
+.online { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); padding: 8px 16px; border-radius: 999px;
+  background: #1F7A55; color: #fff; font-size: 14px; font-weight: 600; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); }
+.online a { color: #fff; }
+.online[hidden] { display: none; }
+.scores { display: flex; gap: 24px; justify-content: flex-end; margin-top: 10px; color: var(--muted); }
+.scores b { color: var(--ink); font-variant-numeric: tabular-nums; }

@@ -6,7 +6,7 @@
     }
   },
   "name": "Comix Aurora",
-  "description": "Deep night sky with a violet-to-amber glow. The Comix default.",
+  "description": "Deep night sky in calm violet. The Comix default.",
   "author": "Rotexit",
   "version": "1.0.0",
   "icons": {
@@ -16,7 +16,7 @@
     "images": {
       "additional_backgrounds": [
         {
-          "linear-gradient": "to right, #2B1855 0%, #3A1446 55%, #3E2316 100%"
+          "linear-gradient": "to right, #140F26 0%, #140F26 100%"
         }
       ]
     },
@@ -48,8 +48,8 @@
       "toolbar_field_highlight": "#8F82FF66",
       "tab_selected": "#2C2450",
       "tab_text": "#FFFFFF",
-      "tab_line": "#C447E0",
-      "tab_loading": "#C447E0",
+      "tab_line": "#8F82FF",
+      "tab_loading": "#8F82FF",
       "icons": "#E4DEFF",
       "icons_attention": "#FF8A3D",
       "popup": "#1E1838",

@@ -139,3 +139,29 @@ body {
 .features li:hover { border-color: color-mix(in srgb, var(--violet) 45%, transparent); transform: translateY(-2px); transition: transform .15s ease, border-color .15s ease; }
 .features strong { font-size: 15px; }
 @media (max-height: 760px) { .logo-wrap { width: 112px; height: 112px; margin-bottom: 20px; } .logo { width: 112px; height: 112px; } .tagline { margin-bottom: 22px; } .features { margin-bottom: 24px; } }
+
+/* v1.6 mode chooser (General / Developer) */
+body { overflow: auto; }
+.mode { margin: 0 auto 28px; max-width: 640px; opacity: 0; animation: rise .6s ease 1.9s forwards; }
+.mode h2 { font-size: 17px; margin: 0 0 12px; }
+.mode-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mode-card { font: inherit; color: var(--ink); text-align: left; cursor: pointer; padding: 16px 18px;
+  border-radius: 16px; border: 1.5px solid var(--line); background: var(--card); display: flex; flex-direction: column; gap: 4px;
+  transition: border-color .15s ease, background .15s ease; }
+.mode-card span { color: var(--muted); font-size: 14px; }
+.mode-card:hover { border-color: color-mix(in srgb, var(--violet) 45%, transparent); }
+.mode-card.on { border-color: var(--violet); background: color-mix(in srgb, var(--violet) 10%, var(--card)); }
+.mode-card.on strong::after { content: "  ✓"; color: var(--violet); }
+.mode-card:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+.mode-note { color: var(--muted); font-size: 13px; margin: 10px 0 0; min-height: 1.5em; }
+@media (max-width: 720px) { .mode-choices { grid-template-columns: 1fr; } }
+
+/* v1.6 calm colors (user: no gradients, simpler and easier on the eye).
+ * Overrides the gradient rules above; the originals are kept for reference. */
+.aurora { opacity: 0.16; }
+.b2, .b3 { background: var(--violet); }
+.brand { background: none; color: var(--violet); }
+.btn.primary { background: var(--violet); }
+.btn:hover { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12); }
+.ring, .r2 { border-color: color-mix(in srgb, var(--violet) 55%, transparent); }
+.logo { filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.22)); }

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200">
+  <!-- "Comi", the Comix mascot: a friendly comet. Replaces Firefox's fox illustrations. -->
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6D5BFF"/>
+      <stop offset=".55" stop-color="#C447E0"/>
+      <stop offset="1" stop-color="#FF8A3D"/>
+    </linearGradient>
+    <linearGradient id="tail" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C447E0" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#6D5BFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="shine" cx=".35" cy=".3" r=".6">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- tail -->
+  <path d="M120 112 C80 120 40 150 8 196 C50 170 90 160 128 150 Z" fill="url(#tail)"/>
+  <path d="M112 96 C76 92 38 104 4 132 C46 124 84 124 120 130 Z" fill="url(#tail)" opacity=".6"/>
+  <!-- sparkles -->
+  <g fill="#FF8A3D">
+    <path d="M206 26 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/>
+    <path d="M44 40 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#C447E0"/>
+    <path d="M218 150 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z" fill="#6D5BFF"/>
+  </g>
+  <!-- body -->
+  <circle cx="150" cy="104" r="62" fill="url(#body)"/>
+  <circle cx="150" cy="104" r="62" fill="url(#shine)"/>
+  <!-- face -->
+  <ellipse cx="130" cy="98" rx="8" ry="11" fill="#1B1230"/>
+  <ellipse cx="168" cy="98" rx="8" ry="11" fill="#1B1230"/>
+  <circle cx="133" cy="94" r="3" fill="#fff"/>
+  <circle cx="171" cy="94" r="3" fill="#fff"/>
+  <path d="M136 122 q13 12 26 0" fill="none" stroke="#1B1230" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="117" cy="116" rx="8" ry="5" fill="#FF8A3D" opacity=".5"/>
+  <ellipse cx="183" cy="116" rx="8" ry="5" fill="#FF8A3D" opacity=".5"/>
+</svg>

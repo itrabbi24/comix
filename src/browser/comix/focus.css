@@ -23,3 +23,9 @@ button:hover { border-color: var(--accent); }
 a { color: var(--accent); }
 textarea { width: 100%; box-sizing: border-box; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; padding: 10px 12px; resize: vertical; }
 button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* v1.6 calm colors (user: no gradients, simple and easy on the eye).
+ * Overrides the gradient rules above; the originals are kept for reference. */
+body { background-image: none; }
+.timer { background: none; color: var(--accent); }
+.primary { background: var(--accent); }
