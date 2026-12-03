@@ -8,7 +8,7 @@
   "name": "Comix Sunset",
   "description": "Warm coral and golden light.",
   "author": "rotexit",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "icons": {
     "32": "icon.svg"
   },
@@ -31,7 +31,7 @@
         "100% 100%"
       ],
       "color_scheme": "light",
-      "content_color_scheme": "system"
+      "content_color_scheme": "light"
     },
     "colors": {
       "frame": "#FFDCC8",

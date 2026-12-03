@@ -178,7 +178,7 @@ var ComixCommandBar = {
       C("Settings", () => openPreferences()),
       C("Add-ons and themes", () => BrowserAddonUI.openAddonsMgr()),
       C("History", () => PlacesCommandHook.showPlacesOrganizer("History")),
-      C("Bookmarks", () => PlacesCommandHook.showPlacesOrganizer("AllBookmarks")),
+      C("Bookmarks", () => PlacesCommandHook.showPlacesOrganizer("AllBookmarks")), // v1.7.6: opens about:comix-bookmarks (hook in comix-tabsleep.js)
       C("Clear recent history…", () => Sanitizer.showUI(window)),
       C(Services.prefs.getBoolPref("comix.adblock.enabled", true) ? "Turn ad blocker off" : "Turn ad blocker on",
         () => Services.prefs.setBoolPref("comix.adblock.enabled", !Services.prefs.getBoolPref("comix.adblock.enabled", true))),
@@ -518,9 +518,17 @@ var ComixCommandBar = {
     for (const p of this._profileCache || []) {
       cmds.push(C(`Open profile: ${p.name}`, () => this._profiles().launchInstance(p), "Profile"));
     }
+    for (const [name, mode] of [["Clean Light", 0], ["Clean Dark", 1], ["Clean Auto (follows Windows)", -1]]) {
+      cmds.push(C(`Theme: ${name}`, async () => {
+        if (mode < 0) Services.prefs.clearUserPref("ui.systemUsesDarkTheme"); else Services.prefs.setIntPref("ui.systemUsesDarkTheme", mode);
+        const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
+        (await AddonManager.getAddonByID("default-theme@mozilla.org"))?.enable();
+      }, "Theme"));
+    }
     for (const [id, name] of [["aurora", "Aurora"], ["midnight", "Midnight"], ["ocean", "Ocean"], ["forest", "Forest"], ["graphite", "Graphite"], ["ember", "Ember"], ["daylight", "Daylight"], ["cloud", "Cloud"], ["mint", "Mint"], ["sky", "Sky"], ["rose", "Rose"], ["sunset", "Sunset"]]) {
       cmds.push(C(`Theme: ${name}`, async () => {
         const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
+        Services.prefs.clearUserPref("ui.systemUsesDarkTheme");
         (await AddonManager.getAddonByID(`comix-${id}@rotexit.com`))?.enable();
       }, "Theme"));
     }

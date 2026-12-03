@@ -1,8 +1,9 @@
+/* v1.7.6 neutral palette: violet-tinted page greys swapped for neutral ones (user: theme/colour issues). Accent violet unchanged. */
 /* Comix Focus Mode page — Developed by rotexit (rotexit.com) */
-:root { --bg: #F6F4FF; --ink: #1B1230; --muted: #6A6188; --card: #fff; --line: #E2DDF7;
+:root { --bg: #F3F4F6; --ink: #1F2328; --muted: #5F6670; --card: #fff; --line: #DFE2E6;
   --accent: #6D5BFF; --accent2: #C447E0; --accent3: #FF8A3D; color-scheme: light; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #0E0B1A; --ink: #F3F0FF; --muted: #A79FC8; --card: #1A1530; --line: #2E2752; --accent: #8F82FF; color-scheme: dark; }
+  :root { --bg: #1C1D20; --ink: #E8EAED; --muted: #A3A7AE; --card: #2B2C30; --line: #3A3C42; --accent: #8F82FF; color-scheme: dark; }
 }
 html, body { height: 100%; margin: 0; }
 body { display: grid; place-items: center; background: var(--bg); color: var(--ink); text-align: center;
@@ -29,3 +30,6 @@ button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px sol
 body { background-image: none; }
 .timer { background: none; color: var(--accent); }
 .primary { background: var(--accent); }
+
+/* v1.7.6 */
+body { background-image: none; }

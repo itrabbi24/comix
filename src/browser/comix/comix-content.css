@@ -1,3 +1,4 @@
+/* v1.7.6 neutral palette: violet-tinted page greys swapped for neutral ones (user: theme/colour issues). Accent violet unchanged. */
 /* Comix look for built-in pages (Settings, Add-ons, Downloads, Passwords, ...).
  * Registered once as a user sheet by comix-tabsleep.js. Only changes the shared
  * design tokens, so it follows engine updates. Developed by rotexit (rotexit.com) */
@@ -12,9 +13,9 @@
     --color-accent-primary-hover: #5A47F0 !important;
     --color-accent-primary-active: #4A37E0 !important;
     --color-accent-primary-selected: #6D5BFF !important;
-    --background-color-canvas: #F6F4FF !important;
+    --background-color-canvas: #F3F4F6 !important;
     --background-color-box: #FFFFFF !important;
-    --border-color: #E2DDF7 !important;
+    --border-color: #DFE2E6 !important;
     --border-color-deemphasized: #ECE8FB !important;
     --border-color-interactive: #CFC8EE !important;
     --border-color-selected: #6D5BFF !important;
@@ -27,7 +28,7 @@
     --link-color: #6D5BFF !important;
     --link-color-hover: #5A47F0 !important;
     --focus-outline-color: #6D5BFF !important;
-    --in-content-page-background: #F6F4FF !important;
+    --in-content-page-background: #F3F4F6 !important;
     --in-content-box-background: #FFFFFF !important;
     --in-content-primary-button-background: #6D5BFF !important;
     --in-content-primary-button-background-hover: #5A47F0 !important;
@@ -41,9 +42,9 @@
       --color-accent-primary-hover: #A69BFF !important;
       --color-accent-primary-active: #B8AFFF !important;
       --color-accent-primary-selected: #8F82FF !important;
-      --background-color-canvas: #0E0B1A !important;
-      --background-color-box: #1A1530 !important;
-      --border-color: #2E2752 !important;
+      --background-color-canvas: #1C1D20 !important;
+      --background-color-box: #2B2C30 !important;
+      --border-color: #3A3C42 !important;
       --border-color-deemphasized: #241E42 !important;
       --border-color-interactive: #3D3570 !important;
       --border-color-selected: #8F82FF !important;
@@ -53,8 +54,8 @@
       --link-color: #A69BFF !important;
       --link-color-hover: #C3BBFF !important;
       --focus-outline-color: #8F82FF !important;
-      --in-content-page-background: #0E0B1A !important;
-      --in-content-box-background: #1A1530 !important;
+      --in-content-page-background: #1C1D20 !important;
+      --in-content-box-background: #2B2C30 !important;
       --in-content-primary-button-background: #8F82FF !important;
       --in-content-primary-button-background-hover: #A69BFF !important;
       --in-content-primary-button-background-active: #B8AFFF !important;
@@ -98,13 +99,13 @@
   #comix-offline-game .comix-play { padding: 8px 18px; border-radius: 999px; background: #6D5BFF; color: #fff !important;
     text-decoration: none; font-weight: 600; white-space: nowrap; }
   #comix-offline-game .comix-play:hover { background: #5B4AE8; }
-  @media (prefers-color-scheme: dark) { #comix-offline-game .comix-play { background: #8F82FF; color: #0E0B1A !important; } }
+  @media (prefers-color-scheme: dark) { #comix-offline-game .comix-play { background: #8F82FF; color: #1C1D20 !important; } }
   @media (max-width: 560px) { #comix-offline-game { left: 16px; right: 16px; bottom: 16px; } #comix-offline-game img { width: 64px; } }
 
   /* v1.7.5 full-page "No internet" screen */
   :root.comix-offline body > *:not(#comix-offline-hero) { display: none !important; }
   :root.comix-offline body { display: grid !important; place-items: center; min-height: 100vh; margin: 0; padding: 24px !important;
-    background: #F6F4FF !important; color: #1B1530; font: 15px/1.5 system-ui, "Segoe UI Variable Text", "Segoe UI", sans-serif; }
+    background: #F3F4F6 !important; color: #1F2328; font: 15px/1.5 system-ui, "Segoe UI Variable Text", "Segoe UI", sans-serif; }
   #comix-offline-hero { position: fixed; inset: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: 24px; text-align: center; animation: comix-rise .5s ease-out; background: inherit; }
   #comix-offline-hero > * { max-width: 560px; }
@@ -117,7 +118,7 @@
   #comix-offline-hero li::before { content: "✓"; position: absolute; inset-inline-start: 0; color: #6D5BFF; font-weight: 700; }
   #comix-offline-hero .ch-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
   #comix-offline-hero .ch-retry, #comix-offline-hero .ch-play { font: 600 15px system-ui, "Segoe UI", sans-serif; padding: 11px 24px; border-radius: 999px;
-    cursor: pointer; text-decoration: none; border: 1px solid rgba(27, 21, 48, .14); background: #fff; color: #1B1530; margin: 0; min-height: 0; }
+    cursor: pointer; text-decoration: none; border: 1px solid rgba(31, 35, 40, .14); background: #fff; color: #1F2328; margin: 0; min-height: 0; }
   #comix-offline-hero .ch-play { background: #6D5BFF; border-color: transparent; color: #fff !important; }
   #comix-offline-hero .ch-play:hover { background: #5B4AE8; }
   #comix-offline-hero .ch-retry:hover { border-color: #6D5BFF; }
@@ -125,9 +126,9 @@
   @keyframes comix-rise { from { opacity: 0; transform: translateY(12px); } }
   @media (prefers-reduced-motion: reduce) { #comix-offline-hero { animation: none; } }
   @media (prefers-color-scheme: dark) {
-    :root.comix-offline body { background: #0E0B1A !important; color: #F3F0FF; }
-    #comix-offline-hero .ch-retry { background: #1C1830; color: #F3F0FF; border-color: rgba(255, 255, 255, .14); }
-    #comix-offline-hero .ch-play { background: #8F82FF; color: #0E0B1A !important; }
+    :root.comix-offline body { background: #1C1D20 !important; color: #E8EAED; }
+    #comix-offline-hero .ch-retry { background: #2B2C30; color: #E8EAED; border-color: rgba(255, 255, 255, .14); }
+    #comix-offline-hero .ch-play { background: #8F82FF; color: #1C1D20 !important; }
     #comix-offline-hero li::before { color: #8F82FF; }
   }
 }
@@ -142,14 +143,14 @@
     --border-radius-small: 8px !important;
     --border-radius-medium: 10px !important;
     --focus-outline-color: #6D5BFF !important;
-    --input-border-color: #D9D3F0 !important;
-    --in-content-box-border-color: #D9D3F0 !important;
+    --input-border-color: #D5D9DE !important;
+    --in-content-box-border-color: #D5D9DE !important;
     --button-border-radius: 999px !important;
     accent-color: #6D5BFF;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --focus-outline-color: #8F82FF !important; --input-border-color: #342C5C !important;
-      --in-content-box-border-color: #342C5C !important; accent-color: #8F82FF; }
+    :root { --focus-outline-color: #8F82FF !important; --input-border-color: #45474D !important;
+      --in-content-box-border-color: #45474D !important; accent-color: #8F82FF; }
   }
   input[type="text"], input[type="search"], input[type="url"], input[type="email"],
   input[type="password"], input[type="number"], input:not([type]), textarea, search-textbox,
@@ -172,3 +173,6 @@
   }
   input[type="checkbox"], input[type="radio"], checkbox, radio { accent-color: var(--focus-outline-color); }
 }
+
+/* v1.7.6 neutral palette: no coloured glow on Settings/Add-ons */
+@-moz-document url-prefix("about:preferences"), url-prefix("about:settings"), url-prefix("about:addons") { body { background-image: none !important; } }

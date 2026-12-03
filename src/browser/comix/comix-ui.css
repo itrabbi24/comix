@@ -1,3 +1,4 @@
+/* v1.7.6 neutral palette: violet-tinted page greys swapped for neutral ones (user: theme/colour issues). Accent violet unchanged. */
 /* Comix browser UI skin — Developed by rotexit (rotexit.com)
  * Loaded into browser.xhtml after Firefox's own styles. Only tweaks Firefox's
  * public CSS variables and a few selectors, so engine updates rarely break it. */
@@ -18,21 +19,21 @@
 
 /* light default (no theme or system light) */
 :root:not([lwtheme]) {
-  --toolbar-bgcolor: #FBFAFF !important;
-  --toolbox-bgcolor: #EEEBFA !important;
-  --toolbox-bgcolor-inactive: #F3F1FB !important;
+  --toolbar-bgcolor: #F8F9FA !important;
+  --toolbox-bgcolor: #E8EAED !important;
+  --toolbox-bgcolor-inactive: #EEF0F2 !important;
   --tab-selected-bgcolor: #FFFFFF !important;
-  --toolbar-field-background-color: #F1EFFA !important;
+  --toolbar-field-background-color: #EEF0F3 !important;
   --toolbar-field-focus-background-color: #FFFFFF !important;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([lwtheme]) {
-    --toolbar-bgcolor: #1C1830 !important;
-    --toolbox-bgcolor: #120F22 !important;
-    --toolbox-bgcolor-inactive: #17142A !important;
-    --tab-selected-bgcolor: #2A2446 !important;
-    --toolbar-field-background-color: #120F22 !important;
-    --toolbar-field-focus-background-color: #0E0B1A !important;
+    --toolbar-bgcolor: #2B2C30 !important;
+    --toolbox-bgcolor: #1C1D20 !important;
+    --toolbox-bgcolor-inactive: #222327 !important;
+    --tab-selected-bgcolor: #36383D !important;
+    --toolbar-field-background-color: #1C1D20 !important;
+    --toolbar-field-focus-background-color: #1C1D20 !important;
     --comix-accent: #8F82FF;
   }
 }
@@ -42,7 +43,7 @@
   transition: background-color 150ms ease, box-shadow 150ms ease !important;
 }
 .tabbrowser-tab[selected] .tab-background {
-  box-shadow: 0 1px 6px rgba(27, 21, 48, 0.14) !important;
+  box-shadow: 0 1px 6px rgba(31, 35, 40, 0.14) !important;
 }
 .tabbrowser-tab[selected] .tab-background::after {
   content: "";
@@ -72,7 +73,7 @@
 #urlbar[focused] > #urlbar-background {
   border-color: var(--comix-accent) !important;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--comix-accent) 22%, transparent),
-              0 8px 24px rgba(27, 21, 48, 0.18) !important;
+              0 8px 24px rgba(31, 35, 40, 0.18) !important;
 }
 
 /* Rounder menus and panels */
@@ -196,7 +197,7 @@ menupopup, panel { --panel-item-hover-bgcolor: color-mix(in srgb, var(--comix-ac
 #comix-cmdbar[hidden] { display: none; }
 #comix-cmdbar .cmd-box {
   width: min(640px, 92vw); border-radius: 18px; overflow: hidden;
-  background: var(--arrowpanel-background, #1E1838); color: var(--arrowpanel-color, #F3F0FF);
+  background: var(--arrowpanel-background, #1E1838); color: var(--arrowpanel-color, #E8EAED);
   border: 1px solid color-mix(in srgb, var(--comix-accent) 45%, transparent);
   box-shadow: 0 24px 70px rgba(5, 2, 20, 0.5), 0 0 0 6px color-mix(in srgb, var(--comix-accent) 10%, transparent);
   font: menu; font-size: 14px;
@@ -323,7 +324,7 @@ menupopup, panel { --panel-item-hover-bgcolor: color-mix(in srgb, var(--comix-ac
  * it looked like a glitch, so it is hidden. */
 .tabbrowser-tab[selected] .tab-background::after { display: none !important; }
 .tabbrowser-tab[selected] .tab-background {
-  background: color-mix(in srgb, var(--comix-accent) 30%, var(--tab-selected-bgcolor, #2A2446)) !important;
+  background: color-mix(in srgb, var(--comix-accent) 30%, var(--tab-selected-bgcolor, #36383D)) !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--comix-accent) 60%, transparent),
               0 3px 10px color-mix(in srgb, var(--comix-accent) 22%, transparent) !important;
 }
@@ -363,7 +364,7 @@ menupopup, panel { --panel-item-hover-bgcolor: color-mix(in srgb, var(--comix-ac
 /* ---------- v1.6 calm colors (user: no gradients, simple and easy on the eye) ----------
  * Overrides the gradient rules above; the originals are kept for reference. */
 .tabbrowser-tab[selected] .tab-background::after { background: var(--comix-accent) !important; }
-.comix-toast { background: #2A2446; border: 1px solid rgba(255, 255, 255, 0.10); box-shadow: 0 8px 24px rgba(10, 6, 30, 0.30); }
+.comix-toast { background: #36383D; border: 1px solid rgba(255, 255, 255, 0.10); box-shadow: 0 8px 24px rgba(10, 6, 30, 0.30); }
 
 /* v1.6: Help menu — items that only lead to Mozilla services are hidden (Comix Help replaces them) */
 #feedbackPage, #helpSwitchDevice, #menu_referralsPage,
@@ -375,14 +376,14 @@ menupopup, panel { --panel-item-hover-bgcolor: color-mix(in srgb, var(--comix-ac
 
 /* v1.6 Browser lock screen */
 #comix-lock { position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center;
-  background: #0E0B1A; color: #F3F0FF; font: menu; font-size: 15px; -moz-window-dragging: drag; }
+  background: #1C1D20; color: #E8EAED; font: menu; font-size: 15px; -moz-window-dragging: drag; }
 #comix-lock form { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(320px, 90vw); -moz-window-dragging: no-drag; }
 #comix-lock img { width: 140px; }
 #comix-lock h1 { margin: 0; font-size: 22px; font-weight: 700; }
 #comix-lock input { width: 100%; box-sizing: border-box; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .18);
-  background: #1C1830; color: inherit; font-size: 16px; text-align: center; }
+  background: #2B2C30; color: inherit; font-size: 16px; text-align: center; }
 #comix-lock input:focus-visible { outline: 2px solid #8F82FF; }
-#comix-lock button { width: 100%; padding: 10px; border-radius: 999px; border: 0; background: #8F82FF; color: #0E0B1A; font-weight: 700; font-size: 15px; cursor: pointer; }
+#comix-lock button { width: 100%; padding: 10px; border-radius: 999px; border: 0; background: #8F82FF; color: #1C1D20; font-weight: 700; font-size: 15px; cursor: pointer; }
 #comix-lock p { margin: 0; min-height: 1.4em; color: #FF9FAA; font-size: 13.5px; }
 
 /* ===== v1.7 Comix own layout (user: "it feels exactly like Firefox") =====
@@ -390,20 +391,20 @@ menupopup, panel { --panel-item-hover-bgcolor: color-mix(in srgb, var(--comix-ac
  * 1.2 island / pill-tab rules above (kept for reference, not deleted).
  * Only applies while the engine's vertical tabs are on. */
 :root:has(#tabbrowser-tabs[orient="vertical"]) {
-  --comix-canvas: #ECEAF4;
+  --comix-canvas: #E4E7EB;
   --comix-card: #FFFFFF;
-  --comix-line: rgba(27, 21, 48, 0.10);
-  --comix-hover: rgba(27, 21, 48, 0.06);
-  --comix-ink: #1B1530;
+  --comix-line: rgba(31, 35, 40, 0.10);
+  --comix-hover: rgba(31, 35, 40, 0.06);
+  --comix-ink: #1F2328;
   --comix-tab-sel: #FFFFFF;
 }
 @media (prefers-color-scheme: dark) {
   :root:has(#tabbrowser-tabs[orient="vertical"]) {
-    --comix-canvas: #0E0B1A;
-    --comix-card: #17142A;
+    --comix-canvas: #1C1D20;
+    --comix-card: #222327;
     --comix-line: rgba(255, 255, 255, 0.09);
     --comix-hover: rgba(255, 255, 255, 0.06);
-    --comix-ink: #F3F0FF;
+    --comix-ink: #E8EAED;
     --comix-tab-sel: #262040;
   }
 }
@@ -480,22 +481,22 @@ menupopup, panel { --panel-item-hover-bgcolor: color-mix(in srgb, var(--comix-ac
  * window buttons stay at the far right; the page is a rounded card on a flat
  * canvas. Only while :root[comix-layout="oneline"] (pref comix.layout). */
 :root[comix-layout="oneline"] {
-  --comix-canvas: #E9E7F2;
+  --comix-canvas: #E4E7EB;
   --comix-card: #FFFFFF;
-  --comix-line: rgba(27, 21, 48, 0.11);
-  --comix-hover: rgba(27, 21, 48, 0.06);
+  --comix-line: rgba(31, 35, 40, 0.11);
+  --comix-hover: rgba(31, 35, 40, 0.06);
   --comix-tab-sel: #FFFFFF;
-  --comix-ink: #1B1530;
+  --comix-ink: #1F2328;
   --comix-caption-w: 138px;
 }
 @media (prefers-color-scheme: dark) {
   :root[comix-layout="oneline"] {
-    --comix-canvas: #0E0B1A;
-    --comix-card: #1A1630;
+    --comix-canvas: #1C1D20;
+    --comix-card: #2B2C30;
     --comix-line: rgba(255, 255, 255, 0.09);
     --comix-hover: rgba(255, 255, 255, 0.06);
-    --comix-tab-sel: #2A2446;
-    --comix-ink: #F3F0FF;
+    --comix-tab-sel: #36383D;
+    --comix-ink: #E8EAED;
   }
 }
 :root[comix-layout="oneline"][lwtheme] {
@@ -546,7 +547,12 @@ menupopup, panel { --panel-item-hover-bgcolor: color-mix(in srgb, var(--comix-ac
   position: absolute;
   top: 0; inset-inline-end: 0;
   height: var(--tab-min-height, 34px);
+  /* v1.7.6 fix: #nav-bar comes later in the DOM and its right padding sat ON TOP of the
+     buttons, so minimise/maximise/close got no clicks. Keep them above and clickable. */
+  z-index: 10;
+  -moz-window-dragging: no-drag;
 }
+:root[comix-layout="oneline"] .titlebar-buttonbox-container .titlebar-button { -moz-window-dragging: no-drag; }
 :root[comix-layout="oneline"] #TabsToolbar { padding-inline: 6px 0 !important; }
 :root[comix-layout="oneline"] .titlebar-spacer[type="post-tabs"] { display: none !important; }
 
@@ -590,18 +596,18 @@ menupopup, panel { --panel-item-hover-bgcolor: color-mix(in srgb, var(--comix-ac
  * area and the toolbar are split by a divider, tabs have a visible outline. */
 :root[comix-layout="oneline"] {
   --comix-field: #FFFFFF;
-  --comix-field-border: rgba(27, 21, 48, 0.22);
-  --comix-tab-idle: rgba(27, 21, 48, 0.05);
+  --comix-field-border: rgba(31, 35, 40, 0.22);
+  --comix-tab-idle: rgba(31, 35, 40, 0.05);
 }
 @media (prefers-color-scheme: dark) {
   :root[comix-layout="oneline"] {
-    --comix-field: #221D3B;
+    --comix-field: #303136;
     --comix-field-border: rgba(255, 255, 255, 0.20);
     --comix-tab-idle: rgba(255, 255, 255, 0.05);
   }
 }
 :root[comix-layout="oneline"][lwtheme] {
-  --comix-field: var(--toolbar-field-background-color, #221D3B);
+  --comix-field: var(--toolbar-field-background-color, #303136);
   --comix-field-border: color-mix(in srgb, var(--toolbar-field-color, currentColor) 24%, transparent);
 }
 :root[comix-layout="oneline"] #navigator-toolbox > #nav-bar {
@@ -651,7 +657,7 @@ menupopup, panel { --panel-item-hover-bgcolor: color-mix(in srgb, var(--comix-ac
 /* v1.7.2: the address bar takes the free space; Firefox's flexible spaces go */
 :root[comix-layout="oneline"] #nav-bar toolbarspring { display: none !important; }
 :root[comix-layout="oneline"] #urlbar-container { flex: 1 1 auto !important; width: auto !important; }
-:root[comix-layout="oneline"][lwtheme] { --comix-field: color-mix(in srgb, var(--toolbar-field-background-color, #221D3B) 88%, white 12%); }
+:root[comix-layout="oneline"][lwtheme] { --comix-field: color-mix(in srgb, var(--toolbar-field-background-color, #303136) 88%, white 12%); }
 
 /* ===== v1.7 Comix menu (replaces ≡) ===== */
 #PanelUI-button { width: 0 !important; min-width: 0 !important; padding: 0 !important; margin: 0 !important; overflow: hidden !important; opacity: 0 !important; }
@@ -710,7 +716,7 @@ menupopup, panel { --panel-item-hover-bgcolor: color-mix(in srgb, var(--comix-ac
 #ContentSelectDropdown > menupopup::part(content) {
   border-radius: 12px !important;
   padding: 4px !important;
-  box-shadow: 0 10px 28px rgba(27, 21, 48, 0.22) !important;
+  box-shadow: 0 10px 28px rgba(31, 35, 40, 0.22) !important;
 }
 #ContentSelectDropdown > menupopup > menuitem,
 #ContentSelectDropdown > menupopup > menucaption {
@@ -732,7 +738,7 @@ menupopup > menuitem, menupopup > menu {
 
 /* v1.7.5 update strip under the toolbar (comix-update-ui.js) */
 #comix-update-strip { display: flex; align-items: center; gap: 10px; margin: 4px 10px 6px; padding: 5px 6px 5px 10px; border-radius: 12px;
-  background: color-mix(in srgb, #6D5BFF 14%, var(--toolbar-bgcolor, #1C1830)); color: var(--toolbar-color, inherit);
+  background: color-mix(in srgb, #6D5BFF 14%, var(--toolbar-bgcolor, #2B2C30)); color: var(--toolbar-color, inherit);
   border: 1px solid color-mix(in srgb, #8F82FF 35%, transparent); font: menu; font-size: 12.5px; animation: comix-strip-in .35s ease-out; }
 #comix-update-strip img { width: 18px; height: 18px; }
 #comix-update-strip .cu-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -752,3 +758,78 @@ menupopup > menuitem, menupopup > menu {
 @keyframes comix-strip-in { from { opacity: 0; transform: translateY(-6px); } }
 @keyframes comix-stripes { to { background-position: 34px 0; } }
 @media (prefers-reduced-motion: reduce) { #comix-update-strip, #comix-update-strip .cu-fill { animation: none !important; } }
+
+/* ===== v1.7.6 "Clean" default colours (user: make the colours nice, like Chrome) =====
+ * Neutral greys instead of the violet-tinted frame, light or dark following the
+ * system. Only when no theme is active (default-theme = "Comix Clean"); the 12
+ * Comix themes are untouched. Violet stays as the accent only. */
+:root:not([lwtheme]) {
+  --toolbar-bgcolor: #FFFFFF !important;
+  --toolbox-bgcolor: #E4E7EB !important;
+  --toolbox-bgcolor-inactive: #EDEFF2 !important;
+  --tab-selected-bgcolor: #FFFFFF !important;
+  --toolbar-field-background-color: #EEF0F3 !important;
+  --toolbar-field-focus-background-color: #FFFFFF !important;
+  --toolbar-color: #1F2328 !important;
+  --tab-hover-background-color: rgba(31, 35, 40, .06) !important;
+}
+:root[comix-layout="oneline"]:not([lwtheme]) {
+  --comix-canvas: #E4E7EB;
+  --comix-card: #FFFFFF;
+  --comix-line: rgba(31, 35, 40, .10);
+  --comix-hover: rgba(31, 35, 40, .06);
+  --comix-tab-sel: #FFFFFF;
+  --comix-ink: #1F2328;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([lwtheme]) {
+    --toolbar-bgcolor: #2B2C30 !important;
+    --toolbox-bgcolor: #1C1D20 !important;
+    --toolbox-bgcolor-inactive: #222327 !important;
+    --tab-selected-bgcolor: #36383D !important;
+    --toolbar-field-background-color: #1C1D20 !important;
+    --toolbar-field-focus-background-color: #17181A !important;
+    --toolbar-color: #E6E7EA !important;
+    --tab-hover-background-color: rgba(255, 255, 255, .06) !important;
+  }
+  :root[comix-layout="oneline"]:not([lwtheme]) {
+    --comix-canvas: #1C1D20;
+    --comix-card: #2B2C30;
+    --comix-line: rgba(255, 255, 255, .08);
+    --comix-hover: rgba(255, 255, 255, .06);
+    --comix-tab-sel: #36383D;
+    --comix-ink: #E6E7EA;
+  }
+}
+:root:not([lwtheme]) .tabbrowser-tab[selected] .tab-background { box-shadow: 0 1px 3px rgba(0, 0, 0, .12) !important; }
+
+/* v1.7.6: profile button shows a person icon instead of the first letter ("P")
+   (user request). The colour per profile stays; the letter rule above is kept. */
+#comix-profile-button::before {
+  content: "" !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8.5' r='4' fill='white'/%3E%3Cpath d='M4.5 20c.8-3.9 3.9-6 7.5-6s6.7 2.1 7.5 6' fill='white'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: center 60% !important;
+  background-size: 18px !important;
+  overflow: hidden;
+}
+
+/* v1.7.6 fix 2 (window buttons still dead): reserve the buttons' space with MARGIN, not
+   padding, so the nav bar box no longer reaches under minimise/maximise/close at all. */
+:root[comix-layout="oneline"] #navigator-toolbox > #nav-bar {
+  padding-inline-end: 4px !important;
+  margin-inline-end: var(--comix-caption-w) !important;
+}
+
+/* v1.7.6 fix 3 (real cause): the hidden Alt menu bar kept its OWN window buttons, squashed
+   to 16px and stacked on the real ones, so Windows saw two button boxes and clicks were lost.
+   Only show them when the menu bar is really open. */
+:root[comix-layout="oneline"] #toolbar-menubar[inactive] {
+  min-height: 0 !important; height: 0 !important; overflow: hidden !important; padding: 0 !important;
+}
+:root[comix-layout="oneline"] #toolbar-menubar[inactive] .titlebar-buttonbox-container { display: none !important; }
+/* same fix for every layout (classic had the squashed second button set too) */
+#toolbar-menubar[autohide="true"][inactive]:not([customizing]) {
+  min-height: 0 !important; height: 0 !important; overflow: hidden !important; padding: 0 !important; margin: 0 !important;
+}
+#toolbar-menubar[autohide="true"][inactive]:not([customizing]) .titlebar-buttonbox-container { display: none !important; }

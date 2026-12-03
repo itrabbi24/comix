@@ -1,13 +1,14 @@
+/* v1.7.6 neutral palette: violet-tinted page greys swapped for neutral ones (user: theme/colour issues). Accent violet unchanged. */
 /* Comix New Tab — Developed by rotexit (rotexit.com) */
 :root {
-  --bg: #F6F4FF; --ink: #1B1230; --muted: #6A6188; --card: rgba(255,255,255,.72);
+  --bg: #F3F4F6; --ink: #1F2328; --muted: #5F6670; --card: rgba(255,255,255,.72);
   --line: rgba(27,18,48,.10); --accent: #6D5BFF; --accent2: #C447E0; --accent3: #FF8A3D;
   --shadow: 0 10px 30px rgba(45,30,110,.12);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0E0B1A; --ink: #F3F0FF; --muted: #A79FC8; --card: rgba(35,28,66,.66);
+    --bg: #1C1D20; --ink: #E8EAED; --muted: #A3A7AE; --card: rgba(35,28,66,.66);
     --line: rgba(243,240,255,.10); --accent: #8F82FF; --shadow: 0 10px 30px rgba(0,0,0,.35);
     color-scheme: dark;
   }
@@ -110,3 +111,6 @@ footer a:hover { text-decoration: underline; }
 .add button { background: var(--accent); }
 .g2, .g3 { background: var(--accent); }
 .g1, .g2, .g3 { opacity: .10; }
+
+/* v1.7.6: plain background like other browsers (the coloured glow made Clean pages look purple). Glow rules above kept. */
+.sky { display: none; }

@@ -1,11 +1,12 @@
+/* v1.7.6 neutral palette: violet-tinted page greys swapped for neutral ones (user: theme/colour issues). Accent violet unchanged. */
 /* about:comix-tools — Developed by rotexit (rotexit.com). Flat, calm colours. */
 :root {
-  --bg: #F6F4FF; --card: #FFFFFF; --ink: #1B1530; --muted: #5E5878; --line: rgba(27, 21, 48, 0.10); --accent: #6D5BFF;
+  --bg: #F3F4F6; --card: #FFFFFF; --ink: #1F2328; --muted: #5F6670; --line: rgba(31, 35, 40, 0.10); --accent: #6D5BFF;
   --ok: #1F8A5B; --warn: #B7791F; --bad: #D64545; --add: rgba(31, 138, 91, .14); --del: rgba(214, 69, 69, .14);
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #0E0B1A; --card: #1C1830; --ink: #F3F0FF; --muted: #A9A3C4; --line: rgba(255, 255, 255, 0.10); --accent: #8F82FF;
+  :root { --bg: #1C1D20; --card: #2B2C30; --ink: #E8EAED; --muted: #A3A7AE; --line: rgba(255, 255, 255, 0.10); --accent: #8F82FF;
     --ok: #6FD39F; --warn: #F2C16B; --bad: #FF8A8A; }
 }
 * { box-sizing: border-box; }

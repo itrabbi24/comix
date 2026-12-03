@@ -1,10 +1,11 @@
+/* v1.7.6 neutral palette: violet-tinted page greys swapped for neutral ones (user: theme/colour issues). Accent violet unchanged. */
 /* about:comix-network — Developed by rotexit (rotexit.com). Flat Comix colours. */
-:root { --bg: #F6F4FF; --card: #FFFFFF; --fg: #1B1530; --muted: #5E5878; --line: rgba(27, 21, 48, .10); --accent: #6D5BFF;
+:root { --bg: #F3F4F6; --card: #FFFFFF; --fg: #1F2328; --muted: #5F6670; --line: rgba(31, 35, 40, .10); --accent: #6D5BFF;
   --soft: color-mix(in srgb, var(--accent) 12%, transparent);
   --ok: #1F8A5B; --info: #2F6FD6; --warn: #B7791F; --bad: #D64545;
   --mono: ui-monospace, "Cascadia Mono", Consolas, monospace; color-scheme: light dark; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #0E0B1A; --card: #1C1830; --fg: #F3F0FF; --muted: #A9A3C4; --line: rgba(255, 255, 255, .10); --accent: #8F82FF;
+  :root { --bg: #1C1D20; --card: #2B2C30; --fg: #E8EAED; --muted: #A3A7AE; --line: rgba(255, 255, 255, .10); --accent: #8F82FF;
     --ok: #6FD39F; --info: #7FB2FF; --warn: #F2C16B; --bad: #FF8A8A; }
 }
 * { box-sizing: border-box; }

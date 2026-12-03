@@ -1,6 +1,7 @@
+/* v1.7.6 neutral palette: violet-tinted page greys swapped for neutral ones (user: theme/colour issues). Accent violet unchanged. */
 /* about:comix-devices — device frames. Developed by rotexit (rotexit.com) */
-:root { --bg: #EEEBFA; --fg: #1B1530; --bar: #FFFFFF; --line: #D8D3EE; --accent: #6D5BFF; color-scheme: light dark; }
-@media (prefers-color-scheme: dark) { :root { --bg: #0E0B1A; --fg: #F3F0FF; --bar: #15112A; --line: #2E2848; --accent: #8F82FF; } }
+:root { --bg: #E8EAED; --fg: #1F2328; --bar: #FFFFFF; --line: #D8D3EE; --accent: #6D5BFF; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1C1D20; --fg: #E8EAED; --bar: #202124; --line: #3A3C42; --accent: #8F82FF; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.4 system-ui, "Segoe UI", sans-serif; }
 .bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;

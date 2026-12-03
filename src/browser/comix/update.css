@@ -1,7 +1,8 @@
+/* v1.7.6 neutral palette: violet-tinted page greys swapped for neutral ones (user: theme/colour issues). Accent violet unchanged. */
 /* Comix update page — calm, flat. Developed by rotexit (rotexit.com) */
-:root { --bg: #F6F4FF; --card: #FFFFFF; --ink: #1B1530; --muted: #5E5878; --line: rgba(27, 21, 48, .10); --accent: #6D5BFF; --track: #ECE9FA; }
+:root { --bg: #F3F4F6; --card: #FFFFFF; --ink: #1F2328; --muted: #5F6670; --line: rgba(31, 35, 40, .10); --accent: #6D5BFF; --track: #ECE9FA; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #0E0B1A; --card: #1A1630; --ink: #F3F0FF; --muted: #A9A3C4; --line: rgba(255, 255, 255, .09); --accent: #8F82FF; --track: #2A2446; }
+  :root { --bg: #1C1D20; --card: #2B2C30; --ink: #E8EAED; --muted: #A3A7AE; --line: rgba(255, 255, 255, .09); --accent: #8F82FF; --track: #36383D; }
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--ink);
@@ -9,7 +10,7 @@ body { margin: 0; min-height: 100vh; display: grid; place-items: center; backgro
 .card { width: min(520px, 100%); background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 0 28px 22px; text-align: center; overflow: hidden; }
 .sky { position: relative; height: 170px; margin: 0 -28px 18px; background: #1C1736; overflow: hidden; }
 .comi { position: absolute; width: 120px; left: calc(50% - 60px); top: 30px; }
-.star { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #F3F0FF; opacity: .7; }
+.star { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #E8EAED; opacity: .7; }
 .s1 { left: 14%; top: 30%; } .s2 { left: 80%; top: 22%; } .s3 { left: 70%; top: 72%; } .s4 { left: 24%; top: 76%; }
 @media (prefers-reduced-motion: no-preference) {
   .comi { animation: float 3.2s ease-in-out infinite; }

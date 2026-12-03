@@ -8,7 +8,7 @@
   "name": "Comix Ember",
   "description": "Dark charcoal with warm red and orange embers.",
   "author": "rotexit",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "icons": {
     "32": "icon.svg"
   },
@@ -31,7 +31,7 @@
         "100% 100%"
       ],
       "color_scheme": "dark",
-      "content_color_scheme": "system"
+      "content_color_scheme": "dark"
     },
     "colors": {
       "frame": "#200E0A",

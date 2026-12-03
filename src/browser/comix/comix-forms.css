@@ -1,3 +1,4 @@
+/* v1.7.6 neutral palette: violet-tinted page greys swapped for neutral ones (user: theme/colour issues). Accent violet unchanged. */
 /* Comix form controls (v1.7.4) — Developed by rotexit (rotexit.com)
  *
  * One look for every input, text box, dropdown, checkbox and button on the
@@ -7,10 +8,10 @@
 
 :root {
   --cf-bg: #FFFFFF;
-  --cf-bg-hover: #FBFAFF;
-  --cf-ink: #1B1230;
-  --cf-muted: #8A82A6;
-  --cf-line: #D9D3F0;
+  --cf-bg-hover: #F8F9FA;
+  --cf-ink: #1F2328;
+  --cf-muted: #8E939B;
+  --cf-line: #D5D9DE;
   --cf-line-hover: #B9AFEA;
   --cf-accent: #6D5BFF;
   --cf-accent-hover: #5A47F0;
@@ -20,11 +21,11 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --cf-bg: #1A1530;
-    --cf-bg-hover: #221B3D;
-    --cf-ink: #F3F0FF;
-    --cf-muted: #8F87B3;
-    --cf-line: #342C5C;
+    --cf-bg: #2B2C30;
+    --cf-bg-hover: #303136;
+    --cf-ink: #E8EAED;
+    --cf-muted: #8E939B;
+    --cf-line: #45474D;
     --cf-line-hover: #4E4390;
     --cf-accent: #8F82FF;
     --cf-accent-hover: #A69BFF;

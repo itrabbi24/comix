@@ -1,10 +1,11 @@
+/* v1.7.6 neutral palette: violet-tinted page greys swapped for neutral ones (user: theme/colour issues). Accent violet unchanged. */
 /* about:comix-md — GitHub-like Markdown look. Developed by rotexit (rotexit.com) */
 :root {
   --bg: #FFFFFF; --fg: #1F2328; --muted: #59636E; --line: #D1D9E0; --code: #F6F8FA; --link: #6D5BFF;
-  --bar: #F6F4FF; color-scheme: light dark;
+  --bar: #F3F4F6; color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #0E0B1A; --fg: #E6E3F5; --muted: #A9A3C4; --line: #2E2848; --code: #1A1530; --link: #A99CFF; --bar: #15112A; }
+  :root { --bg: #1C1D20; --fg: #E6E3F5; --muted: #A3A7AE; --line: #3A3C42; --code: #2B2C30; --link: #A99CFF; --bar: #202124; }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, "Segoe UI Variable", "Segoe UI", sans-serif; }

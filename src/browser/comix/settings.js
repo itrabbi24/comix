@@ -160,6 +160,52 @@ async function renderThemes() {
   const all = await AddonManager.getAddonsByTypes(["theme"]);
   const box = $("themes");
   box.textContent = "";
+  /* v1.7.6 first version (one "Clean" button that only followed Windows) — kept for reference:
+  // v1.7.6: "Clean" = the system default theme, neutral and follows light/dark
+  const clean = all.find(t => t.id === "default-theme@mozilla.org");
+  if (clean) {
+    const b = document.createElement("button");
+    b.className = "theme" + (clean.isActive ? " on" : "");
+    b.title = "Neutral greys, follows your system light or dark mode";
+    const img = document.createElement("img");
+    img.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72"><rect width="60" height="72" fill="#E4E7EB"/><rect x="60" width="60" height="72" fill="#1C1D20"/><rect x="8" y="10" width="44" height="10" rx="5" fill="#fff"/><rect x="68" y="10" width="44" height="10" rx="5" fill="#36383D"/><rect x="8" y="26" width="104" height="38" rx="6" fill="#fff" opacity=".9"/><circle cx="20" cy="38" r="4" fill="#6D5BFF"/></svg>');
+    img.alt = "";
+    const label = document.createElement("span");
+    label.textContent = "Clean";
+    b.append(img, label);
+    b.addEventListener("click", async () => { await clean.enable(); renderThemes(); });
+    box.append(b);
+  }
+  */
+  // v1.7.6: Clean comes in Light / Dark / Auto (user: "it shows dark but I picked a light theme").
+  // Light/Dark force the whole browser with ui.systemUsesDarkTheme (like Chrome's Appearance setting);
+  // Auto clears it and follows Windows. Picking any coloured theme also clears it.
+  const clean = all.find(t => t.id === "default-theme@mozilla.org");
+  const FORCE = "ui.systemUsesDarkTheme";
+  const forced = Services.prefs.prefHasUserValue(FORCE) ? Services.prefs.getIntPref(FORCE) : -1;
+  const svg = (l, r) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72"><rect width="60" height="72" fill="${l[0]}"/><rect x="60" width="60" height="72" fill="${r[0]}"/><rect x="8" y="10" width="104" height="10" rx="5" fill="${l[1]}"/><rect x="8" y="26" width="104" height="38" rx="6" fill="${l[1]}"/><rect x="60" y="10" width="52" height="10" fill="${r[1]}"/><rect x="60" y="26" width="52" height="38" fill="${r[1]}"/><circle cx="20" cy="38" r="4" fill="#6D5BFF"/></svg>`);
+  const LIGHT = ["#E4E7EB", "#FFFFFF"], DARK = ["#1C1D20", "#2B2C30"];
+  if (clean) {
+    for (const [mode, name, tip, pic] of [
+      [0, "Clean Light", "Neutral light greys and white, always light", svg(LIGHT, LIGHT)],
+      [1, "Clean Dark", "Neutral dark greys, always dark", svg(DARK, DARK)],
+      [-1, "Clean Auto", "Light or dark, following your Windows setting", svg(LIGHT, DARK)],
+    ]) {
+      const b = document.createElement("button");
+      b.className = "theme" + (clean.isActive && forced === mode ? " on" : "");
+      b.title = tip;
+      const img = document.createElement("img");
+      img.src = pic; img.alt = "";
+      const label = document.createElement("span");
+      label.textContent = name;
+      b.append(img, label);
+      b.addEventListener("click", async () => {
+        if (mode < 0) Services.prefs.clearUserPref(FORCE); else Services.prefs.setIntPref(FORCE, mode);
+        await clean.enable(); renderThemes();
+      });
+      box.append(b);
+    }
+  }
   for (const id of THEME_ORDER) {
     const a = all.find(t => t.id === `comix-${id}@rotexit.com`);
     if (!a) continue;
@@ -172,7 +218,7 @@ async function renderThemes() {
     const label = document.createElement("span");
     label.textContent = a.name.replace(/^Comix /, "");
     b.append(img, label);
-    b.addEventListener("click", async () => { await a.enable(); renderThemes(); });
+    b.addEventListener("click", async () => { Services.prefs.clearUserPref("ui.systemUsesDarkTheme"); await a.enable(); renderThemes(); });
     box.append(b);
   }
 }

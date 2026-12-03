@@ -1,11 +1,12 @@
+/* v1.7.6 neutral palette: violet-tinted page greys swapped for neutral ones (user: theme/colour issues). Accent violet unchanged. */
 /* Comix Downloads — Developed by rotexit (rotexit.com) */
 :root {
-  --bg: #F6F4FF; --card: #FFFFFF; --ink: #1B1230; --muted: #6A6188; --line: #E2DDF7;
+  --bg: #F3F4F6; --card: #FFFFFF; --ink: #1F2328; --muted: #5F6670; --line: #DFE2E6;
   --accent: #6D5BFF; --accent2: #C447E0; --accent3: #FF8A3D; --ok: #087f58; --bad: #D7264B;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #0E0B1A; --card: #1A1530; --ink: #F3F0FF; --muted: #A79FC8; --line: #2E2752;
+  :root { --bg: #1C1D20; --card: #2B2C30; --ink: #E8EAED; --muted: #A3A7AE; --line: #3A3C42;
     --accent: #8F82FF; --ok: #9ff0c9; --bad: #FF7A93; color-scheme: dark; }
 }
 * { box-sizing: border-box; }
