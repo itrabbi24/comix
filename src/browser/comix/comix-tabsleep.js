@@ -174,6 +174,14 @@ try {
 // screen or about:addons; installing an already-installed version is a no-op.
 ChromeUtils.importESModule("resource:///modules/BuiltInThemes.sys.mjs")
   .BuiltInThemes.ensureBuiltInThemes()
+  .then(async () => {
+    // test hook: switch to a theme by id at start-up (pref comix.test.theme), used by the theme screenshot pass
+    const id = Services.prefs.getCharPref("comix.test.theme", "");
+    if (!id) return;
+    const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
+    const a = await AddonManager.getAddonByID(id);
+    if (a && !a.isActive) await a.enable();
+  })
   .catch(e => console.error("Comix themes install failed:", e));
 
 // Comix Focus Mode, Dark Pages and Updates: app-wide module singletons.
@@ -331,3 +339,50 @@ try {
 try { Services.scriptloader.loadSubScript("chrome://browser/content/comix/comix-update-ui.js", window); } catch (e) { console.error("Comix update strip:", e); }
 try { Services.scriptloader.loadSubScript("chrome://browser/content/comix/comix-menus.js", window); }
 catch (e) { console.error("Comix menus failed to load:", e); }
+
+// v1.7.6: keep the site-facing user agent at "Firefox/<engine major>" (see firefox-branding.js)
+try {
+  const v = parseInt(Services.appinfo.platformVersion, 10);
+  if (v) Services.prefs.getDefaultBranch("").setStringPref("general.useragent.override",
+    `Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:${v}.0) Gecko/20100101 Firefox/${v}.0`);
+} catch (e) { console.error(e); }
+
+// v1.7.6 Comix Bookmarks: "Bookmarks" (Ctrl+Shift+O, menus, Ctrl+K) opens about:comix-bookmarks.
+// The engine's Library window is still used for History/Downloads and when comix.bookmarks.enabled is false.
+try {
+  const enginePlaces = PlacesCommandHook.showPlacesOrganizer.bind(PlacesCommandHook);
+  PlacesCommandHook.showPlacesOrganizer = function (item, ...rest) {
+    const name = Array.isArray(item) ? item[0] : item;
+    if (name === "AllBookmarks" && Services.prefs.getBoolPref("comix.bookmarks.enabled", true)) {
+      switchToTabHavingURI("about:comix-bookmarks", true, { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+      return;
+    }
+    return enginePlaces(item, ...rest);
+  };
+} catch (e) { console.error("Comix bookmarks hook failed:", e); }
+
+// test hook: log what element sits on top of each window button (pref comix.test.hit)
+if (Services.prefs.getBoolPref("comix.test.hit", false)) {
+  window.addEventListener("sizemodechange", () => dump(`[comix] sizemode=${document.documentElement.getAttribute("sizemode")} ${window.windowState}\n`));
+  window.addEventListener("unload", () => dump("[comix] window closed\n"));
+  window.addEventListener("mousedown", e => dump(`[comix] mousedown at ${e.screenX},${e.screenY} on ${e.target.className || e.target.id || e.target.localName}\n`), true);
+  setTimeout(() => {
+    for (const c of ["titlebar-min", "titlebar-max", "titlebar-restore", "titlebar-close"]) {
+      for (const b of document.querySelectorAll("." + c)) {
+        const r = b.getBoundingClientRect();
+        if (!r.width) continue;
+        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        dump(`[comix] hit ${c} rect=${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)}x${Math.round(r.height)} top=${top?.id || top?.className || top?.localName} ok=${b === top || b.contains(top)}\n`);
+      }
+    }
+  }, 4000);
+}
+
+// v1.7.6: the very first Comix window opens maximised (full screen), like other browsers.
+// Later windows keep whatever size the user left them at.
+try {
+  if (!Services.prefs.getBoolPref("comix.firstRunMaximized", false)) {
+    Services.prefs.setBoolPref("comix.firstRunMaximized", true);
+    if (window.windowState !== window.STATE_MAXIMIZED) window.maximize();
+  }
+} catch (e) { console.error(e); }

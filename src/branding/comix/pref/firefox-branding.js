@@ -74,12 +74,16 @@ pref("comix.adblock.enabled", true);
 pref("comix.adblock.allowlist", "");
 
 // Comix look: own default theme (src/themes), no Firefox recommendations or Labs
-pref("extensions.activeThemeID", "comix-aurora@rotexit.com");
+// v1.7.6: default is "Comix Clean" (neutral greys, follows system light/dark). Was Aurora:
+// pref("extensions.activeThemeID", "comix-aurora@rotexit.com");
+pref("extensions.activeThemeID", "default-theme@mozilla.org");
 pref("extensions.htmlaboutaddons.recommendations.enabled", false);
 pref("extensions.getAddons.showPane", false);
 pref("browser.preferences.experimental", false);
 pref("browser.preferences.moreFromMozilla", false);
-pref("browser.toolbars.bookmarks.visibility", "never");
+// v1.7.6: bookmarks bar on the new tab only (like other browsers). Was:
+// pref("browser.toolbars.bookmarks.visibility", "never");
+pref("browser.toolbars.bookmarks.visibility", "newtab");
 
 // Comix New Tab (src/browser/comix/newtab.*) for new tabs and the home page
 pref("comix.newtab.enabled", true);
@@ -158,7 +162,9 @@ pref("general.smoothScroll", true);
 pref("general.smoothScroll.msdPhysics.enabled", true);
 pref("general.smoothScroll.mouseWheel.durationMinMS", 120);
 pref("general.smoothScroll.mouseWheel.durationMaxMS", 280);
-pref("apz.overscroll.enabled", true);
+// v1.7.6: bounce at the page end left an empty strip (user: "page moves up too far"). Was:
+// pref("apz.overscroll.enabled", true);
+pref("apz.overscroll.enabled", false);
 
 // v1.7.5: no Mozilla VPN / Focus / Relay promos (with their pictures) on the private window page
 pref("browser.promo.focus.enabled", false);
@@ -167,3 +173,8 @@ pref("browser.promo.cookiebanners.enabled", false);
 pref("browser.privatebrowsing.vpnpromourl", "");
 pref("browser.contentblocking.report.show_mobile_app", false);
 pref("browser.vpn_promo.enabled", false);
+
+// v1.7.6: websites see the standard engine token (Firefox/<ver>) instead of
+// "Comix/<ver>". Google and other sites served their stripped "basic" page to the
+// unknown Comix name. comix-tabsleep.js keeps the version in step with the engine.
+pref("general.useragent.override", "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:161.0) Gecko/20100101 Firefox/161.0");
