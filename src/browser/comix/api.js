@@ -149,12 +149,15 @@ function pretty(text) {
 }
 const fmtSize = b => b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : b >= 1024 ? (b / 1024).toFixed(1) + " KB" : b + " B";
 
+let inFlight = null; // v1.7.6: AbortController of the running request (Send turns into Cancel)
 async function send(e) {
   e?.preventDefault();
+  if (inFlight) { inFlight.abort(new Error("Cancelled.")); return; }
   if (/^\s*curl\s/i.test($("url").value)) { importCurl($("url").value); return; }
   const r = build();
   if (!r.url) { $("url").focus(); return; }
-  $("send").disabled = true;
+  // $("send").disabled = true; // v1.7.6: button stays active as "Cancel"
+  $("send").classList.add("busy"); $("send").firstChild.textContent = "Cancel ";
   $("resp-empty").hidden = true; $("resp-full").hidden = false;
   $("code").textContent = "Sending…"; $("code").className = "pill";
   $("time").textContent = "–"; $("size").textContent = "–"; $("meaning").textContent = "";
@@ -166,7 +169,7 @@ async function send(e) {
     const h = new Headers();
     for (const [k, v] of r.headers) { try { h.append(k, v); } catch {} }
     const secs = Math.max(1, parseFloat($("timeout").value) || 30);
-    const ctl = new AbortController();
+    const ctl = new AbortController(); inFlight = ctl;
     const timer = setTimeout(() => ctl.abort(new Error(`No answer after ${secs} seconds (timeout). You can change it in Settings.`)), secs * 1000);
     const res = await fetch(r.url, { method: r.method, headers: h, body: r.body, signal: ctl.signal,
       credentials: $("cookies").checked ? "include" : "omit", redirect: $("redirects").checked ? "follow" : "manual", cache: "no-store" });
@@ -200,7 +203,9 @@ async function send(e) {
     $("out").textContent = String(err.message || err);
     lastText = null;
   } finally {
+    inFlight = null;
     $("send").disabled = false;
+    $("send").classList.remove("busy"); $("send").firstChild.textContent = "Send ";
   }
 }
 
@@ -591,3 +596,17 @@ const pre = new URLSearchParams(location.search).get("url");
 if (pre) { $("url").value = pre; urlToParams(); }
 if (new URLSearchParams(location.search).get("send") === "1") send(); // used for screenshots
 $("url").focus();
+
+/* v1.7.6: method colour + wrap toggle */
+function paintMethod() { $("method").dataset.m = $("method").value.toLowerCase(); }
+$("method").addEventListener("change", paintMethod);
+paintMethod();
+const _restoreMethod = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
+Object.defineProperty($("method"), "value", { get() { return _restoreMethod.get.call(this); },
+  set(v) { _restoreMethod.set.call(this, v); paintMethod(); } });
+$("wrap").addEventListener("click", () => {
+  const off = document.body.classList.toggle("nowrap");
+  $("wrap").setAttribute("aria-pressed", String(!off));
+  try { Services.prefs.setBoolPref("comix.api.nowrap", off); } catch {}
+});
+try { if (Services.prefs.getBoolPref("comix.api.nowrap", false)) { document.body.classList.add("nowrap"); $("wrap").setAttribute("aria-pressed", "false"); } } catch {}
