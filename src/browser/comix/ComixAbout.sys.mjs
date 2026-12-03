@@ -16,6 +16,7 @@ export const COMIX_PAGES = {
   "comix-welcome": ["welcome.html", PRIV],
   "comix-newtab": ["newtab.html", PRIV],
   "comix-downloads": ["downloads.html", PRIV],
+  "comix-bookmarks": ["bookmarks.html", PRIV], // v1.7.6
   "comix-focus": ["focus.html", PRIV],
   "comix-md": ["markdown.html", PRIV],
   "comix-api": ["api.html", PRIV],

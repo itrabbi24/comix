@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!-- Comix Bookmarks (about:comix-bookmarks, v1.7.6). Developed by rotexit (rotexit.com)
+     Folders, search, drag to sort/move, site icons, grid or list, import/export, bookmarks bar setting. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src chrome: resource:; style-src chrome: 'unsafe-inline'; img-src chrome: resource: page-icon: moz-icon: data:">
+<meta name="color-scheme" content="light dark">
+<title>Bookmarks</title>
+<link rel="icon" href="chrome://branding/content/icon32.png">
+<link rel="stylesheet" href="chrome://browser/content/comix/bookmarks.css">
+<link rel="stylesheet" href="chrome://browser/content/comix/comix-forms.css">
+</head>
+<body>
+<aside class="side">
+  <div class="brand"><img src="chrome://branding/content/about-logo.svg" alt=""><div><b>Bookmarks</b><small id="total">–</small></div></div>
+  <nav id="folders" class="folders" aria-label="Folders"></nav>
+  <button id="new-folder" class="ghost-btn" type="button">+ New folder</button>
+  <div class="side-foot">
+    <label for="barvis">Bookmarks bar</label>
+    <select id="barvis">
+      <option value="newtab">On new tab only</option>
+      <option value="always">Always show</option>
+      <option value="never">Never show</option>
+    </select>
+    <div class="io">
+      <button id="import" type="button" class="small-btn">Import</button>
+      <button id="export" type="button" class="small-btn">Export</button>
+    </div>
+  </div>
+</aside>
+
+<main>
+  <header class="top">
+    <div class="crumbs" id="crumbs"></div>
+    <span class="grow"></span>
+    <div class="seg" role="group" aria-label="View">
+      <button id="v-list" type="button" class="on" title="List">List</button>
+      <button id="v-grid" type="button" title="Grid">Grid</button>
+    </div>
+  </header>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search all bookmarks" spellcheck="false" aria-label="Search bookmarks" autocomplete="off">
+    <button id="add" class="primary" type="button">+ Add bookmark</button>
+  </div>
+  <ul id="list" class="list"></ul>
+  <div id="empty" class="empty" hidden>
+    <img src="chrome://browser/content/comix/comix-empty.svg" alt="">
+    <p id="empty-text">This folder is empty.</p>
+    <small>Press <kbd>Ctrl</kbd> <kbd>D</kbd> on any page, or click the star in the address bar.</small>
+  </div>
+</main>
+
+<dialog id="dlg" class="dlg">
+  <form method="dialog" id="dlg-form">
+    <h3 id="dlg-title">Add bookmark</h3>
+    <label>Name <input id="f-title" type="text" spellcheck="false"></label>
+    <label id="f-url-l">Address <input id="f-url" type="text" spellcheck="false" placeholder="https://"></label>
+    <label>Folder <select id="f-parent"></select></label>
+    <div class="dlg-actions">
+      <button value="cancel" type="button" id="dlg-cancel">Cancel</button>
+      <button value="ok" class="primary" id="dlg-ok">Save</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" class="toast" role="status"><span id="toast-text"></span> <button id="toast-undo" type="button" hidden>Undo</button></div>
+
+<script src="chrome://browser/content/comix/comix-i18n.js"></script>
+<script src="chrome://browser/content/comix/bookmarks.js"></script>
+</body>
+</html>
