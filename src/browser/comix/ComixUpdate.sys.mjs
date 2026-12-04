@@ -45,8 +45,24 @@ export const ComixUpdate = {
     const f = Cc["@mozilla.org/file/local;1"].createInstance(Ci.nsIFile);
     f.initWithPath(this.file);
     if (!f.exists()) throw new Error("The update file is missing. Download it again.");
-    f.launch();
-    Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit);
+    // v1.7.2: f.launch() did nothing for the installer (user: "download hoy but update hoyna").
+    // Start it through Windows Explorer instead: Explorer handles the admin (UAC) prompt and the
+    // SmartScreen screen. f.launch() stays as a fallback.
+    // f.launch();
+    try {
+      const ex = Services.dirsvc.get("WinD", Ci.nsIFile);
+      ex.append("explorer.exe");
+      const p = Cc["@mozilla.org/process/util;1"].createInstance(Ci.nsIProcess);
+      p.init(ex);
+      p.runw(false, [this.file]);
+    } catch (e) {
+      console.error("Comix update: explorer start failed, using launch()", e);
+      f.launch();
+    }
+    // give Windows a moment to show the installer before Comix closes
+    const t = Cc["@mozilla.org/timer;1"].createInstance(Ci.nsITimer);
+    t.initWithCallback(() => Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit), 1500, Ci.nsITimer.TYPE_ONE_SHOT);
+    this._quitTimer = t;
   },
 
   _started: false,
