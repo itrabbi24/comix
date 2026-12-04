@@ -169,6 +169,19 @@ You can give Browser lock, Dev Tools, Screenshot & draw, Focus and Downloads the
 2. Run it and follow the steps.
 3. On first start, pick **General** or **Developer** mode.
 
+> **"Windows protected your PC"?** Comix is new and its installer is not code-signed yet, so Windows SmartScreen does not know it.
+> Click **More info → Run anyway**. Every release is built from this public source code.
+
+## Code signing policy
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/) (applied for).
+
+- Committers and reviewers: [itrabbi24](https://github.com/itrabbi24)
+- Approvers: [itrabbi24](https://github.com/itrabbi24)
+- Only release builds made from this repository by GitHub Actions are signed.
+
+**Privacy:** Comix sends no telemetry. It only connects to other services when you use them, and to
+`https://rotexit.com/comix/update.json` to check for updates (can be turned off in `about:comix`).
+
 ## Build from source
 Comix is built on the Gecko engine. You need Windows, about 40 GB of free disk space and [MozillaBuild](https://wiki.mozilla.org/MozillaBuild).
 

@@ -76,6 +76,33 @@ jobs:
           path: dist/Comix-*
           retention-days: 14
 
+      # Free code signing from SignPath Foundation (open source projects) removes "Unknown publisher".
+      # Runs only after the repo secrets SIGNPATH_API_TOKEN and SIGNPATH_ORG_ID are set (given by SignPath after approval).
+      - name: Upload installer for signing
+        id: unsigned
+        if: env.SIGNPATH_ORG_ID != ''
+        env:
+          SIGNPATH_ORG_ID: ${{ secrets.SIGNPATH_ORG_ID }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: comix-unsigned
+          path: dist/Comix-*-Setup.exe
+
+      - name: Sign with SignPath
+        if: env.SIGNPATH_ORG_ID != ''
+        env:
+          SIGNPATH_ORG_ID: ${{ secrets.SIGNPATH_ORG_ID }}
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ secrets.SIGNPATH_ORG_ID }}
+          project-slug: comix
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dist
+
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
