@@ -1,5 +1,5 @@
 {
-  "version": "1.7.2",
-  "url": "https://github.com/itrabbi24/comix/releases/download/v1.7.2/Comix-1.7.2-Setup.exe",
-  "notes": "Updates now show as soon as Comix opens."
+  "version": "1.7.3",
+  "url": "https://github.com/itrabbi24/comix/releases/download/v1.7.3/Comix-1.7.3-Setup.exe",
+  "notes": "In-app updates install again: after the download, Comix starts the installer and updates itself."
 }
