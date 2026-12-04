@@ -172,13 +172,15 @@ You can give Browser lock, Dev Tools, Screenshot & draw, Focus and Downloads the
 > **"Windows protected your PC"?** Comix is new and its installer is not code-signed yet, so Windows SmartScreen does not know it.
 > Click **More info → Run anyway**. Every release is built from this public source code.
 
+<!-- Code signing policy hidden: SignPath not used for now (user decided to keep it as before).
 ## Code signing policy
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/) (applied for).
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/) (planned, not active yet).
 
 - Committers and reviewers: [itrabbi24](https://github.com/itrabbi24)
 - Approvers: [itrabbi24](https://github.com/itrabbi24)
 - Only release builds made from this repository by GitHub Actions are signed.
 
+-->
 **Privacy:** Comix sends no telemetry. It only connects to other services when you use them, and to
 `https://rotexit.com/comix/update.json` to check for updates (can be turned off in `about:comix`).
 
