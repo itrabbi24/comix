@@ -56,10 +56,16 @@ export const ComixUpdate = {
     if (this._started) return;
     this._started = true;
     if (!Services.prefs.getBoolPref(PREF_ON, true)) return;
-    const last = Services.prefs.getIntPref(PREF_LAST, 0);
-    const wait = Math.max(30, last + DAY - Date.now() / 1000); // first check 30s after start
+    // v1.7.2: check every time Comix opens (user: an update should show as soon as the browser opens),
+    // then once a day while it stays open. Old "once a day, counted across restarts" timer kept below.
+    // const last = Services.prefs.getIntPref(PREF_LAST, 0);
+    // const wait = Math.max(30, last + DAY - Date.now() / 1000); // first check 30s after start
+    // t.initWithCallback(() => this.check(), wait * 1000, Ci.nsITimer.TYPE_ONE_SHOT);
+    const first = Cc["@mozilla.org/timer;1"].createInstance(Ci.nsITimer);
+    first.initWithCallback(() => this.check(), 5000, Ci.nsITimer.TYPE_ONE_SHOT);
     const t = Cc["@mozilla.org/timer;1"].createInstance(Ci.nsITimer);
-    t.initWithCallback(() => this.check(), wait * 1000, Ci.nsITimer.TYPE_ONE_SHOT);
+    t.initWithCallback(() => this.check(), DAY * 1000, Ci.nsITimer.TYPE_REPEATING_SLACK);
+    this._first = first;
     this._t = t;
   },
 
