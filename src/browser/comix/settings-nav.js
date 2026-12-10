@@ -60,7 +60,7 @@
   // (v1.7.7: replaces an IntersectionObserver that picked whichever card fired last → random jumps)
   let current = null;
   const spy = () => {
-    const line = window.innerHeight * 0.3;
+    const line = Math.min(140, window.innerHeight * 0.2); // a card counts once its top reaches the upper part of the window
     let pick = null;
     for (const c of main.querySelectorAll(":scope > section.card")) {
       if (c.hidden || c.classList.contains("cx-hide")) continue;
@@ -69,6 +69,7 @@
     if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
       pick = [...main.querySelectorAll(":scope > section.card:not(.cx-hide):not([hidden])")].pop() || pick;
     }
+    if (window.scrollY < 8) pick = null; // at the very top: the first card
     pick ||= main.querySelector(":scope > section.card:not(.cx-hide):not([hidden])");
     if (pick === current) return;
     links.get(current)?.classList.remove("on");

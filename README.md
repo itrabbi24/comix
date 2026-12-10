@@ -61,13 +61,18 @@ What you can type:
 | `mdn grid`, `npm react`, `gh repo`, `so error`, `caniuse dialog` | search the docs directly |
 | `py`, `php`, `laravel`, `react`, `tw`, `dart`, `crates`, `pkg` | more docs: Python, PHP, Laravel, React, Tailwind, Flutter, Rust crates, Go packages |
 
+### Welcome
+The first screen: what Comix does, General or Developer mode, and **Import data** to bring bookmarks, passwords and history from Chrome, Edge and others.
+
+<p align="center"><img src="docs/screenshots/comix-welcome.png" alt="The Comix Welcome page with features, mode choice and Import data" width="900"></p>
+
 ### New Tab
-A clock, a search box, your own shortcuts, and small chips for blocked ads, RAM in use and sleeping tabs.
+A clock, a search box, your own shortcuts, small chips for blocked ads, RAM in use and sleeping tabs, and an optional to-do list.
 
 <p align="center"><img src="docs/screenshots/comix-newtab.png" alt="Comix New Tab with clock, search and shortcuts" width="900"></p>
 
 ### Comix Settings
-Everything Comix-specific lives in **about:comix**: RAM meter, Tab Sleep, the ad blocker and allowed sites, themes, data meter with a monthly limit, request rules, custom shortcuts, browser lock, profiles, language, and Backup & restore.
+Everything Comix-specific lives in **about:comix**, with a side menu and a search box (<kbd>Ctrl</kbd> <kbd>F</kbd>): RAM meter, Tab Sleep, the ad blocker and allowed sites, themes, data meter with a monthly limit, request rules, custom shortcuts, browser lock, profiles, language, and Backup & restore.
 
 <p align="center"><img src="docs/screenshots/comix-settings.png" alt="Comix Settings page" width="900"></p>
 
@@ -93,8 +98,13 @@ Six dark themes (Aurora, Midnight, Ocean, Forest, Graphite, Ember) and six light
 - **QR code**, **Browser lock** with a PIN, **Battery Saver**, **data meter**.
 - **Bangla typing** <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>B</kbd> and a full Bangla interface.
 
+### Browser lock
+Lock Comix with a PIN or password — <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>L</kbd> (or your own key). It can also lock by itself when you're away. The lock screen shows the time and your profile; **Forgot PIN?** removes the lock together with your private browsing data, keeping bookmarks and passwords.
+
+<p align="center"><img src="docs/screenshots/comix-lock.png" alt="The Comix lock screen with clock and PIN box" width="900"></p>
+
 ### Friendly offline page and Comi Run
-No internet? Instead of an error, Comi tells you what to check — and offers a round of **Comi Run**, a full-screen space game. The page reloads by itself when you're back online.
+No internet? Comi tells you what to check — press <kbd>Space</kbd> to play **Comi Run**, a space game, right on the page. The page reloads by itself when you're back online.
 
 <p align="center"><img src="docs/screenshots/comix-offline.png" alt="The Comix offline page with Comi and a Play Comi Run button" width="900"></p>
 <p align="center"><img src="docs/screenshots/comix-game.png" alt="Comi Run, the offline game" width="900"></p>
@@ -146,6 +156,7 @@ Device preview (`about:comix-devices`), Markdown preview (`about:comix-md`), req
 | Keys | Action |
 |---|---|
 | <kbd>Ctrl</kbd> <kbd>K</kbd> | Command Bar |
+| <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>L</kbd> | Lock Comix |
 | <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>R</kbd> | Save this page for later |
 | <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>N</kbd> | Note for this site |
 | <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>B</kbd> | Bangla typing on/off |
@@ -160,7 +171,7 @@ Device preview (`about:comix-devices`), Markdown preview (`about:comix-md`), req
 | <kbd>Ctrl</kbd> <kbd>U</kbd> | View page source |
 | <kbd>Ctrl</kbd> <kbd>Enter</kbd> / <kbd>Ctrl</kbd> <kbd>S</kbd> | Send / save in API Studio |
 
-You can give Browser lock, Dev Tools, Screenshot & draw, Focus and Downloads their own keys in **Settings → Shortcuts**.
+You can change the lock key, or give Dev Tools, Screenshot & draw, Focus and Downloads their own keys in **Settings → Shortcuts**.
 
 ---
 
