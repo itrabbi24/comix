@@ -135,7 +135,7 @@ Priority order: 41 → 19 → 27 → 32 → 28 → 20 → 25 → 21, then the re
 - [ ] 1. Build + test today's changes in a real window
 - [~] 2. Browser chrome cleanup (tab bar, address bar, menu) — first pass done
 - [x] 3. Light-mode check of Comix pages
-- [ ] 4. v1.7.4 release (VERSION, notes, GitHub, update.json)
+- [x] 4. v1.7.4 released 2026-12-10
 - [x] 5. Auto-lock after idle minutes
 - [x] 6. Wrong-PIN limit (wait after several tries)
 - [x] 7. Forgot PIN: safe reset (removes only the lock)
