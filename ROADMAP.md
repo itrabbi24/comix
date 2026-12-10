@@ -145,5 +145,5 @@ Priority order: 41 → 19 → 27 → 32 → 28 → 20 → 25 → 21, then the re
 - [x] 11. Welcome: Import from Chrome/Edge
 - [x] 12. New tab: optional todo / daily background
 - [x] 13. Bangla gaps
-- [ ] 14. README screenshots refresh
+- [x] 14. README screenshots refreshed (767ece7)
 - [x] 15. Restore-session after a crash — already built in (browser.sessionstore.resume_from_crash default on; about:sessionrestore after repeated crashes)
