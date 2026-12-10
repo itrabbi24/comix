@@ -260,6 +260,7 @@ function onlineBar() {
 addEventListener("online", onlineBar);
 $("go-back").addEventListener("click", e => {
   e.preventDefault();
+  if (window.COMIX_INLINE) return location.reload(); // v1.7.7: game runs inside the error page → reload loads the site
   if (history.length > 1) history.back(); else location.href = "about:home";
 });
 document.addEventListener("visibilitychange", () => {
@@ -270,3 +271,7 @@ reset();
 overlay("Ready?", "Press Space or click to start");
 last = performance.now();
 raf = requestAnimationFrame(frame);
+
+// v1.7.7: opened from the offline page with Space → start flying straight away
+// (also when it runs inline on the error page: window.COMIX_INLINE)
+if (window.COMIX_INLINE || new URLSearchParams(location.search).get("autostart") === "1") setTimeout(() => { if (state.mode !== "play") start(); }, 350);

@@ -130,3 +130,20 @@ Priority order: 41 → 19 → 27 → 32 → 28 → 20 → 25 → 21, then the re
 
 ## Ideas parked for later
 - Per-site data usage meter, clipboard history, sync between PCs through a Rotexit account.
+
+## v1.7.4 to-do (2026-12-10, user: "sob gula one by one")
+- [ ] 1. Build + test today's changes in a real window
+- [~] 2. Browser chrome cleanup (tab bar, address bar, menu) — first pass done
+- [x] 3. Light-mode check of Comix pages
+- [ ] 4. v1.7.4 release (VERSION, notes, GitHub, update.json)
+- [x] 5. Auto-lock after idle minutes
+- [x] 6. Wrong-PIN limit (wait after several tries)
+- [x] 7. Forgot PIN: safe reset (removes only the lock)
+- [x] 8. Lock screen design (Comi + clock)
+- [x] 9. about:comix side navigation
+- [x] 10. about:comix settings search
+- [x] 11. Welcome: Import from Chrome/Edge
+- [x] 12. New tab: optional todo / daily background
+- [x] 13. Bangla gaps
+- [ ] 14. README screenshots refresh
+- [x] 15. Restore-session after a crash — already built in (browser.sessionstore.resume_from_crash default on; about:sessionrestore after repeated crashes)

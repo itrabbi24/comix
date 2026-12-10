@@ -160,3 +160,58 @@ refreshPulse();
 setInterval(refreshPulse, 5000);
 
 $("q").focus();
+
+/* v1.7.7 optional to-do list. Off until the user clicks "To-do list"; tasks live in comix.newtab.todo. */
+(() => {
+  const ON = "comix.newtab.todo.enabled", DATA = "comix.newtab.todo";
+  const box = $("todo"), list = $("todo-list"), input = $("todo-text");
+  if (!box) return;
+  const load = () => { try { return JSON.parse(Services.prefs.getStringPref(DATA, "[]")); } catch { return []; } };
+  const save = items => Services.prefs.setStringPref(DATA, JSON.stringify(items.slice(0, 50)));
+  const render = () => {
+    const items = load();
+    list.replaceChildren(...items.map((it, i) => {
+      const li = document.createElement("li");
+      li.classList.toggle("done", !!it.done);
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!it.done;
+      cb.setAttribute("aria-label", it.t);
+      cb.addEventListener("change", () => { const all = load(); if (all[i]) { all[i].done = cb.checked; save(all); render(); } });
+      const text = document.createElement("span");
+      text.textContent = it.t;
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "todo-del";
+      del.title = "Remove";
+      del.textContent = "×";
+      del.addEventListener("click", () => { const all = load(); all.splice(i, 1); save(all); render(); });
+      li.append(cb, text, del);
+      return li;
+    }));
+    const left = items.filter(x => !x.done).length;
+    $("todo-left").textContent = items.length ? (left ? `${left} left` : "All done") : "Nothing to do yet";
+    $("todo-clear").hidden = !items.some(x => x.done);
+  };
+  const show = on => {
+    box.hidden = !on;
+    $("todo-toggle").textContent = on ? "Hide to-do" : "To-do list";
+    if (on) render();
+  };
+  $("todo-toggle").addEventListener("click", () => {
+    const on = !Services.prefs.getBoolPref(ON, false);
+    Services.prefs.setBoolPref(ON, on);
+    show(on);
+    if (on) input.focus();
+  });
+  $("todo-add").addEventListener("submit", e => {
+    e.preventDefault();
+    const t = input.value.trim();
+    if (!t) return;
+    save([...load(), { t, done: false }]);
+    input.value = "";
+    render();
+  });
+  $("todo-clear").addEventListener("click", () => { save(load().filter(x => !x.done)); render(); });
+  show(Services.prefs.getBoolPref(ON, false));
+})();

@@ -8,6 +8,7 @@
 <link rel="icon" href="chrome://branding/content/icon32.png">
 <link rel="stylesheet" href="chrome://browser/content/comix/welcome.css">
 <link rel="stylesheet" href="chrome://browser/content/comix/comix-forms.css">
+<link rel="stylesheet" href="chrome://browser/content/comix/comix-clean.css"><!-- v1.7.7 clean UI scale -->
 </head>
 <body>
   <div class="aurora" aria-hidden="true">
@@ -25,13 +26,13 @@
     <h1 class="title">
       <span class="word">Welcome</span> <span class="word">to</span> <span class="word brand">Comix</span>
     </h1>
-    <p class="tagline">Fast, light and private. Twelve themes, one calm browser.</p>
+    <p class="tagline">Fast, light and private. A calm browser that stays out of your way.</p>
 
     <ul class="features">
       <li style="--i:0"><strong>Light on RAM</strong><span>Idle tabs sleep automatically.</span></li>
       <li style="--i:1"><strong>Private by default</strong><span>Strict tracker blocking, no telemetry.</span></li>
       <li style="--i:2"><strong>Ad blocker built in</strong><span>Pages load faster and use less data.</span></li>
-      <li style="--i:3"><strong>Ctrl+K does it all</strong><span>Tabs, history, themes and commands in one box.</span></li>
+      <li style="--i:3"><strong>Ctrl+K does it all</strong><span>Tabs, history, themes and commands in one box. Lock with Ctrl+Alt+L.</span></li>
       <li style="--i:4"><strong>Workspaces &amp; Focus</strong><span>Separate tab sets, and a timer that blocks distractions.</span></li>
       <li style="--i:5"><strong>Made for developers</strong><span>JSON, JWT, Base64, user agents and localhost in Ctrl+K.</span></li>
     </ul>
@@ -52,15 +53,25 @@
       <p class="mode-note" id="mode-note">You can change this any time in Comix Settings.</p>
     </section>
 
+    <!-- v1.7.7: bring bookmarks, passwords and history from another browser on first run -->
+    <section class="import">
+      <div><strong>Coming from another browser?</strong><span>Bring your bookmarks, passwords and history from Chrome, Edge or others.</span></div>
+      <button class="btn" id="import-btn" type="button">Import data</button>
+    </section>
+
     <div class="actions">
       <a class="btn primary" href="about:home">Start browsing</a>
       <a class="btn" href="about:comix">Comix Settings</a>
     </div>
   </main>
 
+  <!-- v1.7.7 footer: one slim line, "rotexit" in small letters (user request). Old footer:
+  <footer class="credit"> <span>Comix <span id="ver"></span> &middot; Developed by</span> <a class="rotexit" …>logo</a> </footer> -->
   <footer class="credit">
-    <span>Comix <span id="ver"></span> &middot; Developed by</span>
-    <a class="rotexit" href="https://rotexit.com/" title="rotexit — rotexit.com">
+    <span class="credit-ver">Comix <span id="ver"></span></span>
+    <span class="credit-dot" aria-hidden="true">&middot;</span>
+    <a class="rotexit" href="https://rotexit.com/" title="rotexit.com">
+      <span>Developed by</span>
       <img class="rx-light" src="chrome://browser/content/comix/rotexit-logo-light.svg" alt="rotexit">
       <img class="rx-dark" src="chrome://browser/content/comix/rotexit-logo-dark.svg" alt="rotexit">
     </a>

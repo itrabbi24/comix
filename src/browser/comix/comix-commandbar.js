@@ -56,7 +56,7 @@ var ComixCommandBar = {
 
   /* ---------- keyboard ---------- */
   // v1.6 custom shortcuts (roadmap 52): comix.keys = {"readLater": "Alt+Shift+R", …}; "" = no shortcut.
-  DEFAULT_KEYS: { commandBar: "Ctrl+K", readLater: "Alt+Shift+R", note: "Alt+Shift+N", lock: "", tools: "", annotate: "", focus: "", downloads: "" },
+  DEFAULT_KEYS: { commandBar: "Ctrl+K", readLater: "Alt+Shift+R", note: "Alt+Shift+N", lock: "Ctrl+Alt+L", tools: "", annotate: "", focus: "", downloads: "" },
   keys() { return { ...this.DEFAULT_KEYS, ...this._json("comix.keys", {}) }; },
   comboOf(e) {
     if (["Control", "Alt", "Shift", "Meta", "OS"].includes(e.key)) return "";
@@ -70,7 +70,8 @@ var ComixCommandBar = {
       case "commandBar": return this.isOpen ? this.close() : this.open();
       case "readLater": return this.saveForLater();
       case "note": return this.showNote(true);
-      case "lock": return mod("ComixLock").lockNow();
+      // v1.7.7: no PIN yet -> open the lock setup instead of doing nothing
+      case "lock": { const l = mod("ComixLock"); return l.enabled ? l.lockNow() : switchToTabHavingURI("about:comix#lock", true); }
       case "tools": return openTrustedLinkIn("about:comix-tools", "tab");
       case "annotate": return window.ComixDevUI?.screenshot?.();
       case "focus": { const f = mod("ComixFocus"); return f.active ? f.stop() : f.start(25); }

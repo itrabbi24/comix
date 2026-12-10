@@ -833,3 +833,86 @@ menupopup > menuitem, menupopup > menu {
   min-height: 0 !important; height: 0 !important; overflow: hidden !important; padding: 0 !important; margin: 0 !important;
 }
 #toolbar-menubar[autohide="true"][inactive]:not([customizing]) .titlebar-buttonbox-container { display: none !important; }
+
+/* v1.7.7 lock screen redesign: clock on top, centred card, show-PIN eye, Forgot-PIN card. Overrides the v1.6 block. */
+#comix-lock { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+  background: radial-gradient(ellipse at 50% 0%, #26272B 0%, #1C1D20 60%); }
+#comix-lock .cl-clock { text-align: center; -moz-window-dragging: drag; }
+#comix-lock .cl-time { font-size: 64px; font-weight: 300; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+#comix-lock .cl-date { margin-top: 8px; color: #A3A7AE; font-size: 15px; }
+#comix-lock .cl-card { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(340px, 90vw); box-sizing: border-box;
+  padding: 26px 24px 18px; border-radius: 20px; background: #26272B; border: 1px solid rgba(255, 255, 255, .07);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .35); -moz-window-dragging: no-drag; }
+#comix-lock .cl-card[hidden] { display: none; }
+#comix-lock img { width: 84px; margin-bottom: 2px; }
+#comix-lock h1 { font-size: 20px; }
+#comix-lock .cl-sub { color: #A3A7AE; font-size: 13.5px; text-align: center; min-height: 0; line-height: 1.45; }
+#comix-lock .cl-field { position: relative; width: 100%; margin-top: 6px; }
+#comix-lock .cl-field input { padding-inline: 40px; }
+#comix-lock .cl-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; padding: 0;
+  background: transparent; color: #A3A7AE; border-radius: 8px; font-size: 15px; font-weight: 400; opacity: .6; }
+#comix-lock .cl-eye:hover, #comix-lock .cl-eye.on { opacity: 1; background: rgba(255, 255, 255, .06); }
+#comix-lock .cl-go:hover { filter: brightness(1.08); }
+#comix-lock .cl-go:disabled { opacity: .6; cursor: default; }
+#comix-lock .cl-danger { background: #FF7A8A; }
+#comix-lock .cl-msg { min-height: 1.4em; }
+#comix-lock .cl-link { width: auto; padding: 6px 10px; background: transparent; color: #A3A7AE; font-weight: 500; font-size: 13px; }
+#comix-lock .cl-link:hover { color: #E8EAED; text-decoration: underline; }
+#comix-lock ul { margin: 0; padding-left: 18px; align-self: stretch; color: #E8EAED; font-size: 13.5px; line-height: 1.7; }
+#comix-lock .shake { animation: cl-shake .35s ease; }
+@keyframes cl-shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+@media (prefers-reduced-motion: reduce) { #comix-lock .shake { animation: none; } }
+@media (max-height: 560px) { #comix-lock .cl-clock { display: none; } }
+
+/* ===== v1.7.7 professional clean (user: "browser er UI clean, professional") =====
+ * Fewer, evenly sized buttons; tabs use the free width instead of an empty gap;
+ * window buttons centred on the toolbar; quieter workspace pill. Older blocks above kept. */
+/* 1. rarely-used buttons out of the bar (still in the Comix menu / Ctrl+K / right-click) */
+#alltabs-button, #sidebar-button, #firefox-view-button { display: none !important; }
+/* 2. tabs: wider, so the strip fills up instead of leaving a hole */
+:root[comix-layout="oneline"] .tabbrowser-tab:not([pinned]) { max-width: 240px !important; }
+:root[comix-layout="oneline"] #navigator-toolbox > #nav-bar { flex-basis: min(52vw, 820px) !important; min-height: 46px; }
+:root[comix-layout="oneline"] #tabbrowser-tabs { --tab-min-height: 34px; }
+:root[comix-layout="oneline"] .tab-background { border-radius: 9px !important; margin-block: 6px !important; }
+:root[comix-layout="oneline"] .tab-label { font-size: 12.5px; }
+/* 3. every toolbar button the same 32px square with 8px corners */
+:root[comix-layout="oneline"] #nav-bar .toolbarbutton-1:not(#comix-workspaces-button) { padding: 0 2px !important; }
+:root[comix-layout="oneline"] #nav-bar .toolbarbutton-1 > .toolbarbutton-icon,
+:root[comix-layout="oneline"] #nav-bar .toolbarbutton-1 > .toolbarbutton-badge-stack {
+  width: 32px !important; height: 32px !important; padding: 8px !important; border-radius: 8px !important;
+}
+:root[comix-layout="oneline"] #nav-bar .toolbarbutton-1:not([disabled]):hover > .toolbarbutton-icon,
+:root[comix-layout="oneline"] #nav-bar .toolbarbutton-1:not([disabled]):hover > .toolbarbutton-badge-stack {
+  background-color: color-mix(in srgb, currentColor 10%, transparent) !important;
+}
+:root[comix-layout="oneline"] #nav-bar .toolbarbutton-1[disabled] { opacity: .35 !important; }
+/* 4. address bar: 34px tall, page icons inside it quieter until hovered */
+:root[comix-layout="oneline"] #urlbar .urlbar-page-action,
+:root[comix-layout="oneline"] #urlbar #star-button-box { opacity: .65; }
+:root[comix-layout="oneline"] #urlbar:hover .urlbar-page-action,
+:root[comix-layout="oneline"] #urlbar:hover #star-button-box,
+:root[comix-layout="oneline"] #star-button[starred] { opacity: 1; }
+:root[comix-layout="oneline"] #urlbar .urlbar-background { border-width: 1px !important; box-shadow: none !important; }
+/* 5. window buttons vertically centred on the 46px row */
+:root[comix-layout="oneline"] #TabsToolbar .titlebar-buttonbox-container { height: 46px !important; align-items: center !important; }
+:root[comix-layout="oneline"] .titlebar-buttonbox { height: 100% !important; }
+:root[comix-layout="oneline"] .titlebar-button { padding-block: 0 !important; height: 100% !important; }
+/* 6. workspace pill: neutral instead of violet */
+#comix-workspaces-button > .toolbarbutton-text,
+#comix-workspaces-button .toolbarbutton-text {
+  background: color-mix(in srgb, currentColor 8%, transparent) !important;
+  border-color: color-mix(in srgb, currentColor 14%, transparent) !important;
+  font-weight: 500 !important;
+}
+/* v1.7.7 lock screen window buttons (the overlay hides the real ones) */
+#comix-lock .cl-winbar { position: absolute; top: 0; right: 0; display: flex; -moz-window-dragging: no-drag; }
+#comix-lock .cl-win { width: 46px; height: 32px; padding: 0; border-radius: 0; background: transparent; color: #E8EAED;
+  font-size: 13px; font-weight: 400; }
+#comix-lock .cl-win:hover { background: rgba(255, 255, 255, .08); }
+#comix-lock .cl-close:hover { background: #C42B1C; color: #fff; }
+#comix-lock .cl-field input:focus { outline: 2px solid #8F82FF; outline-offset: 0; border-color: transparent; }
+/* v1.7.7 profile chip on the lock screen */
+#comix-lock .cl-profile { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 999px;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .08); font-size: 13.5px; font-weight: 600; }
+#comix-lock .cl-profile[hidden] { display: none; }
+#comix-lock .cl-avatar { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 700; background: #6D5BFF; }

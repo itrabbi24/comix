@@ -561,7 +561,7 @@ paintLists();
 /* ---------- Custom shortcuts (roadmap 52) ---------- */
 const KEY_NAMES = { commandBar: "Command Bar", readLater: "Save page for later", note: "Note for this site", lock: "Lock Comix",
   tools: "Dev Tools page", annotate: "Screenshot and draw", focus: "Focus Mode (25 min)", downloads: "Downloads" };
-const KEY_DEFAULTS = { commandBar: "Ctrl+K", readLater: "Alt+Shift+R", note: "Alt+Shift+N", lock: "", tools: "", annotate: "", focus: "", downloads: "" };
+const KEY_DEFAULTS = { commandBar: "Ctrl+K", readLater: "Alt+Shift+R", note: "Alt+Shift+N", lock: "Ctrl+Alt+L", tools: "", annotate: "", focus: "", downloads: "" };
 function readKeys() { try { return { ...KEY_DEFAULTS, ...JSON.parse(Services.prefs.getStringPref("comix.keys", "{}")) }; } catch { return { ...KEY_DEFAULTS }; } }
 function comboOf(e) {
   if (["Control", "Alt", "Shift", "Meta", "OS"].includes(e.key)) return "";
@@ -611,6 +611,8 @@ function paintLock(msg = "") {
   const on = ComixLock.enabled;
   $("lock-old").hidden = !on;
   $("lock-off").hidden = $("lock-now").hidden = !on;
+  $("lock-idle-row").hidden = !on; // v1.7.7
+  $("lock-idle").value = String(Services.prefs.getIntPref("comix.lock.idleMinutes", 0));
   $("lock-set").textContent = on ? "Change PIN" : "Turn on lock";
   $("lock-new").required = !on;
   $("lock-status").textContent = msg || (on ? "Lock is on." : "Lock is off.");
@@ -630,6 +632,7 @@ $("lock-off").addEventListener("click", async () => {
   paintLock("Lock is off.");
 });
 $("lock-now").addEventListener("click", () => ComixLock.lockNow());
+$("lock-idle").addEventListener("change", e => Services.prefs.setIntPref("comix.lock.idleMinutes", Number(e.target.value))); // v1.7.7
 paintLock();
 
 /* ---------- Site permissions (roadmap 30) ---------- */

@@ -94,3 +94,25 @@ body { background-image: none; }
 .turbo-item[data-state="failed"] .segs i { background: #D64545; }
 .turbo-item[data-state="paused"] .segs i { opacity: .5; }
 .t-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* v1.7.7 UI clean: credit link like the other Comix pages (no underline, muted). */
+footer a { color: var(--muted); font-weight: 600; text-decoration: none; }
+footer a:hover { color: var(--ink); }
+
+/* v1.7.7 clean UI scale */
+h1 { font-size: 22px; font-weight: 650; }
+header img, .logo { width: 40px !important; height: 40px !important; }
+/* v1.7.7: filters = tabs with an underline (were the same boxes as the action buttons) */
+.bar { align-items: flex-end; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.filters { gap: 2px; }
+.bar .filters button, .bar .filters button.on {
+  height: 36px !important; padding: 0 12px !important; border: 0 !important; border-radius: 0 !important; background: transparent !important;
+  color: var(--muted) !important; font: 500 13.5px system-ui, "Segoe UI", sans-serif !important; box-shadow: inset 0 -2px 0 transparent !important; margin-bottom: -1px;
+}
+.bar .filters button:hover { color: var(--ink) !important; }
+.bar .filters button.on { color: var(--accent) !important; font-weight: 600 !important; box-shadow: inset 0 -2px 0 var(--accent) !important; }
+.bar #find { margin-bottom: 6px; height: 32px; }
+/* actions: quiet small buttons */
+.actions-row { gap: 6px; }
+body .actions-row button.ghost { height: 30px; padding: 0 12px !important; font-size: 12.5px !important; font-weight: 500 !important; color: var(--muted) !important; }
+body .actions-row button.ghost:hover { color: var(--ink) !important; }

@@ -28,3 +28,14 @@ try {
   console.error("Comix welcome mode:", e);
   document.querySelector(".mode")?.remove();
 }
+
+// v1.7.7: "Import data" opens the browser's migration wizard (Chrome, Edge, Opera…).
+document.getElementById("import-btn")?.addEventListener("click", () => {
+  try {
+    const { MigrationUtils } = ChromeUtils.importESModule("resource:///modules/MigrationUtils.sys.mjs");
+    MigrationUtils.showMigrationWizard(window.browsingContext.topChromeWindow, {});
+  } catch (e) {
+    console.error("Comix import failed:", e);
+    location.href = "about:preferences#general";
+  }
+});

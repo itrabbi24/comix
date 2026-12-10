@@ -9,6 +9,7 @@
 <link rel="icon" href="chrome://branding/content/icon32.png">
 <link rel="stylesheet" href="chrome://browser/content/comix/newtab.css">
 <link rel="stylesheet" href="chrome://browser/content/comix/comix-forms.css">
+<link rel="stylesheet" href="chrome://browser/content/comix/comix-clean.css"><!-- v1.7.7 clean UI scale -->
 </head>
 <body>
 <div class="sky" aria-hidden="true"><span class="glow g1"></span><span class="glow g2"></span><span class="glow g3"></span></div>
@@ -29,12 +30,22 @@
     <div class="tiles" id="tiles"></div>
     <div class="dial-tools">
       <button type="button" id="edit" class="ghost">Edit shortcuts</button>
+      <button type="button" id="todo-toggle" class="ghost">To-do list</button><!-- v1.7.7 -->
     </div>
     <form id="add" class="add" hidden>
       <input id="add-name" type="text" placeholder="Name" aria-label="Shortcut name">
       <input id="add-url" type="text" placeholder="example.com" aria-label="Shortcut address">
       <button type="submit">Add</button>
     </form>
+  </section>
+
+  <!-- v1.7.7 optional to-do list (comix.newtab.todo.enabled, items in comix.newtab.todo) -->
+  <section class="todo" id="todo" aria-label="To-do list" hidden>
+    <form id="todo-add" class="todo-add">
+      <input id="todo-text" type="text" placeholder="Add a task and press Enter" aria-label="New task" maxlength="200">
+    </form>
+    <ul id="todo-list"></ul>
+    <p class="todo-foot"><span id="todo-left"></span><button type="button" id="todo-clear" class="link">Clear done</button></p>
   </section>
 
   <section class="pulse" aria-label="Comix at a glance">

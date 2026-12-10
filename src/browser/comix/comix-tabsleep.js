@@ -270,53 +270,128 @@ try {
   const blockKeys = e => {
     if (!screen) return;
     if (e.target?.id === "comix-lock-pin" && !(e.ctrlKey || e.altKey || e.metaKey) || e.key === "Tab") return;
+    if (e.target?.closest?.("#comix-lock") && (e.key === "Enter" || e.key === " ") && !(e.ctrlKey || e.altKey)) return; // buttons on the lock screen
     if (e.target?.id === "comix-lock-pin" && e.ctrlKey && /^[acvxz]$/i.test(e.key)) return; // edit keys in the box
     e.stopPropagation();
     e.preventDefault();
   };
+  /* v1.7.7 lock screen redesign: clock + date, Comi, PIN box with show/hide, "Forgot PIN?" reset.
+   * (v1.6 version: Comi image, "Comix is locked", PIN input, Unlock button, status line.) */
+  let clockTimer = 0;
+  const el = (tag, props = {}, ...kids) => { const n = document.createElementNS(NS, tag); Object.assign(n, props); n.append(...kids); return n; };
   const showLock = () => {
     if (screen || !ComixLock.enabled || ComixLock.unlocked) return;
-    screen = document.createElementNS(NS, "div");
-    screen.id = "comix-lock";
-    const box = document.createElementNS(NS, "form");
-    const img = document.createElementNS(NS, "img");
-    img.src = "chrome://browser/content/comix/comix-mascot.svg";
-    img.alt = "";
-    const h = document.createElementNS(NS, "h1");
-    h.textContent = "Comix is locked";
-    const input = document.createElementNS(NS, "input");
-    input.id = "comix-lock-pin";
-    input.type = "password";
-    input.placeholder = "PIN or password";
-    input.autocomplete = "off";
-    const btn = document.createElementNS(NS, "button");
-    btn.textContent = "Unlock";
-    const msg = document.createElementNS(NS, "p");
+    screen = el("div", { id: "comix-lock" });
+    const time = el("div", { className: "cl-time" });
+    const date = el("div", { className: "cl-date" });
+    const tick = () => {
+      const d = new Date();
+      time.textContent = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      date.textContent = d.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
+    };
+    tick();
+    clockTimer = setInterval(tick, 10000);
+
+    const box = el("form", { className: "cl-card" });
+    const img = el("img", { src: "chrome://browser/content/comix/comix-mascot.svg", alt: "" });
+    const h = el("h1", { textContent: "Comix is locked" });
+    const sub = el("p", { className: "cl-sub", textContent: "Type your PIN or password to continue." });
+    // v1.7.7: which profile is locked (user request) — avatar letter in the profile's colour + name
+    let profName = "";
+    try {
+      profName = (window.ComixProfiles?.svc || ChromeUtils.importESModule("resource:///modules/profiles/SelectableProfileService.sys.mjs").SelectableProfileService)
+        .currentProfile?.name || "";
+    } catch {}
+    const prof = el("div", { className: "cl-profile", hidden: !profName });
+    if (profName) {
+      const av = el("span", { className: "cl-avatar", textContent: profName.trim()[0]?.toUpperCase() || "P" });
+      try { av.style.background = window.ComixProfiles._color(profName); } catch {}
+      prof.append(av, el("span", { textContent: profName }));
+    }
+    const input = el("input", { id: "comix-lock-pin", type: "password", placeholder: "PIN or password", autocomplete: "off" });
+    const eye = el("button", { type: "button", className: "cl-eye", title: "Show", textContent: "👁" });
+    eye.addEventListener("click", () => { input.type = input.type === "password" ? "text" : "password"; eye.classList.toggle("on"); input.focus(); });
+    const field = el("div", { className: "cl-field" }, input, eye);
+    const btn = el("button", { className: "cl-go", textContent: "Unlock" });
+    const msg = el("p", { className: "cl-msg" });
     msg.setAttribute("role", "status");
-    box.append(img, h, input, btn, msg);
+    const forgot = el("button", { type: "button", className: "cl-link", textContent: "Forgot PIN?" });
+    box.append(img, h, prof, sub, field, btn, msg, forgot);
     box.addEventListener("submit", async e => {
       e.preventDefault();
+      if (!input.value) return input.focus();
       const r = await ComixLock.unlock(input.value);
       if (!r.ok) {
         input.value = "";
         msg.textContent = r.wait ? `Too many tries. Wait ${r.wait} seconds.` : "That's not right. Try again.";
+        box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
         input.focus();
       }
     });
-    screen.append(box);
+
+    // Forgot PIN: second card that explains what a reset clears
+    const reset = el("div", { className: "cl-card cl-reset", hidden: true },
+      el("h1", { textContent: "Reset the lock?" }),
+      el("p", { className: "cl-sub", textContent: "Without the PIN, the lock can only be removed together with your private browsing data:" }),
+      el("ul", {}, el("li", { textContent: "Open tabs, history and downloads list" }),
+        el("li", { textContent: "Cookies and sign-ins (you'll be signed out of websites)" }),
+        el("li", { textContent: "Cache and site data" })),
+      el("p", { className: "cl-sub", textContent: "Bookmarks, settings and saved passwords are kept." }));
+    const doReset = el("button", { type: "button", className: "cl-go cl-danger", textContent: "Clear data and remove lock" });
+    const back = el("button", { type: "button", className: "cl-link", textContent: "Back" });
+    reset.append(doReset, back);
+    forgot.addEventListener("click", () => { box.hidden = true; reset.hidden = false; doReset.focus(); });
+    back.addEventListener("click", () => { reset.hidden = true; box.hidden = false; input.focus(); });
+    doReset.addEventListener("click", async () => {
+      doReset.disabled = true;
+      doReset.textContent = "Clearing…";
+      try { await ComixLock.forgotReset(); } catch (err) { console.error("Comix lock reset failed:", err); doReset.disabled = false; doReset.textContent = "Try again"; }
+    });
+
+    // v1.7.7: minimise / close Comix from the lock screen (it covers the real window buttons)
+    const minBtn = el("button", { type: "button", className: "cl-win", title: "Minimise", textContent: "—" });
+    const closeBtn = el("button", { type: "button", className: "cl-win cl-close", title: "Close Comix", textContent: "✕" });
+    minBtn.addEventListener("click", () => window.minimize());
+    closeBtn.addEventListener("click", () => Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit));
+    const winBar = el("div", { className: "cl-winbar" }, minBtn, closeBtn);
+
+    screen.append(winBar, el("div", { className: "cl-clock" }, time, date), box, reset);
     document.documentElement.append(screen);
     gBrowser.selectedBrowser.docShellIsActive = false; // stop painting the page behind
-    setTimeout(() => input.focus(), 50);
+    // v1.7.7 focus fix: the page (content process) kept keyboard focus, so typing went nowhere.
+    // Pull focus into the chrome window and the PIN box, and again whenever the window is activated.
+    const focusPin = () => {
+      if (!screen || box.hidden) return;
+      try { Services.focus.setFocus(input, Services.focus.FLAG_BYMOUSE); } catch {}
+      input.focus();
+    };
+    screen.addEventListener("mousedown", e => { if (!e.target.closest("button, input")) { e.preventDefault(); focusPin(); } });
+    window.addEventListener("activate", focusPin);
+    screen._unfocus = () => window.removeEventListener("activate", focusPin);
+    requestAnimationFrame(() => requestAnimationFrame(focusPin));
+    setTimeout(focusPin, 150);
+    setTimeout(focusPin, 600);
   };
   const hideLock = () => {
     if (!screen) return;
+    screen._unfocus?.();
     screen.remove();
     screen = null;
+    clearInterval(clockTimer);
     gBrowser.selectedBrowser.docShellIsActive = true;
   };
   window.addEventListener("keydown", blockKeys, true);
   window.addEventListener("keypress", blockKeys, true);
-  const onLock = (s, t, data) => (data === "locked" ? showLock() : hideLock());
+  ComixLock.initAutoLock(); // v1.7.7 idle auto-lock (once per app)
+  const onLock = (s, t, data) => {
+    if (data === "locked") return showLock();
+    hideLock();
+    // v1.7.7 Forgot-PIN reset: start over with one new tab so nothing old stays on screen
+    if (data === "reset") {
+      const fresh = gBrowser.addTrustedTab(BROWSER_NEW_TAB_URL);
+      gBrowser.removeAllTabsBut(fresh, { skipWarnAboutClosingTabs: true });
+    }
+  };
   Services.obs.addObserver(onLock, "comix-lock-changed");
   window.addEventListener("unload", () => Services.obs.removeObserver(onLock, "comix-lock-changed"), { once: true });
   if (document.readyState === "complete") showLock();
@@ -386,3 +461,31 @@ try {
     if (window.windowState !== window.STATE_MAXIMIZED) window.maximize();
   }
 } catch (e) { console.error(e); }
+
+/* v1.7.7: when a page fails to load, move keyboard focus from the address bar into the
+ * error page (like Chrome), so Space starts Comi Run right away (user: "Space does nothing"). */
+try {
+  gBrowser.addTabsProgressListener({
+    onLocationChange(browser, webProgress, request, location, flags) {
+      if (!webProgress?.isTopLevel || !(flags & Ci.nsIWebProgressListener.LOCATION_CHANGE_ERROR_PAGE)) return;
+      if (browser !== gBrowser.selectedBrowser) return;
+      setTimeout(() => { if (browser === gBrowser.selectedBrowser) browser.focus(); }, 0);
+    },
+  });
+} catch (e) {
+  console.error("Comix error-page focus failed:", e);
+}
+
+/* Test hook (comix.test.space = ms delay): after that delay press Space through the real input
+ * path (nsITextInputProcessor → whatever has focus). Used to check "Space starts Comi Run". */
+try {
+  const ms = Services.prefs.getIntPref("comix.test.space", 0);
+  if (ms) setTimeout(() => {
+    const tip = Cc["@mozilla.org/text-input-processor;1"].createInstance(Ci.nsITextInputProcessor);
+    tip.beginInputTransactionForTests(window);
+    const ev = new KeyboardEvent("", { key: " ", code: "Space", keyCode: 32 });
+    dump(`[comix] test space → focused: ${document.activeElement?.id || document.activeElement?.localName}\n`);
+    tip.keydown(ev);
+    tip.keyup(ev);
+  }, ms);
+} catch (e) { dump("[comix] test space failed " + e + "\n"); }

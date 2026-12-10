@@ -9,6 +9,7 @@
 <link rel="icon" href="chrome://branding/content/icon32.png">
 <link rel="stylesheet" href="chrome://browser/content/comix/settings.css">
 <link rel="stylesheet" href="chrome://browser/content/comix/comix-forms.css">
+<link rel="stylesheet" href="chrome://browser/content/comix/comix-clean.css"><!-- v1.7.7 clean UI scale -->
 </head>
 <body>
 <header class="top">
@@ -319,7 +320,7 @@
   <!-- v1.6 Browser lock (roadmap 74) -->
   <section class="card" id="lock">
     <h2>Browser lock</h2>
-    <p class="note">Ask for a PIN or password when Comix opens — useful on a shared computer. Lock any time with Ctrl+K → “Lock Comix now”.</p>
+    <p class="note">Ask for a PIN or password when Comix opens — useful on a shared computer. Lock any time with <kbd>Ctrl+Alt+L</kbd> (or Ctrl+K → “Lock Comix now”). Want a different key? Set your own in <a href="#keys">Keyboard shortcuts</a>.</p>
     <form class="rule-form" id="lock-form">
       <input id="lock-old" type="password" placeholder="Current PIN" autocomplete="off" hidden>
       <input id="lock-new" type="password" placeholder="New PIN or password (4+ characters)" autocomplete="new-password" minlength="4">
@@ -328,6 +329,14 @@
       <button type="button" id="lock-now" hidden>Lock now</button>
     </form>
     <p class="note" id="lock-status" role="status"></p>
+    <!-- v1.7.7 auto-lock after idle minutes (comix.lock.idleMinutes, 0 = off) -->
+    <div class="row" id="lock-idle-row" hidden>
+      <label for="lock-idle">Lock by itself when I'm away for</label>
+      <select id="lock-idle">
+        <option value="0">Never</option><option value="5">5 minutes</option><option value="10">10 minutes</option>
+        <option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option>
+      </select>
+    </div>
   </section>
 
   <!-- v1.6 Site permissions (roadmap 30) -->
@@ -430,6 +439,8 @@
     </p>
   </section>
 </main>
+<!-- settings-nav runs before i18n so it groups cards by their English titles, then i18n translates the menu too -->
+<script src="chrome://browser/content/comix/settings-nav.js"></script><!-- v1.7.7 side menu + search -->
 <script src="chrome://browser/content/comix/comix-i18n.js"></script>
 <script src="chrome://browser/content/comix/settings.js"></script>
 </body>
