@@ -91,11 +91,10 @@ export const ComixUpdate = {
   async check({ notify = true } = {}) {
     Services.prefs.setIntPref(PREF_LAST, Math.floor(Date.now() / 1000));
     try {
-      const url = Services.prefs.getStringPref(PREF_URL, "https://rotexit.com/comix/update.json");
-      const res = await fetch(url, { cache: "no-store", credentials: "omit" });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const info = await res.json();
-      if (!info?.version || !/^https:\/\//.test(info.url || "")) throw new Error("bad update info");
+      // v1.7.5: rotexit.com first; if it fails (its bot check answers HTML instead of JSON),
+      // fall back to the latest GitHub release.
+      let info;
+      try { info = await this._fromRotexit(); } catch (e) { info = await this._fromGitHub(); }
       const available = newer(info.version, this.currentVersion);
       this.latest = { available, version: info.version, url: info.url, notes: info.notes || "" };
       if (available && notify) this._notify();
@@ -103,6 +102,26 @@ export const ComixUpdate = {
     } catch (e) {
       return { available: false, error: String(e.message || e) };
     }
+  },
+
+  async _fromRotexit() {
+    const url = Services.prefs.getStringPref(PREF_URL, "https://rotexit.com/comix/update.json");
+    const res = await fetch(url, { cache: "no-store", credentials: "omit" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const info = JSON.parse(await res.text()); // throws on an HTML challenge page
+    if (!info?.version || !/^https:\/\//.test(info.url || "")) throw new Error("bad update info");
+    return info;
+  },
+
+  async _fromGitHub() {
+    const res = await fetch("https://api.github.com/repos/itrabbi24/comix/releases/latest",
+      { cache: "no-store", credentials: "omit", headers: { Accept: "application/vnd.github+json" } });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const rel = await res.json();
+    const setup = (rel.assets || []).find(a => /-Setup\.exe$/i.test(a.name));
+    if (!rel.tag_name || !setup) throw new Error("bad release info");
+    const notes = (rel.body || "").split("\n").filter(l => /^- /.test(l)).slice(0, 4).map(l => l.replace(/^- |\*\*/g, "")).join(" ");
+    return { version: rel.tag_name.replace(/^v/, ""), url: setup.browser_download_url, notes };
   },
 
   _notify() {
